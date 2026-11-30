@@ -17,10 +17,10 @@
   "errors": []
  },
  "cron": {
-  "at": "2026-11-29T13:26:00.657Z",
+  "at": "2026-11-30T13:26:00.664Z",
   "steps": [
    "index: 28 checked",
-   "pagespeed: /osha-stair-systems-georgia, /z-stack-stair-tower, /oshastairwayrequirements"
+   "pagespeed: /debris-netting, /choosingtemporaryroofaccess, /buyingvsrentingscaffolding"
   ],
   "ok": true
  }
