@@ -183,16 +183,16 @@
  },
  "/debris-netting": {
   "mobile": {
-   "perf": 100,
+   "perf": 98,
    "a11y": 100,
    "bp": 100,
    "seo": 100,
    "lcp": 1426,
-   "fcp": 943,
+   "fcp": 1006,
    "cls": 0,
    "tbt": 0,
-   "si": 943,
-   "at": "2026-11-20T23:07:14.572Z"
+   "si": 3783.392888168335,
+   "at": "2026-11-30T13:26:15.759Z"
   }
  },
  "/used-scaffolding": {
@@ -253,30 +253,30 @@
  },
  "/buyingvsrentingscaffolding": {
   "mobile": {
-   "perf": 98,
-   "a11y": 100,
-   "bp": 100,
-   "seo": 100,
-   "lcp": 1502,
-   "fcp": 920,
-   "cls": 0,
-   "tbt": 0,
-   "si": 3905.5776940090645,
-   "at": "2026-11-21T13:26:11.951Z"
-  }
- },
- "/choosingtemporaryroofaccess": {
-  "mobile": {
    "perf": 100,
    "a11y": 100,
    "bp": 100,
    "seo": 100,
-   "lcp": 1503,
-   "fcp": 931,
+   "lcp": 1509,
+   "fcp": 930,
    "cls": 0,
    "tbt": 0,
-   "si": 2229.3639786825706,
-   "at": "2026-11-21T13:26:11.413Z"
+   "si": 2257.7217399444585,
+   "at": "2026-11-30T13:26:10.929Z"
+  }
+ },
+ "/choosingtemporaryroofaccess": {
+  "mobile": {
+   "perf": 99,
+   "a11y": 100,
+   "bp": 100,
+   "seo": 100,
+   "lcp": 1508,
+   "fcp": 942,
+   "cls": 0,
+   "tbt": 0,
+   "si": 3711.498938006282,
+   "at": "2026-11-30T13:26:14.701Z"
   }
  },
  "/crmreplacementforcontractors": {
