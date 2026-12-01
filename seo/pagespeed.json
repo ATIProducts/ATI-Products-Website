@@ -141,16 +141,16 @@
  },
  "/scaffoldingmarketplace": {
   "mobile": {
-   "perf": 100,
+   "perf": 99,
    "a11y": 100,
    "bp": 100,
    "seo": 100,
-   "lcp": 1352.5,
-   "fcp": 934.5,
+   "lcp": 1367,
+   "fcp": 946,
    "cls": 0,
    "tbt": 0,
-   "si": 1003.0397482652666,
-   "at": "2026-11-21T13:26:12.035Z"
+   "si": 3739.5838257398595,
+   "at": "2026-12-01T13:26:12.400Z"
   }
  },
  "/coloradoconstructionsupply": {
@@ -225,16 +225,16 @@
  },
  "/blog": {
   "mobile": {
-   "perf": 100,
+   "perf": 98,
    "a11y": 100,
    "bp": 100,
    "seo": 100,
-   "lcp": 1577,
-   "fcp": 920,
+   "lcp": 1576,
+   "fcp": 936,
    "cls": 0,
    "tbt": 0,
-   "si": 920,
-   "at": "2026-11-22T13:26:09.838Z"
+   "si": 3730.4449379420266,
+   "at": "2026-12-01T13:26:14.736Z"
   }
  },
  "/oshastairwayrequirements": {
@@ -281,16 +281,16 @@
  },
  "/crmreplacementforcontractors": {
   "mobile": {
-   "perf": 100,
+   "perf": 98,
    "a11y": 100,
    "bp": 100,
    "seo": 100,
-   "lcp": 1455,
-   "fcp": 980,
+   "lcp": 1437.5,
+   "fcp": 953.5,
    "cls": 0,
    "tbt": 0,
-   "si": 2332.8234049096254,
-   "at": "2026-11-22T13:26:12.015Z"
+   "si": 4079.6187000160235,
+   "at": "2026-12-01T13:26:14.541Z"
   }
  },
  "/marketingchannelsforservicebusinesses": {
