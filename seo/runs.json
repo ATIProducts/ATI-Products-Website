@@ -1,12 +1,12 @@
 {
  "pagespeed": {
-  "at": "2026-12-01T13:26:16.263Z",
+  "at": "2026-12-02T13:26:15.153Z",
   "by": "Daily check",
   "strategy": "mobile",
   "pages": [
-   "/scaffoldingmarketplace",
-   "/blog",
-   "/crmreplacementforcontractors"
+   "/used-scaffolding",
+   "/affiliates",
+   "/marketingchannelsforservicebusinesses"
   ],
   "errors": []
  },
