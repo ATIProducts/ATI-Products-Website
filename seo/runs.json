@@ -1,12 +1,12 @@
 {
  "pagespeed": {
-  "at": "2026-12-02T13:26:15.153Z",
+  "at": "2026-12-03T13:26:13.477Z",
   "by": "Daily check",
   "strategy": "mobile",
   "pages": [
-   "/used-scaffolding",
-   "/affiliates",
-   "/marketingchannelsforservicebusinesses"
+   "/",
+   "/about",
+   "/marketinghub"
   ],
   "errors": []
  },
