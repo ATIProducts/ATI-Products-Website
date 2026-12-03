@@ -17,10 +17,10 @@
   "errors": []
  },
  "cron": {
-  "at": "2026-12-02T13:26:00.700Z",
+  "at": "2026-12-03T13:26:00.663Z",
   "steps": [
    "index: 28 checked",
-   "pagespeed: /used-scaffolding, /affiliates, /marketingchannelsforservicebusinesses"
+   "pagespeed: /, /about, /marketinghub"
   ],
   "ok": true
  }
