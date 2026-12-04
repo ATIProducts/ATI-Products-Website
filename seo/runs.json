@@ -1,12 +1,12 @@
 {
  "pagespeed": {
-  "at": "2026-12-03T13:26:13.477Z",
+  "at": "2026-12-04T13:26:18.835Z",
   "by": "Daily check",
   "strategy": "mobile",
   "pages": [
-   "/",
-   "/about",
-   "/marketinghub"
+   "/offerings",
+   "/website-design-for-contractors",
+   "/googleadsmanagement"
   ],
   "errors": []
  },
