@@ -108,5 +108,65 @@
   "pillar": "AEO",
   "severity": "medium",
   "source": "Page check"
+ },
+ "r1mdcgpj": {
+  "status": "done",
+  "at": "2026-12-04T19:25:04.059Z",
+  "by": "Sabra Starr",
+  "title": "OSHA Stair Systems Georgia: Short summary near the top (12 to 70 words)",
+  "path": "/osha-stair-systems-georgia",
+  "pillar": "AEO",
+  "severity": "medium",
+  "source": "Page check"
+ },
+ "rpcsyrp": {
+  "status": "done",
+  "at": "2026-12-04T19:25:04.059Z",
+  "by": "Sabra Starr",
+  "title": "“access stairs” is at #14.5: within reach of the top 3",
+  "path": "/oshastairwayrequirements",
+  "pillar": "SEO",
+  "severity": "low",
+  "source": "Search Console"
+ },
+ "rxcvsn6": {
+  "status": "done",
+  "at": "2026-12-04T19:25:04.059Z",
+  "by": "Sabra Starr",
+  "title": "“adjustastair” is at #18.2: within reach of the top 3",
+  "path": "https://www.ati-products.com/downloads/adjustastairs-height-adjustable-system-brochure.pdf",
+  "pillar": "SEO",
+  "severity": "low",
+  "source": "Search Console"
+ },
+ "r13re28f": {
+  "status": "done",
+  "at": "2026-12-04T19:25:04.059Z",
+  "by": "Sabra Starr",
+  "title": "“ati products” is at #14.4: within reach of the top 3",
+  "path": "/offerings",
+  "pillar": "SEO",
+  "severity": "low",
+  "source": "Search Console"
+ },
+ "rcian17": {
+  "status": "done",
+  "at": "2026-12-04T19:25:04.059Z",
+  "by": "Sabra Starr",
+  "title": "“osha aluminum work access stairs” is at #17.0: within reach of the top 3",
+  "path": "/oshastairwayrequirements",
+  "pillar": "SEO",
+  "severity": "low",
+  "source": "Search Console"
+ },
+ "r1l685ti": {
+  "status": "done",
+  "at": "2026-12-04T19:25:04.059Z",
+  "by": "Sabra Starr",
+  "title": "“osha stair systems colorado” is at #10.7: within reach of the top 3",
+  "path": "/oshastairwayrequirements",
+  "pillar": "SEO",
+  "severity": "low",
+  "source": "Search Console"
  }
 }
