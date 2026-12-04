@@ -132,6 +132,60 @@
           "value": "public, max-age=604800, stale-while-revalidate=86400"
         }
       ]
+    },
+    {
+      "source": "/downloads/adjustastairs-height-adjustable-system-brochure.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://www.ati-products.com/adjustastair>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/downloads/adjustastairs-20-step-48in-technical-data-sheet.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://www.ati-products.com/adjustastair>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/downloads/adjustastairs-22-step-24in-technical-data-sheet.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://www.ati-products.com/adjustastair>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/downloads/fortress-osha-stair-system-brochure.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://www.ati-products.com/fortress-osha-stair-system>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/downloads/z-stack-modular-stair-tower-brochure.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://www.ati-products.com/z-stack-stair-tower>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/downloads/adaptastep-access-platform-brochure.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://www.ati-products.com/adaptastep>; rel=\"canonical\""
+        }
+      ]
     }
   ],
   "functions": {
