@@ -208,5 +208,15 @@
   "pillar": "SEO",
   "severity": "low",
   "source": "Search Console"
+ },
+ "r1bofitk": {
+  "status": "done",
+  "at": "2026-12-04T21:02:08.981Z",
+  "by": "Sabra Starr",
+  "title": "OSHA Stair Systems Kansas: Description length (70 to 165 characters)",
+  "path": "/osha-stair-systems-kansas",
+  "pillar": "SEO",
+  "severity": "low",
+  "source": "Page check"
  }
 }
