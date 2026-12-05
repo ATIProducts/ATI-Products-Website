@@ -24,6 +24,11 @@ module.exports = requireAuth(async (req, res) => {
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
+  // Only admins publish; editors' posts arrive as drafts (see api/pages.js).
+  if (!req.user || req.user.role !== 'admin') {
+    res.status(403).json({ error: 'Only admins can publish. Use “Send for Review” instead.' });
+    return;
+  }
 
   let body = req.body;
   if (!body || typeof body === 'string') {

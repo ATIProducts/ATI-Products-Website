@@ -390,3 +390,56 @@ from the site's own visitor log, not Google Analytics:
 
 Because it stores IP addresses and approximate locations, mention visitor
 analytics in the site's privacy policy.
+
+## The admin's look and layout
+
+The admin looks and works like the Kinetic Care Group admins, so the same
+habits work on every site: a black glass bar across the top with a tab for
+each screen (Overview, Visual editor, SEO · GEO · AEO, Visitors,
+Competitors, Account), a black heading band on each screen, warm cream
+pages, Instrument Serif headings and Inter Tight text, with ATI green where
+KCG uses caramel. On phones the tabs fold into a Menu button.
+
+- `admin/index.html` is the frame (the top bar); `admin/theme.css` holds the
+  whole look and is loaded after `admin.css` and `seo.css`. The fonts are in
+  `admin/fonts/`, served from the site (nothing loads from Google Fonts).
+- The Overview shows the live site status, drafts waiting for review, the
+  site check and Google's index count, then the tools, Waiting for review,
+  Recent changes and the monthly reports.
+- Account holds My account, and for admins People & logins and the
+  Activity log.
+
+## Drafts and review
+
+Only admins publish. Editors' changes wait as drafts until an admin
+publishes them:
+
+- In the Visual editor an editor's button says **Send for Review**; new blog
+  posts and new pages from editors are sent for review the same way.
+  Admins get **Publish** plus **Save as Draft**.
+- Drafts are listed on the Overview under **Waiting for review**. Admins can
+  open a page draft in the Visual editor, publish it, or delete it; editors
+  can delete their own.
+- If the page changed on the live site after a draft was made, publishing
+  asks first, so a draft never silently undoes a newer change.
+- Drafts are small files on the `seo-data` branch (`drafts/<id>.json`), the
+  branch that never deploys, using the GitHub access the admin already has.
+  The server enforces the rule: `/api/pages` (PUT and new pages) and
+  `/api/posts` refuse editors.
+
+## Competitors (admins)
+
+**Competitors** compares the home pages of up to 8 competitor websites with
+ours, with no paid data service: each gets the same checks as our pages
+(SEO, AEO and GEO scores, FAQ, structured data, llms.txt, AI crawlers, how
+many pages its sitemap lists) plus Google's free mobile PageSpeed test. It
+then lists where they're ahead (checks they pass and our home page doesn't,
+with how to fix it) and where we're ahead.
+
+- Add the websites under **Your competitor list** and click **Check all
+  now**. Each site takes up to a minute (the speed test).
+- Checks that only make sense on our own site (links between our pages,
+  mentions of "ATI") are left out for every site so the scores compare
+  fairly.
+- Where competitors rank on Google isn't shown: that needs a paid service.
+- Saved in `seo/competitors.json` on the `seo-data` branch.
