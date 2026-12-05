@@ -13,7 +13,7 @@
 
 const { requireAuth } = require('../lib/requireAuth');
 const { getManifest } = require('../lib/manifest');
-const { getFile, putFile, listCommits, ghRequest } = require('../lib/github');
+const { getFile, putFile, getHeadSha, ghRequest } = require('../lib/github');
 const { SITE_URL } = require('../lib/site');
 const audit = require('../lib/seoAudit');
 const google = require('../lib/google');
@@ -531,21 +531,46 @@ async function cron(req, res) {
 
 // ---------- live site status (admin Overview) ----------
 
-// The latest change on the site's branch and whether Vercel has put it live.
+// Is the latest saved change live? The running site knows which commit it
+// was built from (Vercel sets VERCEL_GIT_COMMIT_SHA), so compare that with
+// the newest commit on the site's branch. Vercel's status on GitHub, when
+// the access key may read it, tells "still publishing" from "failed".
 async function liveView() {
-  const [c] = await listCommits(1, 1);
-  if (!c) return { state: 'unknown' };
+  const liveSha = process.env.VERCEL_GIT_COMMIT_SHA || '';
+  const out = { state: 'unknown' };
+  let head = null;
+  try { head = await getHeadSha(); } catch (e) { console.error('live check: head', e.message); }
+  let commit = null;
+  if (head) {
+    try { commit = await ghRequest('GET', `/commits/${head}`); } catch (e) { console.error('live check: commit', e.message); }
+  }
+  if (commit) {
+    out.message = String(commit.commit.message || '').split('\n')[0].replace(/ \(by .+\)$/, '').slice(0, 140);
+    out.committedAt = commit.commit.committer && commit.commit.committer.date;
+  }
   let vercel = null;
-  try {
-    const st = await ghRequest('GET', `/commits/${c.sha}/status`);
-    vercel = (st.statuses || []).find((x) => /vercel/i.test(x.context)) || null;
-  } catch (e) { /* status is optional */ }
-  return {
-    state: vercel ? vercel.state : 'unknown', // success | pending | failure | error | unknown
-    message: String(c.commit.message || '').split('\n')[0].replace(/ \(by .+\)$/, '').slice(0, 140),
-    committedAt: c.commit.committer && c.commit.committer.date,
-    liveAt: vercel && vercel.state === 'success' ? vercel.updated_at : null,
-  };
+  if (head) {
+    try {
+      const st = await ghRequest('GET', `/commits/${head}/status`);
+      vercel = (st.statuses || []).find((x) => /vercel/i.test(x.context)) || null;
+    } catch (e) { /* this key may not read statuses; that's fine */ }
+  }
+  if (head && liveSha) {
+    if (head === liveSha || (vercel && vercel.state === 'success')) {
+      out.state = 'success';
+      out.liveAt = vercel && vercel.state === 'success' ? vercel.updated_at : null;
+    } else if (vercel && (vercel.state === 'failure' || vercel.state === 'error')) {
+      out.state = 'failure';
+    } else if (!vercel && out.committedAt && Date.now() - new Date(out.committedAt).getTime() > 20 * 60000) {
+      out.state = 'unknown'; // no news for 20 minutes: don't claim it's still publishing
+    } else {
+      out.state = 'pending';
+    }
+  } else if (vercel) {
+    out.state = vercel.state;
+    out.liveAt = vercel.state === 'success' ? vercel.updated_at : null;
+  }
+  return out;
 }
 
 // ---------- routing ----------
@@ -557,7 +582,7 @@ const admin = requireAuth(async (req, res) => {
       if (view === 'core') return res.status(200).json(await coreView());
       if (view === 'search') return res.status(200).json(await searchView());
       if (view === 'analytics') return res.status(200).json(await analyticsView());
-      if (view === 'live') return res.status(200).json(await liveView());
+      if (view === 'live') return res.status(200).json(await liveView().catch((e) => { console.error('live check', e.message); return { state: 'unknown' }; }));
       return res.status(400).json({ error: 'Unknown view.' });
     }
     if (req.method === 'POST') {
