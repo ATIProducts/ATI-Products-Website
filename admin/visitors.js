@@ -246,12 +246,12 @@
   function setupCard() {
     return el('div', { class: 'sd-card' }, [
       el('h2', { class: 'card-title' }, ['Switch on the visitor log']),
-      el('p', { class: 'sd-note' }, ['The site already sends each visit here, but they are only saved once this one setting is in place. It takes about two minutes:']),
+      el('p', { class: 'sd-note' }, ['The site already sends each visit here. It just needs somewhere to keep them: a free database inside your Vercel project. It takes about two minutes and there are no passwords to copy:']),
       el('ol', { class: 'vz-steps' }, [
-        el('li', {}, ['Make up a long random password (for example from a password manager). You will paste the same one in two places.']),
-        el('li', {}, ['In Supabase, open the Marketing Hub project, go to Edge Functions, then Secrets, and add a secret named ATI_VISITORS_KEY with that password.']),
-        el('li', {}, ['In Vercel, open the ati-products project, go to Settings, then Environment Variables, and add ATI_VISITORS_KEY with the same password (all environments).']),
-        el('li', {}, ['In Vercel, redeploy the latest deployment so the setting takes effect. Visits start showing here right away.']),
+        el('li', {}, ['In Vercel, open the ati-products.com project and click the Storage tab.']),
+        el('li', {}, ['Click Create Database (or Browse Marketplace), choose Upstash, then Upstash for Redis, and pick the Free plan.']),
+        el('li', {}, ['When it asks which projects to connect, choose this website’s project and leave all environments ticked. Vercel adds the settings for you.']),
+        el('li', {}, ['Redeploy the latest deployment (Deployments tab, the three dots, Redeploy). Visits start showing here right away.']),
       ]),
     ]);
   }

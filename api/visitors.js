@@ -4,16 +4,75 @@
 //   { t: "pv" | "hb" | "ev", sid, vid, vn, path, ref, utm_*, gclid, active, name }
 //   Adds where the visit came from (channel, source), the device, and the
 //   visitor's IP and approximate location (from Vercel's own lookup), then
-//   saves it to the Marketing Hub database through the "ati-site-visitors"
-//   Supabase function.
+//   saves it in the project's Redis database (Vercel Storage, Upstash).
 // GET ?days=30 (admins only) -> { sessions: [...] } for the Visitors page.
 //
-// Needs one setting in Vercel: ATI_VISITORS_KEY, the same value saved as the
-// ATI_VISITORS_KEY secret in Supabase. Without it, visits simply aren't saved.
+// Storage: connect a free "Upstash for Redis" database to this project in
+// Vercel (Storage tab). Vercel adds KV_REST_API_URL and KV_REST_API_TOKEN
+// automatically. Without them, visits simply aren't saved.
+//   vz:s:<session id>  one JSON record per visit (kept about 13 months)
+//   vz:idx             sorted set of session ids by start time
+
+const KEEP_MS = 400 * 864e5;
+
+function redisConfig() {
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  return url && token ? { url: url.replace(/\/$/, ''), token } : null;
+}
+
+async function redis(cfg, path, body) {
+  const r = await fetch(cfg.url + path, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${cfg.token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || data.error) throw new Error(data.error || `Database error ${r.status}`);
+  return data;
+}
+
+// Applies one hit to its visit record in a single step, so hits that arrive
+// at the same moment can't overwrite each other.
+const HIT_SCRIPT = `
+local h = cjson.decode(ARGV[1])
+local now = tonumber(ARGV[2])
+local function v(x) if x == nil or x == cjson.null then return nil end return x end
+local raw = redis.call('GET', KEYS[1])
+local s
+if raw then
+  s = cjson.decode(raw)
+else
+  s = { session_id = h.sid, visitor_id = h.vid, visit_number = v(h.vn) or 1, started_at = now, last_seen = now,
+    landing_page = v(h.path), exit_page = v(h.path), pages = 0, page_list = {}, active_seconds = 0,
+    channel = v(h.channel), source = v(h.source), campaign = v(h.campaign), keyword = v(h.keyword), referrer = v(h.referrer),
+    device = v(h.device), browser = v(h.browser), os = v(h.os), city = v(h.city), region = v(h.region), country = v(h.country),
+    ip = v(h.ip), lead = false, events = {} }
+  redis.call('ZADD', KEYS[2], now, h.sid)
+end
+if type(s.page_list) ~= 'table' then s.page_list = {} end
+if type(s.events) ~= 'table' then s.events = {} end
+if h.t == 'pv' then
+  s.pages = (s.pages or 0) + 1
+  if #s.page_list < 60 and v(h.path) then table.insert(s.page_list, h.path) end
+  s.exit_page = v(h.path) or s.exit_page
+  if not s.landing_page then s.landing_page = v(h.path) end
+  if not s.channel then s.channel = v(h.channel); s.source = v(h.source); s.device = v(h.device); s.city = v(h.city); s.region = v(h.region); s.country = v(h.country); s.ip = v(h.ip); s.browser = v(h.browser); s.os = v(h.os) end
+elseif h.t == 'hb' then
+  local a = tonumber(h.active) or 0
+  if a > 14400 then a = 14400 end
+  if a > (s.active_seconds or 0) then s.active_seconds = a end
+elseif h.t == 'ev' then
+  s.events[h.name] = (tonumber(s.events[h.name]) or 0) + 1
+  if h.name == 'generate_lead' then s.lead = true end
+end
+s.last_seen = now
+redis.call('SET', KEYS[1], cjson.encode(s), 'PX', ARGV[3])
+return 1
+`;
 
 const { requireAuth } = require('../lib/requireAuth');
 
-const ENDPOINT = process.env.ATI_VISITORS_URL || 'https://npyzrkhwmzotyknhhxxr.supabase.co/functions/v1/ati-site-visitors';
 const BOT_RE = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|monitor|curl|wget|python|axios|node-fetch|go-http/i;
 
 const SEARCH = [
@@ -83,9 +142,9 @@ function str(v, max) {
 
 async function collect(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  const key = process.env.ATI_VISITORS_KEY;
+  const cfg = redisConfig();
   const ua = String(req.headers['user-agent'] || '');
-  if (!key || BOT_RE.test(ua)) { res.status(204).end(); return; }
+  if (!cfg || BOT_RE.test(ua)) { res.status(204).end(); return; }
   let h = req.body;
   if (typeof h === 'string') { try { h = JSON.parse(h); } catch { h = null; } }
   if (Buffer.isBuffer(h)) { try { h = JSON.parse(h.toString('utf8')); } catch { h = null; } }
@@ -119,11 +178,9 @@ async function collect(req, res) {
     hit.name = h.name;
   }
   try {
-    await fetch(ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-ati-key': key },
-      body: JSON.stringify(hit),
-    });
+    const now = Date.now();
+    await redis(cfg, '/', ['EVAL', HIT_SCRIPT, '2', 'vz:s:' + hit.sid, 'vz:idx', JSON.stringify(hit), String(now), String(KEEP_MS)]);
+    if (Math.random() < 0.01) await redis(cfg, '/', ['ZREMRANGEBYSCORE', 'vz:idx', '-inf', String(now - KEEP_MS)]);
   } catch (e) {
     // A missed hit isn't worth an error for the visitor.
   }
@@ -132,22 +189,33 @@ async function collect(req, res) {
 
 const list = requireAuth(async (req, res) => {
   res.setHeader('Cache-Control', 'private, no-store');
-  const key = process.env.ATI_VISITORS_KEY;
-  if (!key) {
-    res.status(503).json({ error: 'The visitor log isn’t switched on yet. Add ATI_VISITORS_KEY in Vercel (see the setup steps on this page).', setup: true });
+  const cfg = redisConfig();
+  if (!cfg) {
+    res.status(503).json({ error: 'The visitor log isn’t switched on yet. Connect a free Redis database in Vercel (see the steps on this page).', setup: true });
     return;
   }
   const days = Math.max(1, Math.min(400, parseInt((req.query && req.query.days) || '30', 10) || 30));
-  const from = new Date(Date.now() - days * 864e5).toISOString();
-  const r = await fetch(`${ENDPOINT}?from=${encodeURIComponent(from)}`, { headers: { 'x-ati-key': key } });
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) {
-    res.status(502).json({ error: data.error === 'Not allowed'
-      ? 'The visitor log key in Vercel doesn’t match the one in Supabase. Make sure ATI_VISITORS_KEY is the same in both.'
-      : (data.error || 'Couldn’t load visitors.') });
-    return;
+  try {
+    const ids = (await redis(cfg, '/', ['ZREVRANGEBYSCORE', 'vz:idx', '+inf', String(Date.now() - days * 864e5), 'LIMIT', '0', '20000'])).result || [];
+    const sessions = [];
+    for (let i = 0; i < ids.length; i += 500) {
+      const chunk = ids.slice(i, i + 500);
+      const vals = (await redis(cfg, '/', ['MGET'].concat(chunk.map((id) => 'vz:s:' + id)))).result || [];
+      vals.forEach((raw) => {
+        if (!raw) return;
+        let s;
+        try { s = JSON.parse(raw); } catch { return; }
+        if (!Array.isArray(s.page_list)) s.page_list = [];
+        if (!s.events || Array.isArray(s.events)) s.events = {};
+        s.started_at = new Date(s.started_at).toISOString();
+        s.last_seen = new Date(s.last_seen).toISOString();
+        sessions.push(s);
+      });
+    }
+    res.status(200).json({ sessions, days });
+  } catch (e) {
+    res.status(502).json({ error: 'Couldn’t load visitors: ' + e.message });
   }
-  res.status(200).json({ sessions: data.sessions || [], days });
 }, { role: 'admin' });
 
 module.exports = async (req, res) => {
