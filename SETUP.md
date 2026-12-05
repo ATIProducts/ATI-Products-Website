@@ -380,14 +380,12 @@ from the site's own visitor log, not Google Analytics:
   time and key actions to `/api/visitors`. No cookies. Bots are skipped, and so
   is any browser that has opened the admin (the team's own visits).
 - `/api/visitors` adds the channel, device and Vercel's location lookup, and
-  saves the visit in the Marketing Hub's Supabase project (table
-  `ati_site_sessions`, through the `ati-site-visitors` function). About 13
-  months are kept.
-- It needs one setting: **`ATI_VISITORS_KEY`**, a long random password saved
-  in two places with the same value: as an Edge Function secret in Supabase
-  (Marketing Hub project) and as an environment variable in Vercel. Redeploy
-  after adding it in Vercel. Until then visits aren't saved and the Visitors
-  page shows these steps.
+  saves the visit in a Redis database connected to this Vercel project
+  (Vercel Storage, "Upstash for Redis", free plan). About 13 months are kept.
+- One-time setup: in Vercel, Storage, create an **Upstash for Redis** database
+  on the free plan and connect it to this project. Vercel adds
+  `KV_REST_API_URL` and `KV_REST_API_TOKEN` itself. Redeploy afterwards.
+  Until then visits aren't saved and the Visitors page shows these steps.
 
 Because it stores IP addresses and approximate locations, mention visitor
 analytics in the site's privacy policy.
