@@ -480,7 +480,7 @@ a { color: var(--green); }
 .photo-zone.has-photo .photo-zone-img { display: block; }
 .photo-zone-label { font-size: 14px; color: var(--text-mid); line-height: 1.6; }
 .photo-zone-label strong { color: var(--text-dark); }
-.photo-zone:focus .photo-zone-label strong::after { content: ' (ready — paste now)'; color: var(--green); font-weight: 600; }
+.photo-zone:focus .photo-zone-label strong::after { content: ' (ready, paste now)'; color: var(--green); font-weight: 600; }
 .photo-zone-status { font-size: 13px; color: var(--green-dark); margin-top: 8px; min-height: 18px; font-weight: 600; }
 
 /* ---- Modal ---- */
