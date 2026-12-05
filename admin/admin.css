@@ -1,3 +1,5 @@
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fonts/inter-latin-var.woff2') format('woff2'); }
+
 :root {
   --green: #00703a;
   --green-dark: #004a25;
@@ -674,6 +676,8 @@ table.people select {
 .ve-edit { grid-column:2; grid-row:1 / span 2; align-self:center; font-size:13px; font-weight:700; color:#00703a; }
 
 /* ---- Overview (home screen) ---- */
+@font-face { font-family: 'Instrument Serif'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/instrument-serif-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Instrument Serif'; font-style: italic; font-weight: 400; font-display: swap; src: url('/fonts/instrument-serif-latin-400-italic.woff2') format('woff2'); }
 .main.main-overview { padding: 0; background: #f6f5f1; }
 .ov-hero {
   position: relative;
