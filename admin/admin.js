@@ -363,6 +363,12 @@
     mainEl.classList.add('main-wide');
     window.ATISEO.render(mainEl);
   });
+  document.querySelector('[data-view="reports"]').addEventListener('click', function (e) {
+    if (!confirmLeave()) return;
+    setActiveNav(e.currentTarget);
+    setRoute('reports');
+    renderReports();
+  });
   document.querySelector('[data-view="activity"]').addEventListener('click', function (e) {
     if (!confirmLeave()) return;
     setActiveNav(e.currentTarget);
@@ -1806,6 +1812,98 @@
 
     personSel.addEventListener('change', draw);
     moreBtn.addEventListener('click', load);
+    load();
+  }
+
+  // ---------- monthly reports ----------
+
+  function renderReports() {
+    resetScreen();
+    var isAdmin = (state.me || {}).role === 'admin';
+    mainEl.appendChild(el('h1', {}, ['Monthly reports']));
+    mainEl.appendChild(el('p', { class: 'sub' }, ['The monthly website performance report for each month, newest first. Open one to view it, or download it to send. A new one is added automatically early each month.']));
+    var messageHost = el('div', {});
+    var listHost = el('div', { class: 'report-list' }, [el('p', { class: 'sub', style: 'margin:0;' }, ['Loading…'])]);
+    mainEl.appendChild(messageHost);
+    mainEl.appendChild(el('div', { class: 'card' }, [listHost]));
+
+    function sizeLabel(n) {
+      return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+    }
+
+    function load() {
+      apiJson('/api/reports')
+        .then(function (data) {
+          listHost.innerHTML = '';
+          if (!data.reports.length) {
+            listHost.appendChild(el('p', { class: 'sub', style: 'margin:0;' }, ['No reports yet.']));
+            return;
+          }
+          data.reports.forEach(function (r) {
+            var url = '/api/reports?file=' + encodeURIComponent(r.file);
+            listHost.appendChild(el('div', { class: 'report-row' }, [
+              el('div', { class: 'report-icon', 'aria-hidden': 'true' }, ['PDF']),
+              el('div', { class: 'report-main' }, [
+                el('div', { class: 'report-title' }, [r.label]),
+                el('div', { class: 'report-meta' }, ['Website performance report · ' + sizeLabel(r.size)]),
+              ]),
+              el('a', { class: 'btn btn-secondary', href: url, target: '_blank', rel: 'noopener' }, ['Open']),
+              el('a', { class: 'btn btn-primary', href: url + '&download=1' }, ['Download']),
+            ]));
+          });
+        })
+        .catch(function (err) {
+          listHost.innerHTML = '';
+          showMessage(messageHost, 'Couldn’t load the reports: ' + err.message, 'error');
+        });
+    }
+
+    if (isAdmin) {
+      var now = new Date();
+      var prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      var monthInput = el('input', { type: 'month', id: 'report-month', value: prev.getFullYear() + '-' + String(prev.getMonth() + 1).padStart(2, '0') });
+      var fileInput = el('input', { type: 'file', id: 'report-file', accept: 'application/pdf,.pdf' });
+      var upBtn = el('button', { class: 'btn btn-primary' }, ['Add report']);
+      var upMsg = el('div', {});
+      mainEl.appendChild(el('div', { class: 'card' }, [
+        el('h2', { class: 'card-title' }, ['Add or replace a report']),
+        el('p', { class: 'sub', style: 'margin-top:0;' }, ['Choose the month and the PDF. Adding a report for a month that already has one replaces it.']),
+        el('div', { class: 'report-upload' }, [
+          el('label', { for: 'report-month' }, ['Month']), monthInput,
+          el('label', { for: 'report-file' }, ['PDF file']), fileInput,
+        ]),
+        el('div', { style: 'margin-top:14px;' }, [upBtn]),
+        upMsg,
+      ]));
+      upBtn.addEventListener('click', function () {
+        upMsg.innerHTML = '';
+        var file = fileInput.files && fileInput.files[0];
+        if (!monthInput.value) { showMessage(upMsg, 'Pick the month first.', 'error'); return; }
+        if (!file) { showMessage(upMsg, 'Choose the PDF file first.', 'error'); return; }
+        if (file.size > 4 * 1024 * 1024) { showMessage(upMsg, 'That PDF is over 4 MB. Please save a smaller copy and try again.', 'error'); return; }
+        upBtn.disabled = true; upBtn.textContent = 'Adding…';
+        var reader = new FileReader();
+        reader.onload = function () {
+          apiJson('/api/reports', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ month: monthInput.value, dataBase64: reader.result }),
+          })
+            .then(function (data) {
+              showMessage(upMsg, (data.replaced ? 'Replaced the ' : 'Added the ') + data.report.label + ' report.', 'success');
+              fileInput.value = '';
+              load();
+            })
+            .catch(function (err) { showMessage(upMsg, 'Couldn’t add the report: ' + err.message, 'error'); })
+            .finally(function () { upBtn.disabled = false; upBtn.textContent = 'Add report'; });
+        };
+        reader.onerror = function () {
+          upBtn.disabled = false; upBtn.textContent = 'Add report';
+          showMessage(upMsg, 'Couldn’t read that file.', 'error');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
     load();
   }
 

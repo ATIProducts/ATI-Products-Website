@@ -614,3 +614,18 @@ table.people select {
 .card + .card { margin-top:16px; }
 
 .link-danger { color:#b91c1c !important; }
+
+/* Monthly reports */
+.report-row { display:grid; grid-template-columns: 44px 1fr auto auto; gap:12px; align-items:center; padding:12px 0; border-bottom:1px solid var(--border); }
+.report-row:last-child { border-bottom:none; }
+.report-row .btn { padding:8px 14px; font-size:13px; text-decoration:none; }
+.report-icon { width:44px; height:52px; border-radius:6px; background:#e6f4ec; color:#00703a; font-weight:800; font-size:11px; display:flex; align-items:center; justify-content:center; letter-spacing:.04em; }
+.report-title { font-weight:700; font-size:15px; }
+.report-meta { font-size:13px; color:var(--muted, #5e6876); }
+.report-upload { display:grid; grid-template-columns: max-content 1fr; gap:10px 14px; align-items:center; max-width:520px; }
+.report-upload input[type=month], .report-upload input[type=file] { font-size:16px; min-height:44px; }
+@media (max-width: 600px) {
+  .report-row { grid-template-columns: 44px 1fr; }
+  .report-row .btn { grid-column: span 1; text-align:center; }
+  .report-upload { grid-template-columns: 1fr; }
+}
