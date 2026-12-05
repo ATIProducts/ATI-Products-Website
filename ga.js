@@ -8,7 +8,15 @@
   w.dataLayer = w.dataLayer || [];
   w.gtag = w.gtag || function () { w.dataLayer.push(arguments); };
   // atiTrack('generate_lead', {...}) works even before Google's script loads.
-  w.atiTrack = function (name, params) { if (ID) w.gtag('event', name, params || {}); };
+  // It also feeds the site's own visitor log (track.js, the admin's Visitors page).
+  w.__atiq = w.__atiq || [];
+  w.atiTrack = function (name, params) {
+    if (w.atiFPEvent) w.atiFPEvent(name, params || {}); else w.__atiq.push([name, params || {}]);
+    if (ID) w.gtag('event', name, params || {});
+  };
+  if (/(^|\.)ati-products\.com$/.test(location.hostname)) {
+    var t = d.createElement('script'); t.async = true; t.src = '/track.js'; d.head.appendChild(t);
+  }
   if (!ID || !/(^|\.)ati-products\.com$/.test(location.hostname)) return;
   w.gtag('js', new Date());
   w.gtag('config', ID);

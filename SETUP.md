@@ -141,7 +141,7 @@ manager's secure sharing, not a plain text message or email).
 
 ## Using it day to day
 
-**Changing words on a page:** click the page name on the left. The page
+**Changing words on a page:** open **Visual Editor** on the left and click the page. The page
 opens looking just like the website. Click on the words you want to change
 and type. Anything you've changed gets a light yellow highlight so you can
 see it. When you're done, click the green **Publish** button at the top (it
@@ -180,7 +180,7 @@ address and Google details swapped in, and fresh search-engine data).
 Leave **Add a link to this page in the footer** ticked to add it to the
 "Explore" list on every page. The new page, the admin's page list, the
 sitemap and all the footer links are saved as **one** GitHub commit, so the
-site redeploys once. The page then appears under **Pages** on the left,
+site redeploys once. The page then appears under **Pages** in the Visual Editor,
 where it's edited like any other page. Addresses that are already taken, used
 by a forwarding rule in `vercel.json`, or reserved (`admin`, `api`, ...) are
 refused. Admins can remove a page made this way with **Delete this page**
@@ -361,9 +361,33 @@ The dashboard reads the **live** site, so fixes show up on it after they're publ
   as above; re-copy the `/admin` folder. This file is the list of pages
   and posts the admin knows about. Every time a new blog post is
   published, the admin adds an entry to this file automatically so the
-  post shows up in the sidebar for editing later &mdash; you shouldn't need
+  post shows up in the Visual Editor for editing later &mdash; you shouldn't need
   to edit it by hand, but it's a plain JSON file if you ever do.
 - **A publish seems to succeed but nothing changes on the live site** &mdash;
   check the Vercel dashboard's Deployments tab; the commit should have
   triggered a new deployment. If it didn't, confirm `GITHUB_BRANCH` matches
   the branch your Vercel project is actually set to deploy from.
+
+## Visitors page (admins)
+
+**Visitors** in the admin lists every visit to the site: when it started, where
+it came from (Google, ChatGPT, LinkedIn, an ad, typed in), the landing page,
+how many pages and how long they were active, device, approximate location and
+IP, whether they sent a quote form, and a 0 to 100 interest score. It comes
+from the site's own visitor log, not Google Analytics:
+
+- `/track.js` (loaded by `ga.js` on every page) sends each page view, active
+  time and key actions to `/api/visitors`. No cookies. Bots are skipped, and so
+  is any browser that has opened the admin (the team's own visits).
+- `/api/visitors` adds the channel, device and Vercel's location lookup, and
+  saves the visit in the Marketing Hub's Supabase project (table
+  `ati_site_sessions`, through the `ati-site-visitors` function). About 13
+  months are kept.
+- It needs one setting: **`ATI_VISITORS_KEY`**, a long random password saved
+  in two places with the same value: as an Edge Function secret in Supabase
+  (Marketing Hub project) and as an environment variable in Vercel. Redeploy
+  after adding it in Vercel. Until then visits aren't saved and the Visitors
+  page shows these steps.
+
+Because it stores IP addresses and approximate locations, mention visitor
+analytics in the site's privacy policy.

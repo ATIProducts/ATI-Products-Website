@@ -24,18 +24,19 @@
 <div class="layout">
   <nav class="sidebar" id="sidebar">
     <button class="nav-item active" data-view="welcome">Overview</button>
+    <button class="nav-item" data-view="editor" id="editor-nav">Visual Editor</button>
     <button class="nav-item" data-view="seo" id="seo-nav" hidden>SEO dashboard</button>
+    <button class="nav-item" data-view="visitors" id="visitors-nav" hidden>Visitors</button>
     <button class="nav-item" data-view="reports">Monthly reports</button>
 
-    <h2>Actions</h2>
-    <button class="nav-item" data-view="new-post">+ New Blog Post</button>
-    <button class="nav-item" data-view="new-page">+ New Page</button>
-
-    <h2>Pages</h2>
-    <div id="pages-list"></div>
-
-    <h2>Blog Posts</h2>
-    <div id="posts-list"></div>
+    <!-- Every page, post and "new" action lives in the Visual Editor screen.
+         These stay here (not shown) so links and refreshes keep working. -->
+    <div id="editor-items" style="display:none;">
+      <button class="nav-item" data-view="new-post">+ New Blog Post</button>
+      <button class="nav-item" data-view="new-page">+ New Page</button>
+      <div id="pages-list"></div>
+      <div id="posts-list"></div>
+    </div>
 
     <h2>Your Account</h2>
     <button class="nav-item" data-view="account">My account</button>
@@ -50,6 +51,7 @@
 
 <script src="/admin/editor-core.js"></script>
 <script src="/admin/seo.js"></script>
+<script src="/admin/visitors.js"></script>
 <script src="/admin/admin.js"></script>
 </body>
 </html>
