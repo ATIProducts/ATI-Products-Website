@@ -15,7 +15,7 @@
     'Referral': ['#fdf6e3', '#a16207'], 'Email': ['#e7f6f8', '#0e7490'], 'Other': ['#eef0f3', '#3d4450'],
   };
   var EVENT_LABELS = { generate_lead: 'Quote form sent', calculator_quote: 'Used a calculator', phone_click: 'Tapped to call', file_download: 'Downloaded a PDF', form_start: 'Started a form' };
-  var S = { days: 30, rows: null, err: null, setup: false, q: '', channel: '', device: '', leads: false, engaged: false, repeat: false, intl: false, sort: 'started', dir: -1, shown: 100, open: {} };
+  var S = { days: 30, rows: null, err: null, q: '', channel: '', device: '', leads: false, engaged: false, repeat: false, intl: false, sort: 'started', dir: -1, shown: 100, open: {} };
   var root = null;
 
   function el(tag, attrs, kids) {
@@ -243,19 +243,6 @@
     return wrap;
   }
 
-  function setupCard() {
-    return el('div', { class: 'sd-card' }, [
-      el('h2', { class: 'card-title' }, ['Switch on the visitor log']),
-      el('p', { class: 'sd-note' }, ['The site already sends each visit here. It just needs somewhere to keep them: a free database inside your Vercel project. It takes about two minutes and there are no passwords to copy:']),
-      el('ol', { class: 'vz-steps' }, [
-        el('li', {}, ['In Vercel, open the ati-products.com project and click the Storage tab.']),
-        el('li', {}, ['Click Create Database (or Browse Marketplace), choose Upstash, then Upstash for Redis, and pick the Free plan.']),
-        el('li', {}, ['When it asks which projects to connect, choose this website’s project and leave all environments ticked. Vercel adds the settings for you.']),
-        el('li', {}, ['Redeploy the latest deployment (Deployments tab, the three dots, Redeploy). Visits start showing here right away.']),
-      ]),
-    ]);
-  }
-
   function draw() {
     if (!root) return;
     root.innerHTML = '';
@@ -270,7 +257,7 @@
     ]));
 
     if (S.err) {
-      wrapper.appendChild(S.setup ? setupCard() : el('div', { class: 'sd-card' }, [el('p', { class: 'error-msg', style: 'margin:0;' }, [S.err])]));
+      wrapper.appendChild(el('div', { class: 'sd-card' }, [el('p', { class: 'error-msg', style: 'margin:0;' }, [S.err])]));
       return;
     }
     if (!S.rows) { wrapper.appendChild(el('div', { class: 'sd-empty' }, ['Loading visitors…'])); return; }
@@ -323,12 +310,12 @@
   }
 
   function load() {
-    S.rows = null; S.err = null; S.setup = false; S.open = {};
+    S.rows = null; S.err = null; S.open = {};
     draw();
     fetch('/api/visitors?days=' + S.days, { credentials: 'same-origin' }).then(function (res) {
       if (res.status === 401) { window.location.href = '/admin/login.html'; return null; }
       return res.json().then(function (d) {
-        if (!res.ok) { S.err = d.error || 'Couldn’t load visitors.'; S.setup = !!d.setup; return; }
+        if (!res.ok) { S.err = d.error || 'Couldn’t load visitors.'; return; }
         S.rows = d.sessions || [];
       });
     }).catch(function (e) { S.err = 'Couldn’t load visitors: ' + e.message; }).then(draw);

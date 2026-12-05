@@ -22,13 +22,14 @@
     sid = id();
     set(ss, 'ati_sid', sid);
     set(ss, 'ati_active', '0');
+    set(ss, 'ati_st', String(now));
     set(ls, 'ati_vn', String((+get(ls, 'ati_vn') || 0) + 1));
   }
   set(ls, 'ati_seen', String(now));
   var vn = +get(ls, 'ati_vn') || 1;
 
   function send(data) {
-    data.sid = sid; data.vid = vid; data.vn = vn;
+    data.sid = sid; data.vid = vid; data.vn = vn; data.st = +get(ss, 'ati_st') || now;
     var body = JSON.stringify(data);
     try {
       if (n.sendBeacon && n.sendBeacon('/api/visitors', new Blob([body], { type: 'text/plain' }))) return;
@@ -36,7 +37,8 @@
     try { fetch('/api/visitors', { method: 'POST', body: body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }); } catch (e) {}
   }
 
-  var pv = { t: 'pv', path: location.pathname, title: d.title.slice(0, 120), w: w.innerWidth };
+  var active = +get(ss, 'ati_active') || 0;
+  var pv = { t: 'pv', path: location.pathname, title: d.title.slice(0, 120), w: w.innerWidth, active: active };
   if (fresh) {
     var q = new URLSearchParams(location.search);
     ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'gclid', 'msclkid', 'fbclid'].forEach(function (k) { if (q.get(k)) pv[k] = q.get(k).slice(0, 150); });
@@ -46,8 +48,9 @@
   send(pv);
 
   // Active time: counts while the tab is visible and someone has moved,
-  // scrolled, clicked or typed in the last 30 seconds.
-  var active = +get(ss, 'ati_active') || 0, lastInput = Date.now(), sent = active;
+  // scrolled, clicked or typed in the last 30 seconds. It's saved with the next page view, or when the visitor leaves the
+  // site or switches away from the tab (not every few seconds).
+  var lastInput = Date.now(), sent = active, internal = false;
   ['pointermove', 'pointerdown', 'scroll', 'keydown', 'touchstart'].forEach(function (e) {
     w.addEventListener(e, function () { lastInput = Date.now(); }, { passive: true });
   });
@@ -59,9 +62,13 @@
     }
   }, 5000);
   function beat() { if (active > sent) { sent = active; send({ t: 'hb', active: active }); } }
-  setInterval(beat, 20000);
-  w.addEventListener('pagehide', beat);
-  d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'hidden') beat(); });
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    internal = !!(a && a.origin === location.origin && a.pathname !== location.pathname && !a.target && !/\.(pdf|jpe?g|png|webp|zip)$/i.test(a.pathname) && !e.ctrlKey && !e.metaKey && !e.shiftKey);
+    if (internal) setTimeout(function () { internal = false; }, 4000);
+  }, true);
+  w.addEventListener('pagehide', function () { if (!internal) beat(); });
+  d.addEventListener('visibilitychange', function () { if (d.visibilityState === 'hidden' && !internal) beat(); });
 
   // Actions that matter: quote forms, calculators, phone calls, downloads.
   var keep = { generate_lead: 1, calculator_quote: 1, phone_click: 1, file_download: 1, form_start: 1 };

@@ -380,12 +380,13 @@ from the site's own visitor log, not Google Analytics:
   time and key actions to `/api/visitors`. No cookies. Bots are skipped, and so
   is any browser that has opened the admin (the team's own visits).
 - `/api/visitors` adds the channel, device and Vercel's location lookup, and
-  saves the visit in a Redis database connected to this Vercel project
-  (Vercel Storage, "Upstash for Redis", free plan). About 13 months are kept.
-- One-time setup: in Vercel, Storage, create an **Upstash for Redis** database
-  on the free plan and connect it to this project. Vercel adds
-  `KV_REST_API_URL` and `KV_REST_API_TOKEN` itself. Redeploy afterwards.
-  Until then visits aren't saved and the Visitors page shows these steps.
+  saves the visit as one small file per day (`visitors/YYYY-MM-DD.json`) on
+  the repo's `seo-data` branch, the same branch the SEO dashboard and monthly
+  reports use, which never deploys. It uses the GitHub access the admin
+  already has, so there is nothing to set up and no extra service.
+- While the GitHub repo is public, the last part of each IP address is hidden
+  (for example 73.14.22.x) so full addresses never appear on GitHub. Make the
+  repo private to record full addresses from then on.
 
 Because it stores IP addresses and approximate locations, mention visitor
 analytics in the site's privacy policy.

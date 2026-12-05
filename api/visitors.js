@@ -1,75 +1,110 @@
 // api/visitors.js — the site's own visitor log (admin "Visitors" page).
 //
-// POST (public, sent by /track.js on every page):
-//   { t: "pv" | "hb" | "ev", sid, vid, vn, path, ref, utm_*, gclid, active, name }
+// POST (public, sent by /track.js):
+//   { t: "pv" | "hb" | "ev", sid, vid, vn, st, path, ref, utm_*, gclid, active, name }
 //   Adds where the visit came from (channel, source), the device, and the
 //   visitor's IP and approximate location (from Vercel's own lookup), then
-//   saves it in the project's Redis database (Vercel Storage, Upstash).
+//   saves it.
 // GET ?days=30 (admins only) -> { sessions: [...] } for the Visitors page.
 //
-// Storage: connect a free "Upstash for Redis" database to this project in
-// Vercel (Storage tab). Vercel adds KV_REST_API_URL and KV_REST_API_TOKEN
-// automatically. Without them, visits simply aren't saved.
-//   vz:s:<session id>  one JSON record per visit (kept about 13 months)
-//   vz:idx             sorted set of session ids by start time
+// Storage: nothing extra to set up. Visits are saved as one small JSON file
+// per day on the repo's "seo-data" branch (the same branch the SEO dashboard
+// and monthly reports use, which never deploys), through the GitHub access
+// the admin already has:
+//   visitors/2026-12-04.json   { sessions: { "<session id>": {...} } }
+// While the GitHub repo is public, the last part of each IP address is
+// hidden (73.14.22.x) so full addresses never appear on GitHub.
 
-const KEEP_MS = 400 * 864e5;
+const { ghRequest } = require('../lib/github');
+const { ensureBranch, BRANCH } = require('../lib/seoStore');
 
-function redisConfig() {
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-  return url && token ? { url: url.replace(/\/$/, ''), token } : null;
+const DIR = 'visitors';
+const dayKey = (ms) => new Date(ms).toISOString().slice(0, 10);
+const enc = (p) => p.split('/').map(encodeURIComponent).join('/');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let repoPrivate = null;
+async function isPrivate() {
+  if (repoPrivate === null) {
+    try { repoPrivate = !!(await ghRequest('GET', '')).private; } catch (e) { return false; }
+  }
+  return repoPrivate;
 }
 
-async function redis(cfg, path, body) {
-  const r = await fetch(cfg.url + path, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${cfg.token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok || data.error) throw new Error(data.error || `Database error ${r.status}`);
-  return data;
+function maskIp(ip) {
+  if (!ip) return ip;
+  if (ip.includes('.')) return ip.split('.').slice(0, 3).join('.') + '.x';
+  return ip.split(':').slice(0, 3).join(':') + ':x';
 }
 
-// Applies one hit to its visit record in a single step, so hits that arrive
-// at the same moment can't overwrite each other.
-const HIT_SCRIPT = `
-local h = cjson.decode(ARGV[1])
-local now = tonumber(ARGV[2])
-local function v(x) if x == nil or x == cjson.null then return nil end return x end
-local raw = redis.call('GET', KEYS[1])
-local s
-if raw then
-  s = cjson.decode(raw)
-else
-  s = { session_id = h.sid, visitor_id = h.vid, visit_number = v(h.vn) or 1, started_at = now, last_seen = now,
-    landing_page = v(h.path), exit_page = v(h.path), pages = 0, page_list = {}, active_seconds = 0,
-    channel = v(h.channel), source = v(h.source), campaign = v(h.campaign), keyword = v(h.keyword), referrer = v(h.referrer),
-    device = v(h.device), browser = v(h.browser), os = v(h.os), city = v(h.city), region = v(h.region), country = v(h.country),
-    ip = v(h.ip), lead = false, events = {} }
-  redis.call('ZADD', KEYS[2], now, h.sid)
-end
-if type(s.page_list) ~= 'table' then s.page_list = {} end
-if type(s.events) ~= 'table' then s.events = {} end
-if h.t == 'pv' then
-  s.pages = (s.pages or 0) + 1
-  if #s.page_list < 60 and v(h.path) then table.insert(s.page_list, h.path) end
-  s.exit_page = v(h.path) or s.exit_page
-  if not s.landing_page then s.landing_page = v(h.path) end
-  if not s.channel then s.channel = v(h.channel); s.source = v(h.source); s.device = v(h.device); s.city = v(h.city); s.region = v(h.region); s.country = v(h.country); s.ip = v(h.ip); s.browser = v(h.browser); s.os = v(h.os) end
-elseif h.t == 'hb' then
-  local a = tonumber(h.active) or 0
-  if a > 14400 then a = 14400 end
-  if a > (s.active_seconds or 0) then s.active_seconds = a end
-elseif h.t == 'ev' then
-  s.events[h.name] = (tonumber(s.events[h.name]) or 0) + 1
-  if h.name == 'generate_lead' then s.lead = true end
-end
-s.last_seen = now
-redis.call('SET', KEYS[1], cjson.encode(s), 'PX', ARGV[3])
-return 1
-`;
+async function readBlob(sha) {
+  const b = await ghRequest('GET', `/git/blobs/${sha}`);
+  return JSON.parse(Buffer.from(b.content, b.encoding || 'base64').toString('utf8'));
+}
+
+async function readDay(path) {
+  try {
+    const f = await ghRequest('GET', `/contents/${enc(path)}?ref=${encodeURIComponent(BRANCH)}`);
+    const data = f.content && f.encoding === 'base64'
+      ? JSON.parse(Buffer.from(f.content, 'base64').toString('utf8'))
+      : await readBlob(f.sha); // files over 1 MB come without content
+    return { data, sha: f.sha };
+  } catch (e) {
+    if (e.status === 404) return { data: null, sha: null };
+    throw e;
+  }
+}
+
+// Applies one hit to its visit record.
+function applyHit(s, h, now) {
+  if (!s) {
+    s = { session_id: h.sid, visitor_id: h.vid, visit_number: h.vn || 1, started_at: now, last_seen: now,
+      landing_page: h.path, exit_page: h.path, pages: 0, page_list: [], active_seconds: 0,
+      channel: h.channel, source: h.source, campaign: h.campaign, keyword: h.keyword, referrer: h.referrer,
+      device: h.device, browser: h.browser, os: h.os, city: h.city, region: h.region, country: h.country,
+      ip: h.ip, lead: false, events: {} };
+  }
+  if (!Array.isArray(s.page_list)) s.page_list = [];
+  if (!s.events || Array.isArray(s.events)) s.events = {};
+  if (h.t === 'pv') {
+    s.pages = (s.pages || 0) + 1;
+    if (s.page_list.length < 60 && h.path) s.page_list.push(h.path);
+    s.exit_page = h.path || s.exit_page;
+    if (!s.landing_page) s.landing_page = h.path;
+    if (!s.channel) ['channel', 'source', 'device', 'city', 'region', 'country', 'ip', 'browser', 'os'].forEach((k) => { s[k] = h[k]; });
+  } else if (h.t === 'ev') {
+    s.events[h.name] = (Number(s.events[h.name]) || 0) + 1;
+    if (h.name === 'generate_lead') s.lead = true;
+  }
+  if (h.active > (s.active_seconds || 0)) s.active_seconds = h.active;
+  s.last_seen = now;
+  return s;
+}
+
+// Reads the day's file, adds the hit and saves it. If another hit saved the
+// same file at the same moment, it re-reads and tries again.
+async function saveHit(hit, day, now) {
+  await ensureBranch();
+  const path = `${DIR}/${day}.json`;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const cur = await readDay(path);
+    const data = cur.data && cur.data.sessions ? cur.data : { sessions: {} };
+    data.sessions[hit.sid] = applyHit(data.sessions[hit.sid], hit, now);
+    const body = {
+      message: `Visitor log ${day}`,
+      content: Buffer.from(JSON.stringify(data) + '\n', 'utf8').toString('base64'),
+      branch: BRANCH,
+    };
+    if (cur.sha) body.sha = cur.sha;
+    try {
+      await ghRequest('PUT', `/contents/${enc(path)}`, body);
+      return;
+    } catch (e) {
+      if (e.status !== 409 && e.status !== 422) throw e;
+      await sleep(150 + Math.random() * 400 * (attempt + 1));
+    }
+  }
+}
 
 const { requireAuth } = require('../lib/requireAuth');
 
@@ -142,9 +177,8 @@ function str(v, max) {
 
 async function collect(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  const cfg = redisConfig();
   const ua = String(req.headers['user-agent'] || '');
-  if (!cfg || BOT_RE.test(ua)) { res.status(204).end(); return; }
+  if (BOT_RE.test(ua)) { res.status(204).end(); return; }
   let h = req.body;
   if (typeof h === 'string') { try { h = JSON.parse(h); } catch { h = null; } }
   if (Buffer.isBuffer(h)) { try { h = JSON.parse(h.toString('utf8')); } catch { h = null; } }
@@ -153,6 +187,7 @@ async function collect(req, res) {
     return;
   }
   const hit = { t: h.t, sid: h.sid, vid: h.vid, vn: Math.max(1, Math.min(9999, parseInt(h.vn, 10) || 1)) };
+  hit.active = Math.max(0, Math.min(14400, parseInt(h.active, 10) || 0));
   if (h.t === 'pv') {
     const path = String(h.path || '/').split('?')[0].slice(0, 300);
     hit.path = path;
@@ -171,16 +206,17 @@ async function collect(req, res) {
     hit.region = str(req.headers['x-vercel-ip-country-region'], 50);
     hit.country = str(req.headers['x-vercel-ip-country'], 10);
     hit.ip = String(req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || '').split(',')[0].trim().slice(0, 64) || undefined;
-  } else if (h.t === 'hb') {
-    hit.active = Math.max(0, Math.min(14400, parseInt(h.active, 10) || 0));
-  } else {
+  } else if (h.t === 'ev') {
     if (!/^[a-z_]{3,40}$/.test(h.name || '')) { res.status(204).end(); return; }
     hit.name = h.name;
   }
   try {
     const now = Date.now();
-    await redis(cfg, '/', ['EVAL', HIT_SCRIPT, '2', 'vz:s:' + hit.sid, 'vz:idx', JSON.stringify(hit), String(now), String(KEEP_MS)]);
-    if (Math.random() < 0.01) await redis(cfg, '/', ['ZREMRANGEBYSCORE', 'vz:idx', '-inf', String(now - KEEP_MS)]);
+    // Each visit is filed under the day it started, so it stays in one file.
+    const st = parseInt(h.st, 10);
+    const day = dayKey(st && Math.abs(now - st) < 2 * 864e5 ? st : now);
+    if (hit.ip && !(await isPrivate())) hit.ip = maskIp(hit.ip);
+    await saveHit(hit, day, now);
   } catch (e) {
     // A missed hit isn't worth an error for the visitor.
   }
@@ -189,29 +225,35 @@ async function collect(req, res) {
 
 const list = requireAuth(async (req, res) => {
   res.setHeader('Cache-Control', 'private, no-store');
-  const cfg = redisConfig();
-  if (!cfg) {
-    res.status(503).json({ error: 'The visitor log isn’t switched on yet. Connect a free Redis database in Vercel (see the steps on this page).', setup: true });
-    return;
-  }
   const days = Math.max(1, Math.min(400, parseInt((req.query && req.query.days) || '30', 10) || 30));
+  const since = Date.now() - days * 864e5;
   try {
-    const ids = (await redis(cfg, '/', ['ZREVRANGEBYSCORE', 'vz:idx', '+inf', String(Date.now() - days * 864e5), 'LIMIT', '0', '20000'])).result || [];
+    await ensureBranch();
+    let entries = [];
+    try {
+      entries = await ghRequest('GET', `/contents/${DIR}?ref=${encodeURIComponent(BRANCH)}`);
+    } catch (e) {
+      if (e.status !== 404) throw e; // 404 = no visits saved yet
+    }
+    const from = dayKey(since - 864e5);
+    const files = (Array.isArray(entries) ? entries : []).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f.name) && f.name.slice(0, 10) >= from);
     const sessions = [];
-    for (let i = 0; i < ids.length; i += 500) {
-      const chunk = ids.slice(i, i + 500);
-      const vals = (await redis(cfg, '/', ['MGET'].concat(chunk.map((id) => 'vz:s:' + id)))).result || [];
-      vals.forEach((raw) => {
-        if (!raw) return;
-        let s;
-        try { s = JSON.parse(raw); } catch { return; }
-        if (!Array.isArray(s.page_list)) s.page_list = [];
-        if (!s.events || Array.isArray(s.events)) s.events = {};
-        s.started_at = new Date(s.started_at).toISOString();
-        s.last_seen = new Date(s.last_seen).toISOString();
-        sessions.push(s);
+    for (let i = 0; i < files.length; i += 8) {
+      const batch = await Promise.all(files.slice(i, i + 8).map((f) => readBlob(f.sha).catch(() => null)));
+      batch.forEach((data) => {
+        if (!data || !data.sessions) return;
+        Object.values(data.sessions).forEach((s) => {
+          if (!s || !(s.started_at >= since)) return;
+          const out = Object.assign({}, s);
+          if (!Array.isArray(out.page_list)) out.page_list = [];
+          if (!out.events || Array.isArray(out.events)) out.events = {};
+          out.started_at = new Date(s.started_at).toISOString();
+          out.last_seen = new Date(s.last_seen || s.started_at).toISOString();
+          sessions.push(out);
+        });
       });
     }
+    sessions.sort((a, b) => (a.started_at < b.started_at ? 1 : -1));
     res.status(200).json({ sessions, days });
   } catch (e) {
     res.status(502).json({ error: 'Couldn’t load visitors: ' + e.message });
