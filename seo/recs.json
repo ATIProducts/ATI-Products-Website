@@ -218,5 +218,75 @@
   "pillar": "SEO",
   "severity": "low",
   "source": "Page check"
+ },
+ "r1nj7e90": {
+  "status": "done",
+  "at": "2026-12-05T02:17:05.217Z",
+  "by": "Sabra Starr",
+  "title": "Aluminum Scaffold Towers: Canonical address",
+  "path": "/aluminum-scaffolding",
+  "pillar": "SEO",
+  "severity": "high",
+  "source": "Page check"
+ },
+ "r1a9ncer": {
+  "status": "done",
+  "at": "2026-12-05T02:17:05.217Z",
+  "by": "Sabra Starr",
+  "title": "Aluminum Scaffold Towers: Listed in the sitemap",
+  "path": "/aluminum-scaffolding",
+  "pillar": "SEO",
+  "severity": "high",
+  "source": "Page check"
+ },
+ "r5t6py0": {
+  "status": "done",
+  "at": "2026-12-05T02:17:05.217Z",
+  "by": "Sabra Starr",
+  "title": "Every page is in the sitemap",
+  "path": "/",
+  "pillar": "Tech",
+  "severity": "high",
+  "source": "Site check"
+ },
+ "r1mjd0h": {
+  "status": "done",
+  "at": "2026-12-05T02:17:05.217Z",
+  "by": "Sabra Starr",
+  "title": "Aluminum Scaffold Towers: Linked from 2+ other pages’ content",
+  "path": "/aluminum-scaffolding",
+  "pillar": "SEO",
+  "severity": "medium",
+  "source": "Page check"
+ },
+ "rala0es": {
+  "status": "done",
+  "at": "2026-12-05T02:17:05.217Z",
+  "by": "Sabra Starr",
+  "title": "Aluminum Scaffold Towers: Listed in llms.txt",
+  "path": "/aluminum-scaffolding",
+  "pillar": "GEO",
+  "severity": "medium",
+  "source": "Page check"
+ },
+ "r1b0bhlk": {
+  "status": "done",
+  "at": "2026-12-05T02:17:05.217Z",
+  "by": "Sabra Starr",
+  "title": "Every page has its own title",
+  "path": "/",
+  "pillar": "Tech",
+  "severity": "medium",
+  "source": "Site check"
+ },
+ "r1oe6e3v": {
+  "status": "done",
+  "at": "2026-12-05T02:17:05.217Z",
+  "by": "Sabra Starr",
+  "title": "“adjusta stairs” is at #13.4: within reach of the top 3",
+  "path": "/adjustastair",
+  "pillar": "SEO",
+  "severity": "low",
+  "source": "Search Console"
  }
 }
