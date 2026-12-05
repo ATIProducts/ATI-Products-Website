@@ -89,6 +89,8 @@
     Array.prototype.forEach.call(sidebarEl.querySelectorAll('.nav-item'), function (b) {
       b.classList.remove('active');
     });
+    // Pages, posts and "new" screens live inside the Visual Editor.
+    if (button && button.closest('#editor-items')) button = document.getElementById('editor-nav');
     if (button) button.classList.add('active');
   }
 
@@ -331,6 +333,12 @@
     setRoute('welcome');
     renderWelcome();
   });
+  document.querySelector('[data-view="editor"]').addEventListener('click', function (e) {
+    if (!confirmLeave()) return;
+    setActiveNav(e.currentTarget);
+    setRoute('editor');
+    renderEditorHome();
+  });
   document.querySelector('[data-view="new-post"]').addEventListener('click', function (e) {
     if (!confirmLeave()) return;
     setActiveNav(e.currentTarget);
@@ -363,6 +371,14 @@
     mainEl.classList.add('main-wide');
     window.ATISEO.render(mainEl);
   });
+  document.querySelector('[data-view="visitors"]').addEventListener('click', function (e) {
+    if (!confirmLeave()) return;
+    setActiveNav(e.currentTarget);
+    setRoute('visitors');
+    resetScreen();
+    mainEl.classList.add('main-wide');
+    window.ATIVisitors.render(mainEl);
+  });
   document.querySelector('[data-view="reports"]').addEventListener('click', function (e) {
     if (!confirmLeave()) return;
     setActiveNav(e.currentTarget);
@@ -389,7 +405,7 @@
     resetScreen();
     mainEl.appendChild(el('h1', {}, ['Welcome']));
     mainEl.appendChild(el('p', { class: 'sub' }, [
-      'Pick a page on the left to change it, or write a new blog post. Publishing puts your changes on the live website, usually within about a minute.',
+      'Open the Visual Editor to pick a page to change, add a page, or write a new blog post. Publishing puts your changes on the live website, usually within about a minute.',
     ]));
     mainEl.appendChild(el('div', { class: 'card' }, [el('div', { class: 'welcome-grid' }, [
       el('div', { class: 'welcome-tile' }, [
@@ -409,6 +425,57 @@
         el('p', {}, ['Click “+ New Blog Post,” type a title and the article, paste in a photo, and publish. It’s added to the Blog page for you.']),
       ]),
     ])]));
+  }
+
+  // ---------- Visual Editor home: every page and post ----------
+
+  function renderEditorHome() {
+    resetScreen();
+    mainEl.appendChild(el('h1', {}, ['Visual Editor']));
+    mainEl.appendChild(el('p', { class: 'sub' }, ['Pick a page or blog post to edit it right on the page, or start a new one.']));
+    function go(view) { document.querySelector('[data-view="' + view + '"]').click(); }
+    mainEl.appendChild(el('div', { class: 've-actions' }, [
+      el('button', { class: 'btn btn-primary', type: 'button', onClick: function () { go('new-page'); } }, ['+ New Page']),
+      el('button', { class: 'btn btn-primary', type: 'button', onClick: function () { go('new-post'); } }, ['+ New Blog Post']),
+    ]));
+    var search = el('input', { type: 'search', class: 've-search', placeholder: 'Find a page or post…', 'aria-label': 'Find a page or post' });
+    mainEl.appendChild(search);
+    var host = el('div', {});
+    mainEl.appendChild(host);
+
+    function open(page) {
+      if (!confirmLeave()) return;
+      setActiveNav(document.getElementById('editor-nav'));
+      setRoute('page/' + encodeURIComponent(page.file));
+      renderPageEditor(page);
+    }
+    function section(title, list) {
+      if (!list.length) return null;
+      return el('div', { class: 'card ve-card' }, [
+        el('h2', { class: 'card-title' }, [title + ' (' + list.length + ')']),
+        el('div', { class: 've-list' }, list.map(function (p) {
+          return el('button', { class: 've-item', type: 'button', onClick: function () { open(p); } }, [
+            el('span', { class: 've-title' }, [p.title]),
+            el('span', { class: 've-file' }, ['/' + p.file.replace(/\.html$/, '').replace(/^index$/, '')]),
+            el('span', { class: 've-edit', 'aria-hidden': 'true' }, ['Edit ›']),
+          ]);
+        })),
+      ]);
+    }
+    function draw() {
+      var q = search.value.trim().toLowerCase();
+      var match = (state.pages || []).filter(function (p) { return !q || (p.title + ' ' + p.file).toLowerCase().indexOf(q) >= 0; });
+      host.innerHTML = '';
+      var pages = match.filter(function (p) { return p.group !== 'Blog Posts'; });
+      var posts = match.filter(function (p) { return p.group === 'Blog Posts'; });
+      var a = section('Pages', pages), b = section('Blog posts', posts);
+      if (a) host.appendChild(a);
+      if (b) host.appendChild(b);
+      if (!a && !b) host.appendChild(el('p', { class: 'sub' }, [state.pages && state.pages.length ? 'Nothing matches that.' : 'Loading pages…']));
+    }
+    search.addEventListener('input', draw);
+    draw();
+    if (!state.pages || !state.pages.length) loadPagesList().then(draw);
   }
 
   // ---------- page editor: click-and-type ----------
@@ -1535,7 +1602,7 @@
           if (state.me) state.me.mustChangePassword = false;
           current.value = next.value = again.value = '';
           showMessage(messageHost, firstTime
-            ? 'All set! Your new password is saved. Pick a page on the left to get started.'
+            ? 'All set! Your new password is saved. Open the Visual Editor to get started.'
             : 'Your new password is saved.', 'success');
         })
         .catch(function (err) { showMessage(messageHost, err.message, 'error'); })
@@ -1937,7 +2004,10 @@
       document.getElementById('people-nav').hidden = false;
       document.getElementById('activity-nav').hidden = false;
       document.getElementById('seo-nav').hidden = false;
+      document.getElementById('visitors-nav').hidden = false;
     }
+    // This browser belongs to the team, so the site's visitor log skips it.
+    try { localStorage.setItem('ati_internal', '1'); } catch (e) {}
     var listReady = loadPagesList();
     if (me.mustChangePassword) {
       setActiveNav(document.querySelector('[data-view="account"]'));
