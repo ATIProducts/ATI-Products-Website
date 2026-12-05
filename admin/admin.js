@@ -397,34 +397,143 @@
     state.onGlobalPaste = null;
     mainEl.innerHTML = '';
     mainEl.classList.remove('main-wide');
+    mainEl.classList.remove('main-overview');
   }
 
-  // ---------- welcome ----------
+  // ---------- welcome (Overview) ----------
+
+  var OV_ICONS = {
+    edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    chart: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/>',
+    people: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
+    doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/>',
+    post: '<path d="M4 4h16v16H4z"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h4"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  };
+  function ovIcon(name) {
+    return el('span', { class: 'ov-icon', 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + OV_ICONS[name] + '</svg>' }, []);
+  }
+  function ovAgo(iso) {
+    if (!iso) return '';
+    var m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+    if (m < 2) return 'just now';
+    if (m < 60) return m + ' minutes ago';
+    var h = Math.round(m / 60);
+    if (h < 24) return h + (h === 1 ? ' hour ago' : ' hours ago');
+    var d = Math.round(h / 24);
+    return d + (d === 1 ? ' day ago' : ' days ago');
+  }
 
   function renderWelcome() {
     resetScreen();
-    mainEl.appendChild(el('h1', {}, ['Welcome']));
-    mainEl.appendChild(el('p', { class: 'sub' }, [
-      'Open the Visual Editor to pick a page to change, add a page, or write a new blog post. Publishing puts your changes on the live website, usually within about a minute.',
-    ]));
-    mainEl.appendChild(el('div', { class: 'card' }, [el('div', { class: 'welcome-grid' }, [
-      el('div', { class: 'welcome-tile' }, [
-        el('h3', {}, ['Change words on a page']),
-        el('p', {}, ['Open a page, click on any sentence, heading, or bullet point, and type — just like a Word document. Press Enter in a bullet list to add a new bullet.']),
+    mainEl.classList.add('main-overview');
+    var me = state.me || {};
+    var isAdmin = me.role === 'admin';
+    var first = String(me.name || me.username || '').trim().split(/\s+/)[0] || 'there';
+    var hr = new Date().getHours();
+    var hello = hr < 12 ? 'Good morning, ' : hr < 17 ? 'Good afternoon, ' : 'Good evening, ';
+    function go(view) { var b = document.querySelector('[data-view="' + view + '"]'); if (b) b.click(); }
+
+    // A stat card that fills in when its data arrives.
+    function stat(label, view) {
+      var value = el('div', { class: 'ov-stat-value ov-loading' }, ['Checking']);
+      var detail = el('p', { class: 'ov-stat-detail' }, [' ']);
+      var card = el(view ? 'button' : 'div', view ? { class: 'ov-stat ov-stat-link', type: 'button', onClick: function () { go(view); } } : { class: 'ov-stat' }, [
+        el('p', { class: 'ov-stat-label' }, [label]), value, detail,
+      ]);
+      card.set = function (v, d) { value.classList.remove('ov-loading'); value.textContent = v; detail.textContent = d || ' '; };
+      return card;
+    }
+
+    var pill = el('div', { class: 'ov-pill ov-pill-wait', role: 'status' }, [el('span', { class: 'ov-dot' }, []), el('span', {}, ['Checking the live site'])]);
+    var live = stat('Live site', 'activity');
+    var visits = stat('Visitors, last 7 days', 'visitors');
+    var check = stat('Site check', 'seo');
+    var google = stat('Pages on Google', 'seo');
+
+    var heroInner = el('div', { class: 'ov-hero-inner' }, [
+      el('div', { class: 'ov-hero-top' }, [
+        el('div', {}, [
+          el('p', { class: 'ov-eyebrow' }, ['ATI Products · Site admin']),
+          el('h1', { class: 'ov-hello' }, [hello, el('em', {}, [first])]),
+          el('p', { class: 'ov-lede' }, [isAdmin
+            ? 'Everything for ati-products.com in one place: edit pages, check SEO and see who’s visiting the site.'
+            : 'Everything for ati-products.com in one place: edit pages, write blog posts and keep the site current.']),
+        ]),
+        isAdmin ? pill : null,
       ]),
-      el('div', { class: 'welcome-tile' }, [
-        el('h3', {}, ['Change a photo']),
-        el('p', {}, ['Click on any photo on a page. Then copy the new photo from anywhere (a website, an email, a text) and press ' + PASTE_KEYS + '. No need to save it first.']),
-      ]),
-      el('div', { class: 'welcome-tile' }, [
-        el('h3', {}, ['Add a page']),
-        el('p', {}, ['Click “+ New Page.” Start from a simple page or a copy of one you already have. It can be added to the footer of every page for you.']),
-      ]),
-      el('div', { class: 'welcome-tile' }, [
-        el('h3', {}, ['Write a blog post']),
-        el('p', {}, ['Click “+ New Blog Post,” type a title and the article, paste in a photo, and publish. It’s added to the Blog page for you.']),
-      ]),
-    ])]));
+      isAdmin ? el('div', { class: 'ov-stats' }, [live, visits, check, google]) : null,
+    ]);
+    mainEl.appendChild(el('section', { class: 'ov-hero' }, [heroInner]));
+
+    var tools = isAdmin ? [
+      ['edit', 'Visual editor', 'Change words and photos right on the page, add pages and write blog posts.', 'editor'],
+      ['chart', 'SEO · GEO · AEO', 'Page scores, speed, Google index status and what to fix next.', 'seo'],
+      ['people', 'Visitors', 'Every visit: where it came from, what they looked at and who asked for a quote.', 'visitors'],
+      ['doc', 'Monthly reports', 'The website performance report for each month, ready to open or share.', 'reports'],
+    ] : [
+      ['edit', 'Visual editor', 'Change words and photos right on the page and add new pages.', 'editor'],
+      ['post', 'New blog post', 'Type a title and the article, paste in a photo and publish.', 'new-post'],
+      ['doc', 'Monthly reports', 'The website performance report for each month.', 'reports'],
+      ['user', 'My account', 'Change your name or password.', 'account'],
+    ];
+    var body = el('section', { class: 'ov-body' }, [
+      el('h2', { class: 'ov-h2' }, ['Your ', el('em', {}, ['tools'])]),
+      el('div', { class: 'ov-tools' }, tools.map(function (t) {
+        return el('button', { class: 'ov-tool', type: 'button', onClick: function () { go(t[3]); } }, [
+          ovIcon(t[0]), el('h3', {}, [t[1]]), el('p', {}, [t[2]]), el('span', { class: 'ov-open' }, ['Open →']),
+        ]);
+      })),
+      el('h2', { class: 'ov-h2 ov-h2-sm' }, ['Quick ', el('em', {}, ['how-tos'])]),
+      el('div', { class: 'ov-tips' }, [
+        ['Change words on a page', 'Open a page, click on any sentence, heading or bullet point and type, just like a Word document. Press Enter in a bullet list to add a new bullet.'],
+        ['Change a photo', 'Click on any photo on a page. Then copy the new photo from anywhere (a website, an email, a text) and press ' + PASTE_KEYS + '. No need to save it first.'],
+        ['Add a page', 'In the Visual editor, click “+ New Page.” Start from a simple page or a copy of one you already have. It can be added to the footer of every page for you.'],
+        ['Write a blog post', 'In the Visual editor, click “+ New Blog Post,” type a title and the article, paste in a photo and publish. It’s added to the Blog page for you.'],
+      ].map(function (t) { return el('div', { class: 'ov-tip' }, [el('h3', {}, [t[0]]), el('p', {}, [t[1]])]); })),
+    ]);
+    mainEl.appendChild(body);
+
+    if (!isAdmin) return;
+    var screen = mainEl.firstChild;
+    function still() { return mainEl.contains(screen); }
+
+    apiJson('/api/seo?view=live').then(function (d) {
+      if (!still()) return;
+      var txt, cls, v, det;
+      if (d.state === 'success') { cls = 'ok'; txt = 'Live site is up to date'; v = 'Up to date'; det = 'Latest change went live ' + ovAgo(d.liveAt || d.committedAt) + '.'; }
+      else if (d.state === 'pending') { cls = 'wait'; txt = 'Publishing a change'; v = 'Publishing'; det = 'Your latest change is going live now, usually within a minute.'; }
+      else if (d.state === 'failure' || d.state === 'error') { cls = 'bad'; txt = 'Latest change didn’t go live'; v = 'Needs a look'; det = 'The latest change didn’t publish. The previous version is still live.'; }
+      else { cls = 'ok'; txt = 'Live site is online'; v = 'Online'; det = d.committedAt ? 'Last change ' + ovAgo(d.committedAt) + '.' : ''; }
+      pill.className = 'ov-pill ov-pill-' + cls;
+      pill.lastChild.textContent = txt;
+      live.set(v, det);
+    }).catch(function () { if (still()) { pill.lastChild.textContent = 'Couldn’t check the live site'; live.set('Unknown', 'Couldn’t check right now.'); } });
+
+    apiJson('/api/visitors?days=7').then(function (d) {
+      if (!still()) return;
+      var ss = d.sessions || [];
+      var people = {}; var leads = 0;
+      ss.forEach(function (x) { people[x.visitor_id] = 1; if (x.lead) leads++; });
+      var n = Object.keys(people).length;
+      visits.set(ss.length + (ss.length === 1 ? ' visit' : ' visits'), ss.length
+        ? n + (n === 1 ? ' person' : ' people') + ', ' + leads + (leads === 1 ? ' quote request' : ' quote requests') + '.'
+        : 'New visits show up here within seconds.');
+    }).catch(function () { if (still()) visits.set('Unknown', 'Couldn’t load visitors right now.'); });
+
+    apiJson('/api/seo?view=core').then(function (c) {
+      if (!still()) return;
+      var sm = c.summary || {};
+      var open = (c.recs || []).filter(function (r) { return r.status === 'open'; });
+      var urgent = open.filter(function (r) { return r.severity === 'critical' || r.severity === 'high'; });
+      var vals = [sm.seo, sm.aeo, sm.geo].filter(function (x) { return x != null; });
+      var avg = vals.length ? Math.round(vals.reduce(function (a, b) { return a + b; }, 0) / vals.length) : null;
+      check.set(urgent.length ? urgent.length + (urgent.length === 1 ? ' to fix' : ' to fix') : 'No problems',
+        (sm.scored || 0) + ' pages checked' + (avg != null ? ', average score ' + avg : '') + ', ' + open.length + (open.length === 1 ? ' suggestion.' : ' suggestions.'));
+      var at = c.runs && c.runs.index && c.runs.index.at;
+      if (sm.indexChecked) google.set(sm.indexed + ' of ' + sm.indexChecked, 'Indexed as of ' + ovAgo(at) + '. Details in the SEO dashboard.');
+      else google.set('Not checked', 'Run an index check in the SEO dashboard.');
+    }).catch(function () { if (still()) { check.set('Unknown', 'Couldn’t run the check right now.'); google.set('Unknown', ''); } });
   }
 
   // ---------- Visual Editor home: every page and post ----------

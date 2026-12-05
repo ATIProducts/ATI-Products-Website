@@ -13,7 +13,7 @@
 
 const { requireAuth } = require('../lib/requireAuth');
 const { getManifest } = require('../lib/manifest');
-const { getFile, putFile } = require('../lib/github');
+const { getFile, putFile, listCommits, ghRequest } = require('../lib/github');
 const { SITE_URL } = require('../lib/site');
 const audit = require('../lib/seoAudit');
 const google = require('../lib/google');
@@ -529,6 +529,25 @@ async function cron(req, res) {
   res.status(200).json(done);
 }
 
+// ---------- live site status (admin Overview) ----------
+
+// The latest change on the site's branch and whether Vercel has put it live.
+async function liveView() {
+  const [c] = await listCommits(1, 1);
+  if (!c) return { state: 'unknown' };
+  let vercel = null;
+  try {
+    const st = await ghRequest('GET', `/commits/${c.sha}/status`);
+    vercel = (st.statuses || []).find((x) => /vercel/i.test(x.context)) || null;
+  } catch (e) { /* status is optional */ }
+  return {
+    state: vercel ? vercel.state : 'unknown', // success | pending | failure | error | unknown
+    message: String(c.commit.message || '').split('\n')[0].replace(/ \(by .+\)$/, '').slice(0, 140),
+    committedAt: c.commit.committer && c.commit.committer.date,
+    liveAt: vercel && vercel.state === 'success' ? vercel.updated_at : null,
+  };
+}
+
 // ---------- routing ----------
 
 const admin = requireAuth(async (req, res) => {
@@ -538,6 +557,7 @@ const admin = requireAuth(async (req, res) => {
       if (view === 'core') return res.status(200).json(await coreView());
       if (view === 'search') return res.status(200).json(await searchView());
       if (view === 'analytics') return res.status(200).json(await analyticsView());
+      if (view === 'live') return res.status(200).json(await liveView());
       return res.status(400).json({ error: 'Unknown view.' });
     }
     if (req.method === 'POST') {
