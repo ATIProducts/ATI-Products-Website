@@ -89,9 +89,78 @@
     Array.prototype.forEach.call(sidebarEl.querySelectorAll('.nav-item'), function (b) {
       b.classList.remove('active');
     });
-    // Pages, posts and "new" screens live inside the Visual Editor.
+    // Pages, posts and "new" screens live inside the Visual editor; Monthly
+    // reports open from the Overview; People and Activity from Account.
     if (button && button.closest('#editor-items')) button = document.getElementById('editor-nav');
+    if (button && button.closest('#more-items')) {
+      button = document.getElementById(button.getAttribute('data-view') === 'reports' ? 'welcome-nav' : 'account-nav')
+        || document.querySelector('[data-view="welcome"]');
+    }
     if (button) button.classList.add('active');
+    Array.prototype.forEach.call(sidebarEl.querySelectorAll('.abar__link'), function (b) {
+      if (b.classList.contains('active')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    syncMenu();
+  }
+
+  // Phones and small tablets: the bar's tabs fold into a Menu button that
+  // opens a full-width list with big tap targets (same as the KCG admins).
+  var menuBtn = null, menuSheet = null;
+  function syncMenu() {
+    if (!menuSheet) return;
+    var here = sidebarEl.querySelector('.abar__link.active');
+    menuBtn.querySelector('.abar__here').textContent = here ? here.textContent : 'Menu';
+    Array.prototype.forEach.call(menuSheet.querySelectorAll('[data-for]'), function (c) {
+      var orig = document.getElementById(c.getAttribute('data-for'));
+      c.hidden = !orig || orig.hidden;
+      if (orig && orig.classList.contains('active')) c.setAttribute('aria-current', 'page'); else c.removeAttribute('aria-current');
+    });
+  }
+  function buildMenu() {
+    var bar = document.querySelector('header.abar');
+    menuBtn = el('button', { type: 'button', class: 'abar__menu', 'aria-expanded': 'false', 'aria-controls': 'abar-sheet',
+      html: '<span class="abar__here">Menu</span><span class="abar__burger" aria-hidden="true"><i></i><i></i><i></i></span><span class="abar__sr">Open the admin menu</span>' }, []);
+    menuSheet = el('nav', { id: 'abar-sheet', class: 'abar__sheet', 'aria-label': 'Site admin' }, []);
+    menuSheet.hidden = true;
+    Array.prototype.forEach.call(sidebarEl.querySelectorAll(':scope > .abar__link'), function (b, i) {
+      if (b.tagName === 'A') { var a = b.cloneNode(true); a.className = 'abar__sheet-link'; menuSheet.appendChild(a); return; }
+      if (!b.id) b.id = 'abar-tab-' + i;
+      menuSheet.appendChild(el('button', { type: 'button', class: 'abar__sheet-link', 'data-for': b.id, onClick: function () { b.click(); } }, [b.textContent]));
+    });
+    menuSheet.appendChild(el('button', { type: 'button', class: 'abar__sheet-out', onClick: function () { document.getElementById('logout-btn').click(); } }, ['Log out']));
+    bar.appendChild(menuBtn);
+    document.body.appendChild(menuSheet);
+    function set(open) {
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuSheet.hidden = !open;
+      document.documentElement.classList.toggle('abar-open', open);
+    }
+    menuBtn.addEventListener('click', function () { set(menuSheet.hidden); });
+    menuSheet.addEventListener('click', function (e) { if (e.target === menuSheet || (e.target.closest && e.target.closest('a,button'))) set(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menuSheet.hidden) { set(false); menuBtn.focus(); } });
+    if (window.matchMedia) window.matchMedia('(min-width: 901px)').addEventListener('change', function (m) { if (m.matches) set(false); });
+    syncMenu();
+  }
+
+  // Account, People & logins and Activity log share one tab in the bar.
+  function accountTabs(current) {
+    if ((state.me || {}).role !== 'admin') return el('div', {}, []);
+    return el('div', { class: 'ad-subtabs', role: 'tablist', 'aria-label': 'Account' }, [['account', 'My account'], ['people', 'People & logins'], ['activity', 'Activity log']].map(function (t) {
+      return el('button', { type: 'button', role: 'tab', class: 'ad-subtab' + (t[0] === current ? ' is-on' : ''), 'aria-selected': t[0] === current ? 'true' : 'false',
+        onClick: function () { if (t[0] !== current) document.querySelector('[data-view="' + t[0] + '"]').click(); } }, [t[1]]);
+    }));
+  }
+
+  // The black heading band at the top of each screen (like the KCG admins).
+  function band(eyebrow, title, sub, extra) {
+    return el('section', { class: 'ad-band' }, [el('div', { class: 'ad-band-in' }, [
+      el('div', {}, [
+        eyebrow ? el('p', { class: 'ad-eyebrow' }, [eyebrow]) : null,
+        el('h1', {}, [title]),
+        sub ? el('p', { class: 'ad-band-sub' }, [sub]) : null,
+      ]),
+      extra || null,
+    ])]);
   }
 
   // Remembers which screen is open in the address (#seo/pages, #page/about.html)
@@ -379,6 +448,14 @@
     mainEl.classList.add('main-wide');
     window.ATIVisitors.render(mainEl);
   });
+  document.querySelector('[data-view="competitors"]').addEventListener('click', function (e) {
+    if (!confirmLeave()) return;
+    setActiveNav(e.currentTarget);
+    setRoute('competitors');
+    resetScreen();
+    mainEl.classList.add('main-wide');
+    window.ATICompetitors.render(mainEl);
+  });
   document.querySelector('[data-view="reports"]').addEventListener('click', function (e) {
     if (!confirmLeave()) return;
     setActiveNav(e.currentTarget);
@@ -404,24 +481,63 @@
 
   var OV_ICONS = {
     edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
-    chart: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/>',
-    people: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
-    doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/>',
-    post: '<path d="M4 4h16v16H4z"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h4"/>',
+    chart: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
+    people: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    bars: '<path d="M6 20V10"/><path d="M12 20V4"/><path d="M18 20v-7"/><path d="M3 20h18"/>',
+    post: '<path d="M14 3v5h5"/><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M8 13h8M8 17h5"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   };
   function ovIcon(name) {
-    return el('span', { class: 'ov-icon', 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + OV_ICONS[name] + '</svg>' }, []);
+    return el('span', { class: 'ov-ic', 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24">' + OV_ICONS[name] + '</svg>' }, []);
   }
   function ovAgo(iso) {
     if (!iso) return '';
-    var m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-    if (m < 2) return 'just now';
-    if (m < 60) return m + ' minutes ago';
-    var h = Math.round(m / 60);
-    if (h < 24) return h + (h === 1 ? ' hour ago' : ' hours ago');
-    var d = Math.round(h / 24);
-    return d + (d === 1 ? ' day ago' : ' days ago');
+    var sec = (Date.now() - new Date(iso).getTime()) / 1000;
+    if (sec < 90) return 'just now';
+    if (sec < 3600) return Math.round(sec / 60) + ' min ago';
+    if (sec < 86400) { var h = Math.round(sec / 3600); return h + (h === 1 ? ' hour ago' : ' hours ago'); }
+    var d = Math.round(sec / 86400);
+    return d === 1 ? 'yesterday' : d < 14 ? d + ' days ago' : new Date(iso).toLocaleDateString();
+  }
+  var KIND_LABEL = { page: 'Page edit', post: 'New blog post', 'new-page': 'New page' };
+
+  // Waiting for review: one row per draft, with what each person may do.
+  function draftRows(drafts, onChange) {
+    var me = state.me || {};
+    var isAdmin = me.role === 'admin';
+    if (!drafts.length) return [el('li', { class: 'muted' }, ['Nothing waiting. New edits from editors show up here for an admin to publish.'])];
+    return drafts.map(function (d) {
+      var msg = el('span', { class: 'muted small' }, []);
+      var actions = el('div', { class: 'ov-row-actions' }, []);
+      if (d.kind === 'page') actions.appendChild(el('button', { class: 'btn-sm', type: 'button', onClick: function () { openDraft(d); } }, ['Open']));
+      if (isAdmin) {
+        actions.appendChild(el('button', { class: 'btn-sm btn-pub', type: 'button', onClick: function (e) {
+          var btn = e.currentTarget;
+          if (!window.confirm('Publish “' + d.title + '” to the live website now?')) return;
+          btn.disabled = true; msg.textContent = 'Publishing…';
+          publishDraft(d).then(function (r) { if (r) { msg.textContent = 'Published. The site updates in about a minute.'; setTimeout(onChange, 1200); } else { btn.disabled = false; msg.textContent = ''; } })
+            .catch(function (err) { btn.disabled = false; msg.textContent = err.message; });
+        } }, ['Publish']));
+      }
+      if (isAdmin || (d.by && d.by.username === me.username)) {
+        actions.appendChild(el('button', { class: 'btn-sm btn-quiet', type: 'button', onClick: function () {
+          if (!window.confirm('Delete the draft “' + d.title + '”? The live site is not changed.')) return;
+          deleteDraft(d.id).then(onChange).catch(function (err) { msg.textContent = err.message; });
+        } }, ['Delete']));
+      }
+      return el('li', {}, [
+        el('div', { class: 'ov-row' }, [
+          el('div', {}, [
+            el('span', { class: 'tag tag-review' }, [KIND_LABEL[d.kind] || 'Draft']),
+            el('strong', {}, [d.title]),
+            el('br', {}, []),
+            el('span', { class: 'muted small' }, ['Sent ' + ovAgo(d.at) + (d.by ? ' by ' + d.by.name : '') + (d.note ? ' · “' + d.note + '”' : '')]),
+          ]),
+          actions,
+        ]),
+        msg,
+      ]);
+    });
   }
 
   function renderWelcome() {
@@ -429,97 +545,141 @@
     mainEl.classList.add('main-overview');
     var me = state.me || {};
     var isAdmin = me.role === 'admin';
-    var first = String(me.name || me.username || '').trim().split(/\s+/)[0] || 'there';
+    var first = String(me.name || me.username || '').trim().split(/\s+/)[0];
     var hr = new Date().getHours();
-    var hello = hr < 12 ? 'Good morning, ' : hr < 17 ? 'Good afternoon, ' : 'Good evening, ';
     function go(view) { var b = document.querySelector('[data-view="' + view + '"]'); if (b) b.click(); }
 
-    // A stat card that fills in when its data arrives.
     function stat(label, view) {
-      var value = el('div', { class: 'ov-stat-value ov-loading' }, ['Checking']);
-      var detail = el('p', { class: 'ov-stat-detail' }, [' ']);
+      var value = el('b', { class: 'ov-loading' }, ['…']);
+      var detail = el('span', { class: 'd' }, []);
       var card = el(view ? 'button' : 'div', view ? { class: 'ov-stat ov-stat-link', type: 'button', onClick: function () { go(view); } } : { class: 'ov-stat' }, [
-        el('p', { class: 'ov-stat-label' }, [label]), value, detail,
+        el('span', { class: 'lbl' }, [label]), value, detail,
       ]);
-      card.set = function (v, d) { value.classList.remove('ov-loading'); value.textContent = v; detail.textContent = d || ' '; };
+      card.set = function (v, d) { value.classList.remove('ov-loading'); value.textContent = v; detail.textContent = d || ''; };
       return card;
     }
-
-    var pill = el('div', { class: 'ov-pill ov-pill-wait', role: 'status' }, [el('span', { class: 'ov-dot' }, []), el('span', {}, ['Checking the live site'])]);
-    var live = stat('Live site', 'activity');
-    var visits = stat('Visitors, last 7 days', 'visitors');
+    var dot = el('span', { class: 'dot' }, []);
+    var chip = el('span', {}, ['Checking the live site…']);
+    var live = stat('Live site', isAdmin ? 'activity' : null);
+    var waiting = stat('Waiting for review');
     var check = stat('Site check', 'seo');
     var google = stat('Pages on Google', 'seo');
 
-    var heroInner = el('div', { class: 'ov-hero-inner' }, [
-      el('div', { class: 'ov-hero-top' }, [
-        el('div', {}, [
-          el('p', { class: 'ov-eyebrow' }, ['ATI Products · Site admin']),
-          el('h1', { class: 'ov-hello' }, [hello, el('em', {}, [first])]),
-          el('p', { class: 'ov-lede' }, [isAdmin
-            ? 'Everything for ati-products.com in one place: edit pages, check SEO and see who’s visiting the site.'
-            : 'Everything for ati-products.com in one place: edit pages, write blog posts and keep the site current.']),
+    mainEl.appendChild(el('section', { class: 'ov-hero' }, [
+      el('img', { src: '/images/ati-products-homepage-hero-construction-site.webp', alt: '', width: '1200', height: '800' }, []),
+      el('div', { class: 'ov-in' }, [
+        el('div', { class: 'ov-top' }, [
+          el('div', {}, [
+            el('p', { class: 'ov-eyebrow' }, ['ATI Products · site admin']),
+            el('h1', {}, ['Good ' + (hr < 12 ? 'morning' : hr < 17 ? 'afternoon' : 'evening') + (first ? ', ' : ''), first ? el('em', {}, [first]) : null]),
+            el('p', { class: 'lead' }, [isAdmin
+              ? 'Everything for ati-products.com in one place: edit pages, review drafts and see how the site is doing.'
+              : 'Everything for ati-products.com in one place: edit pages and write blog posts. An admin reviews and publishes your changes.']),
+          ]),
+          el('span', { class: 'ov-live', role: 'status' }, [dot, chip]),
         ]),
-        isAdmin ? pill : null,
+        el('div', { class: 'ov-stats', 'aria-label': 'Site status' }, isAdmin ? [live, waiting, check, google] : [live, waiting]),
       ]),
-      isAdmin ? el('div', { class: 'ov-stats' }, [live, visits, check, google]) : null,
-    ]);
-    mainEl.appendChild(el('section', { class: 'ov-hero' }, [heroInner]));
+    ]));
 
     var tools = isAdmin ? [
-      ['edit', 'Visual editor', 'Change words and photos right on the page, add pages and write blog posts.', 'editor'],
-      ['chart', 'SEO · GEO · AEO', 'Page scores, speed, Google index status and what to fix next.', 'seo'],
-      ['people', 'Visitors', 'Every visit: where it came from, what they looked at and who asked for a quote.', 'visitors'],
-      ['doc', 'Monthly reports', 'The website performance report for each month, ready to open or share.', 'reports'],
+      ['editor', 'Visual editor', 'Click words and photos right on the page to change them, then publish or save a draft.', 'edit'],
+      ['seo', 'SEO · GEO · AEO', 'Page scores, Google searches, which pages are indexed, page speed and what to fix next.', 'chart'],
+      ['visitors', 'Visitors', 'Every visit, day by day: where it came from, landing pages, cities, devices and quote requests.', 'people'],
+      ['competitors', 'Competitors', 'Other access stair and scaffolding sites checked against ours: scores, speed and what they do that we don’t.', 'bars'],
     ] : [
-      ['edit', 'Visual editor', 'Change words and photos right on the page and add new pages.', 'editor'],
-      ['post', 'New blog post', 'Type a title and the article, paste in a photo and publish.', 'new-post'],
-      ['doc', 'Monthly reports', 'The website performance report for each month.', 'reports'],
-      ['user', 'My account', 'Change your name or password.', 'account'],
+      ['editor', 'Visual editor', 'Click words and photos right on the page to change them, then send them for review.', 'edit'],
+      ['new-post', 'New blog post', 'Type a title and the article, paste in a photo and send it for review.', 'post'],
+      ['account', 'My account', 'Change your name or password.', 'user'],
     ];
-    var body = el('section', { class: 'ov-body' }, [
+    var draftsList = el('ul', { class: 'list' }, [el('li', { class: 'muted' }, ['Loading…'])]);
+    var recentList = el('ul', { class: 'list' }, [el('li', { class: 'muted' }, ['Loading…'])]);
+    var reportsList = el('ul', { class: 'list' }, [el('li', { class: 'muted' }, ['Loading…'])]);
+
+    var body = el('div', { class: 'ov' }, [
       el('h2', { class: 'ov-h2' }, ['Your ', el('em', {}, ['tools'])]),
-      el('div', { class: 'ov-tools' }, tools.map(function (t) {
-        return el('button', { class: 'ov-tool', type: 'button', onClick: function () { go(t[3]); } }, [
-          ovIcon(t[0]), el('h3', {}, [t[1]]), el('p', {}, [t[2]]), el('span', { class: 'ov-open' }, ['Open →']),
+      el('section', { class: 'ov-tools' }, tools.map(function (t) {
+        return el('button', { class: 'ov-tool', type: 'button', onClick: function () { go(t[0]); } }, [
+          ovIcon(t[3]), el('strong', {}, [t[1]]), el('span', { class: 't' }, [t[2]]), el('em', {}, ['Open']),
         ]);
       })),
-      el('h2', { class: 'ov-h2 ov-h2-sm' }, ['Quick ', el('em', {}, ['how-tos'])]),
-      el('div', { class: 'ov-tips' }, [
-        ['Change words on a page', 'Open a page, click on any sentence, heading or bullet point and type, just like a Word document. Press Enter in a bullet list to add a new bullet.'],
-        ['Change a photo', 'Click on any photo on a page. Then copy the new photo from anywhere (a website, an email, a text) and press ' + PASTE_KEYS + '. No need to save it first.'],
-        ['Add a page', 'In the Visual editor, click “+ New Page.” Start from a simple page or a copy of one you already have. It can be added to the footer of every page for you.'],
-        ['Write a blog post', 'In the Visual editor, click “+ New Blog Post,” type a title and the article, paste in a photo and publish. It’s added to the Blog page for you.'],
-      ].map(function (t) { return el('div', { class: 'ov-tip' }, [el('h3', {}, [t[0]]), el('p', {}, [t[1]])]); })),
+      el('div', { class: 'ov-cols' + (isAdmin ? '' : ' ov-cols-one') }, [
+        el('section', { class: 'ov-panel' }, [el('h2', {}, ['Waiting for review']), draftsList]),
+        isAdmin ? el('section', { class: 'ov-panel' }, [el('h2', {}, ['Recent changes']), recentList,
+          el('button', { class: 'btn', type: 'button', onClick: function () { go('activity'); } }, ['Full activity log'])]) : null,
+      ]),
+      el('section', { class: 'ov-panel ov-reports' }, [
+        el('h2', {}, ['Monthly reports']),
+        el('p', { class: 'muted small' }, ['The website performance report, one PDF per month. A new one is added early each month.']),
+        reportsList,
+        isAdmin ? el('button', { class: 'btn btn-ghost', type: 'button', onClick: function () { go('reports'); } }, ['Upload or replace a report']) : null,
+      ]),
+      el('section', { class: 'ov-howto' }, [
+        el('h2', { class: 'ov-h2 ov-h2-sm' }, ['Quick ', el('em', {}, ['how-tos'])]),
+        el('div', { class: 'ov-tips' }, [
+          ['Change words on a page', 'Open a page in the Visual editor, click on any sentence, heading or bullet point and type, just like a Word document.'],
+          ['Change a photo', 'Click on any photo on a page. Then copy the new photo from anywhere (a website, an email, a text) and press ' + PASTE_KEYS + '.'],
+          ['Send for review', isAdmin ? 'Use “Save as draft” to park a change without publishing it. Drafts from editors wait above until you publish them.' : 'Click “Send for review” when you’re done. An admin publishes it, usually the same day.'],
+          ['Write a blog post', 'In the Visual editor, click “+ New Blog Post,” type a title and the article and paste in a photo. It’s added to the Blog page for you.'],
+        ].map(function (t) { return el('div', { class: 'ov-tip' }, [el('h3', {}, [t[0]]), el('p', {}, [t[1]])]); })),
+      ]),
     ]);
     mainEl.appendChild(body);
 
-    if (!isAdmin) return;
     var screen = mainEl.firstChild;
     function still() { return mainEl.contains(screen); }
 
+    function loadDrafts() {
+      return apiJson('/api/pages?drafts=1').then(function (d) {
+        if (!still()) return;
+        var list = d.drafts || [];
+        draftsList.innerHTML = '';
+        draftRows(list, function () { if (still()) loadDrafts(); }).forEach(function (li) { draftsList.appendChild(li); });
+        waiting.set(list.length ? list.length + (list.length === 1 ? ' draft' : ' drafts') : 'Nothing waiting',
+          list.length ? (isAdmin ? 'Ready for you to review and publish.' : 'An admin will publish them.') : 'Every change is live.');
+      }).catch(function (err) { if (still()) { draftsList.innerHTML = ''; draftsList.appendChild(el('li', { class: 'muted' }, ['Couldn’t load drafts: ' + err.message])); waiting.set('Unknown', ''); } });
+    }
+    loadDrafts();
+
+    apiJson('/api/reports').then(function (d) {
+      if (!still()) return;
+      var list = d.reports || [];
+      reportsList.innerHTML = '';
+      if (!list.length) { reportsList.appendChild(el('li', { class: 'muted' }, ['No reports yet.'])); return; }
+      list.slice(0, 6).forEach(function (r) {
+        reportsList.appendChild(el('li', {}, [el('div', { class: 'rep' }, [
+          el('strong', {}, [r.label]),
+          el('a', { class: 'btn-sm', href: '/api/reports?file=' + encodeURIComponent(r.file), target: '_blank', rel: 'noopener' }, ['Open PDF']),
+        ])]));
+      });
+    }).catch(function () { if (still()) { reportsList.innerHTML = ''; reportsList.appendChild(el('li', { class: 'muted' }, ['Couldn’t load the reports.'])); } });
+
+    if (!isAdmin) {
+      chip.textContent = 'Live site is online'; dot.className = 'dot ok'; live.set('Online', 'Changes go live after an admin publishes them.');
+      return;
+    }
+
     apiJson('/api/seo?view=live').then(function (d) {
       if (!still()) return;
-      var txt, cls, v, det;
-      if (d.state === 'success') { cls = 'ok'; txt = 'Live site is up to date'; v = 'Up to date'; det = 'Latest change went live ' + ovAgo(d.liveAt || d.committedAt) + '.'; }
-      else if (d.state === 'pending') { cls = 'wait'; txt = 'Publishing a change'; v = 'Publishing'; det = 'Your latest change is going live now, usually within a minute.'; }
-      else if (d.state === 'failure' || d.state === 'error') { cls = 'bad'; txt = 'Latest change didn’t go live'; v = 'Needs a look'; det = 'The latest change didn’t publish. The previous version is still live.'; }
-      else { cls = 'ok'; txt = 'Live site is online'; v = 'Online'; det = d.committedAt ? 'Last change ' + ovAgo(d.committedAt) + '.' : ''; }
-      pill.className = 'ov-pill ov-pill-' + cls;
-      pill.lastChild.textContent = txt;
-      live.set(v, det);
-    }).catch(function () { if (still()) { pill.lastChild.textContent = 'Couldn’t check the live site'; live.set('Unknown', 'Couldn’t check right now.'); } });
+      var m = {
+        success: ['ok', 'Live site is up to date', 'Up to date', 'Latest change went live ' + ovAgo(d.liveAt || d.committedAt) + '.'],
+        pending: ['wait', 'Updating the live site', 'Updating', 'The newest change is going live now (about a minute).'],
+        failure: ['bad', 'Last update didn’t go live', 'Update failed', 'The newest change didn’t go live; the site still shows the version before it.'],
+        error: ['bad', 'Last update didn’t go live', 'Update failed', 'The newest change didn’t go live; the site still shows the version before it.'],
+      }[d.state] || ['ok', 'Live site is online', 'Online', d.committedAt ? 'Last change ' + ovAgo(d.committedAt) + '.' : ''];
+      dot.className = 'dot ' + m[0]; chip.textContent = m[1]; live.set(m[2], m[3]);
+    }).catch(function () { if (still()) { chip.textContent = 'Live site status unknown'; live.set('Unknown', ''); } });
 
-    apiJson('/api/visitors?days=7').then(function (d) {
+    apiJson('/api/activity?page=1').then(function (d) {
       if (!still()) return;
-      var ss = d.sessions || [];
-      var people = {}; var leads = 0;
-      ss.forEach(function (x) { people[x.visitor_id] = 1; if (x.lead) leads++; });
-      var n = Object.keys(people).length;
-      visits.set(ss.length + (ss.length === 1 ? ' visit' : ' visits'), ss.length
-        ? n + (n === 1 ? ' person' : ' people') + ', ' + leads + (leads === 1 ? ' quote request' : ' quote requests') + '.'
-        : 'New visits show up here within seconds.');
-    }).catch(function () { if (still()) visits.set('Unknown', 'Couldn’t load visitors right now.'); });
+      var list = (d.entries || []).slice(0, 6);
+      recentList.innerHTML = '';
+      if (!list.length) { recentList.appendChild(el('li', { class: 'muted' }, ['No changes yet.'])); return; }
+      list.forEach(function (e) {
+        recentList.appendChild(el('li', {}, [e.action + (e.detail ? ': ' + e.detail : ''), el('br', {}, []),
+          el('span', { class: 'muted small' }, [ovAgo(e.when) + (e.who ? ' · ' + e.who : '')])]));
+      });
+    }).catch(function () { if (still()) { recentList.innerHTML = ''; recentList.appendChild(el('li', { class: 'muted' }, ['Couldn’t load recent changes.'])); } });
 
     apiJson('/api/seo?view=core').then(function (c) {
       if (!still()) return;
@@ -528,7 +688,7 @@
       var urgent = open.filter(function (r) { return r.severity === 'critical' || r.severity === 'high'; });
       var vals = [sm.seo, sm.aeo, sm.geo].filter(function (x) { return x != null; });
       var avg = vals.length ? Math.round(vals.reduce(function (a, b) { return a + b; }, 0) / vals.length) : null;
-      check.set(urgent.length ? urgent.length + (urgent.length === 1 ? ' to fix' : ' to fix') : 'No problems',
+      check.set(urgent.length ? urgent.length + ' to fix' : 'No problems',
         (sm.scored || 0) + ' pages checked' + (avg != null ? ', average score ' + avg : '') + ', ' + open.length + (open.length === 1 ? ' suggestion.' : ' suggestions.'));
       var at = c.runs && c.runs.index && c.runs.index.at;
       if (sm.indexChecked) google.set(sm.indexed + ' of ' + sm.indexChecked, 'Indexed as of ' + ovAgo(at) + '. Details in the SEO dashboard.');
@@ -536,12 +696,39 @@
     }).catch(function () { if (still()) { check.set('Unknown', 'Couldn’t run the check right now.'); google.set('Unknown', ''); } });
   }
 
+  // ---------- drafts ----------
+
+  function deleteDraft(id) {
+    return apiJson('/api/pages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'draft-delete', id: id }) });
+  }
+  // Publishes a draft. If the page changed on the live site after the draft
+  // was made, asks before overwriting. Resolves null if the person said no.
+  function publishDraft(d, force) {
+    return apiJson('/api/pages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'draft-publish', id: d.id, force: !!force }) })
+      .catch(function (err) {
+        if (err.data && err.data.code === 'changed' && !force) {
+          if (!window.confirm(err.message + '\n\nPublish the draft anyway? It replaces the newer version of the page.')) return null;
+          return publishDraft(d, true);
+        }
+        throw err;
+      });
+  }
+  function saveDraft(payload) {
+    return apiJson('/api/pages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ action: 'draft-save' }, payload)) });
+  }
+  function openDraft(d) {
+    var page = (state.pages || []).filter(function (p) { return p.file === d.file; })[0] || { file: d.file, title: d.title };
+    if (!confirmLeave()) return;
+    setActiveNav(document.getElementById('editor-nav'));
+    setRoute('page/' + encodeURIComponent(page.file));
+    renderPageEditor(page, d.id);
+  }
+
   // ---------- Visual Editor home: every page and post ----------
 
   function renderEditorHome() {
     resetScreen();
-    mainEl.appendChild(el('h1', {}, ['Visual Editor']));
-    mainEl.appendChild(el('p', { class: 'sub' }, ['Pick a page or blog post to edit it right on the page, or start a new one.']));
+    mainEl.appendChild(band('Visual editor', 'Every page and post', 'Pick a page or blog post to edit it right on the page, or start a new one.' + ((state.me || {}).role === 'admin' ? '' : ' Your changes go to an admin for review before they go live.')));
     function go(view) { document.querySelector('[data-view="' + view + '"]').click(); }
     mainEl.appendChild(el('div', { class: 've-actions' }, [
       el('button', { class: 'btn btn-primary', type: 'button', onClick: function () { go('new-page'); } }, ['+ New Page']),
@@ -589,24 +776,32 @@
 
   // ---------- page editor: click-and-type ----------
 
-  function renderPageEditor(page) {
+  function renderPageEditor(page, draftId) {
     resetScreen();
     mainEl.classList.add('main-wide');
-    mainEl.appendChild(el('h1', {}, [page.title]));
+    mainEl.appendChild(band(draftId ? 'Visual editor · draft' : 'Visual editor', page.title, null));
     var loading = el('div', { class: 'card' }, ['Opening the page…']);
     mainEl.appendChild(loading);
 
-    apiJson('/api/pages?file=' + encodeURIComponent(page.file))
-      .then(function (data) {
+    Promise.all([
+      apiJson('/api/pages?file=' + encodeURIComponent(page.file)),
+      draftId ? apiJson('/api/pages?draft=' + encodeURIComponent(draftId)) : Promise.resolve(null),
+      apiJson('/api/pages?drafts=1').catch(function () { return { drafts: [] }; }),
+    ])
+      .then(function (all) {
+        var data = all[0], draft = all[1] && all[1].draft;
         loading.remove();
-        buildVisualEditor(page, data.content);
+        var others = (all[2].drafts || []).filter(function (d) { return d.kind === 'page' && d.file === page.file && (!draft || d.id !== draft.id); });
+        buildVisualEditor(page, draft ? draft.content : data.content, { sha: data.sha, draft: draft, others: others });
       })
       .catch(function (err) {
         showMessage(loading, err.message, 'error');
       });
   }
 
-  function buildVisualEditor(page, source) {
+  function buildVisualEditor(page, source, ctx) {
+    ctx = ctx || {};
+    var isAdmin = (state.me || {}).role === 'admin';
     var master = CMS.parse(source);
     var nextId = CMS.tagEditable(master);
     var dirty = new Set();
@@ -628,8 +823,38 @@
 
     // --- top bar ---
     var messageHost = el('div', {});
-    var publishBtn = el('button', { class: 'btn btn-primary', disabled: 'disabled' }, ['Publish Changes']);
+    var publishBtn = el('button', { class: 'btn btn-primary', disabled: 'disabled' }, [isAdmin ? 'Publish Changes' : 'Send for Review']);
+    var draftBtn = isAdmin ? el('button', { class: 'btn btn-secondary', disabled: 'disabled' }, ['Save as Draft']) : null;
     var discardBtn = el('button', { class: 'btn btn-secondary', disabled: 'disabled' }, ['Undo All Changes']);
+
+    // Drafts: the one open here, or others waiting for this page.
+    var draftNote = null;
+    if (ctx.draft) {
+      var d0 = ctx.draft;
+      var pubDraftBtn = isAdmin ? el('button', { class: 'btn-sm btn-pub', type: 'button' }, ['Publish this draft']) : null;
+      draftNote = el('div', { class: 'draft-note' }, [
+        el('span', {}, ['You’re looking at a draft' + (d0.by ? ' from ' + d0.by.name : '') + ', sent ' + ovAgo(d0.at) + '. ' +
+          (isAdmin ? 'Publish it as it is, or change it and click Publish.' : 'Change it and send it again, or leave it for an admin.')]),
+        pubDraftBtn,
+      ]);
+      if (pubDraftBtn) pubDraftBtn.addEventListener('click', function () {
+        if (changeCount() && !window.confirm('Publish the draft without the changes you just made here?')) return;
+        if (!changeCount() && !window.confirm('Put this draft on the live website now?')) return;
+        pubDraftBtn.disabled = true;
+        publishDraft(d0).then(function (r) {
+          if (!r) { pubDraftBtn.disabled = false; return; }
+          state.hasUnsaved = function () { return false; };
+          showMessage(messageHost, 'Published! The live website will show the draft in about a minute.', 'success');
+          draftNote.remove();
+        }).catch(function (err) { pubDraftBtn.disabled = false; showMessage(messageHost, 'Couldn’t publish the draft: ' + err.message, 'error'); });
+      });
+    } else if (ctx.others && ctx.others.length) {
+      var o = ctx.others[0];
+      draftNote = el('div', { class: 'draft-note' }, [
+        el('span', {}, ['There’s a draft of this page waiting for review' + (o.by ? ' from ' + o.by.name : '') + ', sent ' + ovAgo(o.at) + '. You’re editing the live version.']),
+        el('button', { class: 'btn-sm', type: 'button', onClick: function () { openDraft(o); } }, ['Open the draft']),
+      ]);
+    }
     var advancedLink = el('button', { class: 'link-btn' }, ['Advanced: edit code']);
 
     var hint = el('span', { class: 'context-hint' }, ['Click any text to change it. Click any photo to replace it.']);
@@ -691,13 +916,14 @@
     }
 
     var toolbar = el('div', { class: 'editor-toolbar' }, [
-      el('div', { class: 'editor-sub' }, ['Menus and the footer appear on every page, so they aren’t editable here. ', advancedLink, deleteLink ? ' · ' : null, deleteLink]),
-      el('div', { style: 'display:flex;gap:10px;' }, [discardBtn, publishBtn]),
+      el('div', { class: 'editor-sub' }, ['Menus and the footer appear on every page, so they aren’t editable here. ', isAdmin ? advancedLink : null, deleteLink ? ' · ' : null, deleteLink]),
+      el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;' }, [discardBtn, draftBtn, publishBtn]),
     ]);
 
     var iframe = el('iframe', { class: 'visual-frame', title: 'Page editor' });
 
     mainEl.appendChild(messageHost);
+    if (draftNote) mainEl.appendChild(draftNote);
     mainEl.appendChild(toolbar);
     mainEl.appendChild(seoPanel);
     if (tipsPanel) mainEl.appendChild(tipsPanel);
@@ -708,7 +934,10 @@
       var n = changeCount();
       publishBtn.disabled = n === 0;
       discardBtn.disabled = n === 0;
-      publishBtn.textContent = n === 0 ? 'Publish Changes' : 'Publish ' + n + ' Change' + (n === 1 ? '' : 's');
+      if (draftBtn) draftBtn.disabled = n === 0;
+      publishBtn.textContent = isAdmin
+        ? (n === 0 ? 'Publish Changes' : 'Publish ' + n + ' Change' + (n === 1 ? '' : 's'))
+        : (n === 0 ? 'Send for Review' : 'Send ' + n + ' Change' + (n === 1 ? '' : 's') + ' for Review');
     }
 
     // --- context bar (what the selected thing can do) ---
@@ -983,16 +1212,25 @@
     advancedLink.addEventListener('click', function () {
       if (!confirmLeave()) return;
       resetScreen();
-      mainEl.appendChild(el('h1', {}, [page.title + ' — code']));
+      mainEl.appendChild(band('Visual editor · code', page.title, null));
       buildCodeEditor(page, source);
     });
 
-    publishBtn.addEventListener('click', function () {
-      if (!window.confirm('Put these changes on the live website now?')) return;
+    publishBtn.addEventListener('click', function () { submit(isAdmin ? 'publish' : 'draft'); });
+    if (draftBtn) draftBtn.addEventListener('click', function () { submit('draft'); });
+
+    function submit(mode) {
+      var note = '';
+      if (mode === 'publish' && !window.confirm('Put these changes on the live website now?')) return;
+      if (mode === 'draft') {
+        note = window.prompt(isAdmin ? 'Save these changes as a draft (not published). Add a short note if you like:' : 'Send these changes to an admin for review. Add a short note for them if you like:', '');
+        if (note === null) return;
+      }
       messageHost.innerHTML = '';
       publishBtn.disabled = true;
       discardBtn.disabled = true;
-      publishBtn.textContent = 'Publishing…';
+      if (draftBtn) draftBtn.disabled = true;
+      publishBtn.textContent = mode === 'publish' ? 'Publishing…' : 'Saving…';
 
       var pending = Object.keys(photos);
       var uploaded = {};
@@ -1016,15 +1254,19 @@
 
       chain
         .then(function () {
-          publishBtn.textContent = 'Publishing…';
+          publishBtn.textContent = mode === 'publish' ? 'Publishing…' : 'Saving…';
           var html = CMS.applyEdits(master, previewDoc, dirty, uploaded, {
             title: seoTitleInput.value,
             description: seoDescInput.value,
           });
+          if (mode === 'draft') {
+            return saveDraft({ kind: 'page', file: page.file, title: page.title, content: html, baseSha: ctx.sha, note: String(note || '').slice(0, 200) })
+              .then(function () { return html; });
+          }
           return apiJson('/api/pages', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ file: page.file, content: html }),
+            body: JSON.stringify({ file: page.file, content: html, draftId: ctx.draft ? ctx.draft.id : undefined }),
           }).then(function () { return html; });
         })
         .then(function (html) {
@@ -1044,13 +1286,17 @@
           seoTitle0 = seoTitleInput.value.trim();
           seoDesc0 = seoDescInput.value.trim();
           updateButtons();
-          showMessage(messageHost, 'Published! The live website will show your changes in about a minute.', 'success');
+          if (draftNote && mode === 'publish') { draftNote.remove(); draftNote = null; }
+          showMessage(messageHost, mode === 'publish'
+            ? 'Published! The live website will show your changes in about a minute.'
+            : isAdmin ? 'Saved as a draft. It’s listed on the Overview under Waiting for review until someone publishes it.'
+              : 'Sent for review. An admin will publish it; you’ll see it on the Overview under Waiting for review until then.', 'success');
         })
         .catch(function (err) {
-          showMessage(messageHost, 'Couldn’t publish: ' + err.message + ' Your changes are still here — try again.', 'error');
+          showMessage(messageHost, 'Couldn’t ' + (mode === 'publish' ? 'publish' : 'save') + ': ' + err.message + ' Your changes are still here. Try again.', 'error');
           updateButtons();
         });
-    });
+    }
   }
 
   // ---------- advanced: raw code editor ----------
@@ -1324,8 +1570,7 @@
 
   function renderNewPostForm() {
     resetScreen();
-    mainEl.appendChild(el('h1', {}, ['New Blog Post']));
-    mainEl.appendChild(el('p', { class: 'sub' }, ['Fill this in and click Publish. The post gets its own page in the same style as the other articles, and is added to the Blog page automatically.']));
+    mainEl.appendChild(band('Visual editor', 'New blog post', 'Fill this in and click Publish. The post gets its own page in the same style as the other articles, and is added to the Blog page automatically.'));
 
     var messageHost = el('div', {});
     mainEl.appendChild(messageHost);
@@ -1384,7 +1629,8 @@
       moreOptions,
     ]));
 
-    var publishBtn = el('button', { class: 'btn btn-primary' }, ['Publish Post']);
+    var postAdmin = (state.me || {}).role === 'admin';
+    var publishBtn = el('button', { class: 'btn btn-primary' }, [postAdmin ? 'Publish Post' : 'Send for Review']);
     mainEl.appendChild(el('div', { style: 'display:flex;justify-content:flex-end;gap:10px;margin-top:16px;' }, [publishBtn]));
 
     publishBtn.addEventListener('click', function () {
@@ -1395,7 +1641,7 @@
         showMessage(messageHost, 'Please write a bit more in the article before publishing.', 'error');
         return;
       }
-      if (!window.confirm('Publish this blog post to the live website now?')) return;
+      if (!window.confirm(postAdmin ? 'Publish this blog post to the live website now?' : 'Send this blog post to an admin for review? It goes live once they publish it.')) return;
 
       publishBtn.disabled = true;
       var slugHint = slugInput.value.trim() || title;
@@ -1405,11 +1651,8 @@
 
       chain
         .then(function (up) {
-          publishBtn.textContent = 'Publishing…';
-          return apiJson('/api/posts', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
+          publishBtn.textContent = postAdmin ? 'Publishing…' : 'Sending…';
+          var postBody = {
               title: title,
               slug: slugInput.value.trim(),
               category: categoryInput.value.trim(),
@@ -1421,11 +1664,17 @@
               heroImageAlt: heroAltInput.value.trim(),
               heroCaption: heroCaptionInput.value.trim(),
               bodyHtml: up.bodyHtml,
-            }),
-          });
+          };
+          if (!postAdmin) return saveDraft({ kind: 'post', title: title, body: postBody });
+          return apiJson('/api/posts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(postBody) });
         })
         .then(function (data) {
           state.hasUnsaved = function () { return false; };
+          if (!postAdmin) {
+            showMessage(messageHost, 'Sent for review. An admin will publish it; until then it’s on the Overview under Waiting for review.', 'success');
+            publishBtn.textContent = 'Sent';
+            return;
+          }
           showMessage(messageHost, 'Published! Your post will be live at ' + data.url + ' in about a minute.', 'success');
           publishBtn.textContent = 'Published';
           return loadPagesList();
@@ -1433,7 +1682,7 @@
         .catch(function (err) {
           showMessage(messageHost, 'Couldn’t publish: ' + err.message, 'error');
           publishBtn.disabled = false;
-          publishBtn.textContent = 'Publish Post';
+          publishBtn.textContent = postAdmin ? 'Publish Post' : 'Send for Review';
         });
     });
   }
@@ -1442,8 +1691,7 @@
 
   function renderNewPageForm() {
     resetScreen();
-    mainEl.appendChild(el('h1', {}, ['New Page']));
-    mainEl.appendChild(el('p', { class: 'sub' }, ['Make a new page for the website. It gets its own web address and the same look as the rest of the site. You can change anything on it afterwards, like any other page.']));
+    mainEl.appendChild(band('Visual editor', 'New page', 'Make a new page for the website. It gets its own web address and the same look as the rest of the site. You can change anything on it afterwards, like any other page.'));
     var messageHost = el('div', {});
     mainEl.appendChild(messageHost);
 
@@ -1543,7 +1791,8 @@
       return !!(titleInput.value.trim() || article.body.textContent.trim() || heroPhoto);
     };
 
-    var createBtn = el('button', { class: 'btn btn-primary' }, ['Create Page']);
+    var pageAdmin = (state.me || {}).role === 'admin';
+    var createBtn = el('button', { class: 'btn btn-primary' }, [pageAdmin ? 'Create Page' : 'Send for Review']);
     var resultHost = el('div', {});
     mainEl.appendChild(el('div', { style: 'display:flex;justify-content:flex-end;gap:10px;margin-top:16px;' }, [createBtn]));
     mainEl.appendChild(resultHost);
@@ -1557,7 +1806,9 @@
         showMessage(messageHost, 'Please write a bit more on the page before creating it.', 'error'); window.scrollTo(0, 0); return;
       }
       var slug = currentSlug();
-      if (!window.confirm('Create the page “' + title + '” at ' + host + '/' + slug + ' and put it on the live website?')) return;
+      if (!window.confirm(pageAdmin
+        ? 'Create the page “' + title + '” at ' + host + '/' + slug + ' and put it on the live website?'
+        : 'Send the new page “' + title + '” to an admin for review? It goes live at ' + host + '/' + slug + ' once they publish it.')) return;
       createBtn.disabled = true;
       createBtn.textContent = 'Creating…';
 
@@ -1567,11 +1818,8 @@
 
       ready
         .then(function (up) {
-          createBtn.textContent = 'Creating…';
-          return apiJson('/api/pages', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
+          createBtn.textContent = pageAdmin ? 'Creating…' : 'Sending…';
+          var pageBody = {
               mode: mode,
               title: title,
               slug: slug,
@@ -1583,11 +1831,19 @@
               heroImageSrcset: up.heroSrcset,
               heroImageAlt: heroAltInput.value.trim(),
               bodyHtml: up.bodyHtml,
-            }),
-          });
+          };
+          if (!pageAdmin) return saveDraft({ kind: 'new-page', title: title, body: pageBody });
+          return apiJson('/api/pages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pageBody) });
         })
         .then(function (data) {
           state.hasUnsaved = function () { return false; };
+          if (!pageAdmin) {
+            createBtn.textContent = 'Sent';
+            resultHost.innerHTML = '';
+            resultHost.appendChild(el('div', { class: 'success-msg' }, ['Sent for review. An admin will publish the page; until then it’s on the Overview under Waiting for review.']));
+            resultHost.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
           createBtn.textContent = 'Created';
           var openBtn = el('button', { class: 'btn btn-primary' }, ['Open the New Page to Edit It']);
           var extra = data.footer && data.footer.added ? ' A link to it was added to the footer of every page.' : '';
@@ -1610,7 +1866,7 @@
         })
         .catch(function (err) {
           createBtn.disabled = false;
-          createBtn.textContent = 'Create Page';
+          createBtn.textContent = pageAdmin ? 'Create Page' : 'Send for Review';
           showMessage(messageHost, 'Couldn’t create the page: ' + err.message, 'error');
           window.scrollTo(0, 0);
         });
@@ -1656,7 +1912,8 @@
   function renderAccount(firstTime) {
     resetScreen();
     var me = state.me || {};
-    mainEl.appendChild(el('h1', {}, [firstTime ? 'Welcome, ' + (me.name || '') + '!' : 'My account']));
+    mainEl.appendChild(band('Account', firstTime ? 'Welcome, ' + (me.name || '') : 'My account', null));
+    if (!firstTime) mainEl.appendChild(accountTabs('account'));
 
     if (me.builtIn) {
       mainEl.appendChild(el('p', { class: 'sub' }, ['You’re logged in with the main admin account (username “' + me.username + '”).']));
@@ -1762,8 +2019,8 @@
 
   function renderPeople() {
     resetScreen();
-    mainEl.appendChild(el('h1', {}, ['People & logins']));
-    mainEl.appendChild(el('p', { class: 'sub' }, ['Everyone here can log in to edit the website with their own username and password. Admins can also add and remove people.']));
+    mainEl.appendChild(band('Account', 'People & logins', 'Everyone here can log in to edit the website with their own username and password. Admins publish changes and can add and remove people; editors send their changes to an admin for review.'));
+    mainEl.appendChild(accountTabs('people'));
     var messageHost = el('div', {});
     mainEl.appendChild(messageHost);
     var listCard = el('div', { class: 'card' }, ['Loading…']);
@@ -1907,8 +2164,8 @@
 
   function renderActivity() {
     resetScreen();
-    mainEl.appendChild(el('h1', {}, ['Activity log']));
-    mainEl.appendChild(el('p', { class: 'sub' }, ['Every change made through the admin, newest first: who did it, what they changed, and when. Changes someone made directly on GitHub show up here too.']));
+    mainEl.appendChild(band('Account', 'Activity log', 'Every change made through the admin, newest first: who did it, what they changed, and when. Changes someone made directly on GitHub show up here too.'));
+    mainEl.appendChild(accountTabs('activity'));
 
     var messageHost = el('div', {});
     var personSel = el('select', { 'aria-label': 'Show changes by' }, [el('option', { value: '' }, ['Everyone'])]);
@@ -1996,8 +2253,7 @@
   function renderReports() {
     resetScreen();
     var isAdmin = (state.me || {}).role === 'admin';
-    mainEl.appendChild(el('h1', {}, ['Monthly reports']));
-    mainEl.appendChild(el('p', { class: 'sub' }, ['The monthly website performance report for each month, newest first. Open one to view it, or download it to send. A new one is added automatically early each month.']));
+    mainEl.appendChild(band('Overview', 'Monthly reports', 'The monthly website performance report for each month, newest first. Open one to view it, or download it to send. A new one is added automatically early each month.'));
     var messageHost = el('div', {});
     var listHost = el('div', { class: 'report-list' }, [el('p', { class: 'sub', style: 'margin:0;' }, ['Loading…'])]);
     mainEl.appendChild(messageHost);
@@ -2089,7 +2345,7 @@
   function openRoute(route, listReady) {
     var view = route.split('/')[0];
     var navBtn = view && document.querySelector('[data-view="' + view + '"]');
-    if (navBtn && !navBtn.closest('[hidden]') && !navBtn.hidden) { navBtn.click(); return; }
+    if (navBtn && !navBtn.hidden) { navBtn.click(); return; }
     if (view === 'page') {
       var file = decodeURIComponent(route.slice(5));
       renderWelcome();
@@ -2114,7 +2370,9 @@
       document.getElementById('activity-nav').hidden = false;
       document.getElementById('seo-nav').hidden = false;
       document.getElementById('visitors-nav').hidden = false;
+      document.getElementById('competitors-nav').hidden = false;
     }
+    buildMenu();
     // This browser belongs to the team, so the site's visitor log skips it.
     try { localStorage.setItem('ati_internal', '1'); } catch (e) {}
     var listReady = loadPagesList();

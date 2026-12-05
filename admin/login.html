@@ -4,14 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Admin Login | ATI Products</title>
+<title>Log in · ATI admin</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/admin/admin.css">
+<link rel="stylesheet" href="/admin/theme.css">
 </head>
-<body>
+<body class="ad-login">
 <div class="login-shell">
   <div class="login-card">
-    <h1>ATI Products &mdash; Site Admin</h1>
+    <img class="login-mark" src="/images/ati-products-logo-mark-320w.webp" alt="ATI Products" width="320" height="180">
+    <h1>Site <em>admin</em></h1>
     <p class="sub">Log in with your own username and password to edit the website.</p>
     <div id="error" class="error-msg" style="display:none;"></div>
     <form id="login-form">
@@ -49,7 +51,7 @@
       .then(function (res) {
         return res.json()
           .catch(function () {
-            throw new Error('The login system isn’t responding (error ' + res.status + '). If the admin was just set up, check the Vercel settings and redeploy — see the setup guide.');
+            throw new Error('The login system isn’t responding (error ' + res.status + '). If the admin was just set up, check the Vercel settings and redeploy (see the setup guide).');
           })
           .then(function (data) { return { ok: res.ok, data: data }; });
       })

@@ -4,53 +4,60 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Site Admin | ATI Products</title>
+<title>ATI admin</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preload" href="/admin/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/admin/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/admin/admin.css">
 <link rel="stylesheet" href="/admin/seo.css">
+<link rel="stylesheet" href="/admin/theme.css">
 </head>
-<body>
+<body class="ad-page">
 
-<div class="topbar">
-  <div class="brand">ATI Products <span>&middot; Site Admin</span></div>
-  <div class="topbar-actions">
-    <span class="whoami" id="whoami"></span>
-    <a href="/index.html" target="_blank" class="btn btn-secondary" style="padding:8px 14px;font-size:13px;">View Live Site &#8599;</a>
-    <button id="logout-btn" class="btn btn-secondary" style="padding:8px 14px;font-size:13px;">Log Out</button>
-  </div>
-</div>
+<!-- The top bar on every admin screen: the same look as the Kinetic Care Group
+     admins (black frosted glass, rounded tabs, the current screen as a white
+     pill). The buttons keep their data-view names so admin.js opens screens
+     the same way it always has. -->
+<header class="abar">
+  <a class="abar__brand" href="/admin/" aria-label="Admin overview"><img src="/images/ati-products-logo-mark-320w.webp" alt=""><span>ATI admin</span></a>
+  <nav class="abar__nav" id="sidebar" aria-label="Site admin">
+    <button class="nav-item abar__link active" data-view="welcome" id="welcome-nav" type="button">Overview</button>
+    <button class="nav-item abar__link" data-view="editor" id="editor-nav" type="button">Visual editor</button>
+    <button class="nav-item abar__link" data-view="seo" id="seo-nav" type="button" hidden>SEO · GEO · AEO</button>
+    <button class="nav-item abar__link" data-view="visitors" id="visitors-nav" type="button" hidden>Visitors</button>
+    <button class="nav-item abar__link" data-view="competitors" id="competitors-nav" type="button" hidden>Competitors</button>
+    <button class="nav-item abar__link" data-view="account" id="account-nav" type="button">Account</button>
+    <a class="abar__link" href="/" target="_blank" rel="noopener">View site ↗</a>
 
-<div class="layout">
-  <nav class="sidebar" id="sidebar">
-    <button class="nav-item active" data-view="welcome">Overview</button>
-    <button class="nav-item" data-view="editor" id="editor-nav">Visual Editor</button>
-    <button class="nav-item" data-view="seo" id="seo-nav" hidden>SEO dashboard</button>
-    <button class="nav-item" data-view="visitors" id="visitors-nav" hidden>Visitors</button>
-    <button class="nav-item" data-view="reports">Monthly reports</button>
-
-    <!-- Every page, post and "new" action lives in the Visual Editor screen.
-         These stay here (not shown) so links and refreshes keep working. -->
-    <div id="editor-items" style="display:none;">
-      <button class="nav-item" data-view="new-post">+ New Blog Post</button>
-      <button class="nav-item" data-view="new-page">+ New Page</button>
+    <!-- Screens opened from inside other screens (the Visual editor, the
+         Overview and Account). Not shown in the bar, kept so links,
+         refreshes and the back button keep working. -->
+    <div id="editor-items" hidden>
+      <button class="nav-item" data-view="new-post" type="button">+ New Blog Post</button>
+      <button class="nav-item" data-view="new-page" type="button">+ New Page</button>
       <div id="pages-list"></div>
       <div id="posts-list"></div>
     </div>
-
-    <h2>Your Account</h2>
-    <button class="nav-item" data-view="account">My account</button>
-    <button class="nav-item" data-view="people" id="people-nav" hidden>People &amp; logins</button>
-    <button class="nav-item" data-view="activity" id="activity-nav" hidden>Activity log</button>
+    <div id="more-items" hidden>
+      <button class="nav-item" data-view="reports" type="button">Monthly reports</button>
+      <button class="nav-item" data-view="people" id="people-nav" type="button" hidden>People &amp; logins</button>
+      <button class="nav-item" data-view="activity" id="activity-nav" type="button" hidden>Activity log</button>
+    </div>
   </nav>
+  <div class="abar__end">
+    <span class="abar__sr" id="whoami"></span>
+    <button class="abar__out" id="logout-btn" type="button">Log out</button>
+  </div>
+</header>
 
-  <main class="main" id="main">
-    <!-- views are rendered here by admin.js -->
-  </main>
-</div>
+<main class="main" id="main">
+  <!-- screens are drawn here by admin.js -->
+</main>
 
 <script src="/admin/editor-core.js"></script>
 <script src="/admin/seo.js"></script>
 <script src="/admin/visitors.js"></script>
+<script src="/admin/competitors.js"></script>
 <script src="/admin/admin.js"></script>
 </body>
 </html>

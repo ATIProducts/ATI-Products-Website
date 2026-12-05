@@ -529,6 +529,138 @@ async function cron(req, res) {
   res.status(200).json(done);
 }
 
+// ---------- competitors (admin Competitors tab) ----------
+//
+// No paid data: each competitor's home page gets the same checks as ours
+// (SEO, AEO and GEO scores, structured data, FAQ, llms.txt, sitemap, AI
+// crawlers) plus Google's free PageSpeed test. Saved in seo/competitors.json:
+//   { list: [{ name, url }], results: { "<origin>": {...} } }
+// Checks that only make sense on our own site (links between our pages,
+// mentions of "ATI") are left out for everyone, so the scores compare fairly.
+
+const COMP_MAX = 8;
+const COMP_SKIP = new Set(['brand', 'links-out', 'links-in']);
+
+function originOf(u) {
+  try {
+    const x = new URL(/^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : 'https://' + String(u || '').trim());
+    if (!/^https?:$/.test(x.protocol)) return null;
+    const h = x.hostname.toLowerCase();
+    if (!h.includes('.') || /^(localhost|.*\.local|.*\.internal)$/.test(h) || /^\d+\.\d+\.\d+\.\d+$/.test(h) || h.includes(':')) return null;
+    return 'https://' + h;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function readSitemaps(origin, robotsText, rewrite) {
+  const fromRobots = (String(robotsText || '').match(/^\s*sitemap\s*:\s*(\S+)/im) || [])[1];
+  let first = fromRobots ? await fetchText(fromRobots) : await fetchText(origin + '/sitemap.xml');
+  if (first.status !== 200 && !fromRobots) first = await fetchText(origin + '/sitemap_index.xml');
+  if (first.status !== 200) return first;
+  let text = first.text;
+  // A sitemap index points at more sitemaps: read up to six of them.
+  if (/<sitemapindex/i.test(text)) {
+    const locs = (text.match(/<sitemap>[\s\S]*?<\/sitemap>/gi) || []).map((b) => (b.match(/<loc>\s*([^<]+?)\s*<\/loc>/i) || [])[1]).filter(Boolean).slice(0, 6);
+    const parts = await limit(locs, 3, (u) => fetchText(u));
+    text = parts.map((r) => (r && r.text) || '').join('\n');
+  }
+  return { status: 200, headers: first.headers, text: rewrite(text) };
+}
+
+async function checkSite(origin, withSpeed) {
+  const ours = origin === originOf(SITE_URL);
+  const host = new URL(origin).hostname.replace(/^www\./, '');
+  const base = ours ? FETCH_BASE : origin;
+  // Their addresses are swapped for ours so the same checks read their site.
+  const rewrite = ours ? (t) => t : (t) => String(t || '').replace(new RegExp('https?://(www\\.)?' + escRe(host), 'gi'), SITE_URL);
+  const [home, robots, llms] = await Promise.all([
+    fetchText(base + '/'),
+    fetchText(base + '/robots.txt'),
+    fetchText(base + '/llms.txt'),
+  ]);
+  if (!home.text || home.status >= 400) return { origin, error: home.error ? 'Couldn’t reach the site.' : `The home page answered with an error (${home.status}).`, at: new Date().toISOString() };
+  const sitemap = await readSitemaps(base, robots.text, rewrite);
+  const fixed = (r) => (r && r.status === 200 ? Object.assign({}, r, { text: rewrite(r.text) }) : r);
+  const site = audit.siteChecks({ home, robots: fixed(robots), sitemap, llms: fixed(llms) }, null);
+  const p = audit.parsePage(rewrite(home.text), 'index.html');
+  let speed = null;
+  let speedError = '';
+  if (withSpeed) {
+    try { speed = await google.pagespeed(origin + '/', 'mobile', 45000); } catch (e) { speedError = e.message; }
+  }
+  const ctx = {
+    sitemap: site.sitemap ? site.sitemap.paths : null,
+    lastmod: site.sitemap ? site.sitemap.lastmod : {},
+    llms: site.llms,
+    aiBotsAllowed: site.aiBotsAllowed,
+    inbound: {},
+    speed: speed ? { '/': { mobile: speed } } : {},
+  };
+  const checks = audit.scorePage(p, ctx).checks.filter((c) => !COMP_SKIP.has(c.id));
+  const pillar = (name) => {
+    const l = checks.filter((c) => c.pillar === name && c.pass !== null);
+    const total = l.reduce((a, c) => a + c.weight, 0);
+    return total ? Math.round((l.filter((c) => c.pass).reduce((a, c) => a + c.weight, 0) / total) * 100) : null;
+  };
+  const siteCheck = (id) => { const c = site.checks.find((x) => x.id === id); return c ? c.pass : null; };
+  return {
+    origin,
+    title: String(p.title || '').slice(0, 160).replace(new RegExp(escRe(SITE_URL), 'g'), origin),
+    scores: { seo: pillar('SEO'), aeo: pillar('AEO'), geo: pillar('GEO') },
+    speed: speed ? { perf: speed.perf, lcp: speed.lcp } : null,
+    speedError,
+    facts: {
+      words: p.words,
+      faq: p.faqVisible,
+      schema: (p.schemaTypes || []).slice(0, 12),
+      sitemapPages: site.sitemap ? site.sitemap.paths.size : null,
+      llms: siteCheck('llms'),
+      aiBots: siteCheck('ai-bots'),
+      https: siteCheck('https'),
+    },
+    checks: checks.map((c) => ({ id: c.id, pillar: c.pillar, label: c.label, weight: c.weight, pass: c.pass, fix: c.fix })),
+    at: new Date().toISOString(),
+  };
+}
+
+async function competitorsView() {
+  const d = (await store.read('competitors')).data || {};
+  return { site: originOf(SITE_URL), list: d.list || [], results: d.results || {}, pagespeedKey: !!process.env.PAGESPEED_API_KEY };
+}
+
+const bareHost = (origin) => String(origin || '').replace(/^https:\/\/(www\.)?/, '');
+
+async function saveCompetitors(body) {
+  const seen = new Set([bareHost(originOf(SITE_URL))]);
+  const list = [];
+  (Array.isArray(body.list) ? body.list : []).forEach((c) => {
+    const url = originOf(c && c.url);
+    if (!url || seen.has(bareHost(url)) || list.length >= COMP_MAX) return;
+    seen.add(bareHost(url));
+    list.push({ name: String((c && c.name) || '').trim().slice(0, 60) || url.replace(/^https:\/\//, ''), url });
+  });
+  if (Array.isArray(body.list) && body.list.length && !list.length) {
+    const e = new Error('Those addresses don’t look like websites. Use something like competitor.com.'); e.status = 400; e.expose = true; throw e;
+  }
+  return store.update('competitors', (d) => {
+    const keep = {};
+    Object.keys(d.results || {}).forEach((k) => { if (seen.has(bareHost(k))) keep[k] = d.results[k]; });
+    return { list, results: keep };
+  }, 'Update competitor list');
+}
+
+async function checkCompetitor(body) {
+  const url = originOf(body.url);
+  const d = (await store.read('competitors')).data || {};
+  if (!url || (url !== originOf(SITE_URL) && !(d.list || []).some((c) => c.url === url))) {
+    const e = new Error('Add the site to the competitor list first.'); e.status = 400; e.expose = true; throw e;
+  }
+  const result = await checkSite(url, body.speed !== false);
+  await store.update('competitors', (cur) => Object.assign(cur, { results: Object.assign({}, cur.results, { [url]: result }) }), `Check competitor ${url}`);
+  return result;
+}
+
 // ---------- live site status (admin Overview) ----------
 
 // Is the latest saved change live? The running site knows which commit it
@@ -582,6 +714,7 @@ const admin = requireAuth(async (req, res) => {
       if (view === 'core') return res.status(200).json(await coreView());
       if (view === 'search') return res.status(200).json(await searchView());
       if (view === 'analytics') return res.status(200).json(await analyticsView());
+      if (view === 'competitors') return res.status(200).json(await competitorsView());
       if (view === 'live') return res.status(200).json(await liveView().catch((e) => { console.error('live check', e.message); return { state: 'unknown' }; }));
       return res.status(400).json({ error: 'Unknown view.' });
     }
@@ -594,6 +727,8 @@ const admin = requireAuth(async (req, res) => {
       if (body.action === 'untrack') return res.status(200).json(await track(body, false));
       if (body.action === 'settings') return res.status(200).json(await saveSettings(body));
       if (body.action === 'audit-draft') return res.status(200).json(await auditDraft(body));
+      if (body.action === 'competitors-save') return res.status(200).json(await saveCompetitors(body));
+      if (body.action === 'competitors-check') return res.status(200).json(await checkCompetitor(body));
       return res.status(400).json({ error: 'Unknown action.' });
     }
     res.status(405).json({ error: 'Method not allowed' });

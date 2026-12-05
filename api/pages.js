@@ -11,6 +11,15 @@
 //                                 GitHub, which triggers Vercel to
 //                                 rebuild and redeploy automatically.
 //
+// Drafts and review (see lib/drafts.js). Only admins publish; editors send
+// their changes for review:
+// GET  /api/pages?drafts=1           -> { drafts: [...] } waiting for review
+// GET  /api/pages?draft=<id>         -> { draft } including the page itself
+// POST { action: "draft-save", kind: "page" | "post" | "new-page", title,
+//        file?, content?, baseSha?, body?, note? }   -> saves a draft
+// POST { action: "draft-publish", id, force? }  (admins) -> publishes it
+// POST { action: "draft-delete", id }  (admins, or whoever sent it)
+//
 // IMPORTANT: this intentionally edits full page source, not individual
 // fields. Every page on this site was hand-built with its own layout, so
 // there's no single structured "content model" to map form fields onto
@@ -35,6 +44,7 @@ const { SITE_URL } = require('../lib/site');
 const { renderSitemapEntry, touchLastmod } = require('../lib/blogTemplate');
 const { syncFaqSchema, touchDateModified } = require('../lib/pageSync');
 const { renderSimplePage, copyPage, addFooterLink, removeFooterLink } = require('../lib/pageTemplate');
+const drafts = require('../lib/drafts');
 
 const PAGE_TEMPLATE = 'admin/templates/page-template.html';
 const POST_TEMPLATE = 'admin/templates/blog-post-template.html';
@@ -181,9 +191,124 @@ async function deletePage(file) {
   return { file, title: entry.title, footerRemoved };
 }
 
+// Saves one edited page (plus its "last updated" date in sitemap.xml) as one
+// commit. If someone else saved at the same moment, tries once more.
+async function savePage(file, content) {
+  const page = syncFaqSchema(touchDateModified(content));
+  const save = async () => {
+    const head = await getHeadSha();
+    const files = [{ path: file, content: page }];
+    const sitemap = await getFile('sitemap.xml', head);
+    if (sitemap) {
+      const touched = touchLastmod(sitemap.content, file);
+      if (touched !== sitemap.content) files.push({ path: 'sitemap.xml', content: touched });
+    }
+    return commitFiles(files, `Update ${file} via admin`, head);
+  };
+  try {
+    return await save();
+  } catch (e) {
+    if (e.status !== 409) throw e;
+    return save();
+  }
+}
+
+function checkPageContent(manifest, file, content) {
+  if (!manifest.pages.find((p) => p.file === file)) throw fail(404, 'That file is not in the editable pages list.');
+  if (typeof content !== 'string' || content.trim().length < 20) throw fail(400, 'That content looks empty or too short to publish.');
+  if (!/^\s*<!DOCTYPE html>/i.test(content)) throw fail(400, 'Content must be a full HTML page starting with <!DOCTYPE html>.');
+}
+
+// Runs another admin API (posts.js) for a draft, as the admin publishing it.
+function runAs(handler, req, body) {
+  return new Promise((resolve, reject) => {
+    let code = 200;
+    const res = {
+      setHeader() {}, getHeader() {},
+      status(c) { code = c; return res; },
+      json(b) { if (code >= 400) reject(fail(code, (b && b.error) || 'Couldn’t publish.')); else resolve(b); return res; },
+      end() { resolve({}); return res; },
+    };
+    Promise.resolve(handler(Object.assign({}, req, { method: 'POST', body, headers: req.headers, query: {} }), res)).catch(reject);
+  });
+}
+
+async function draftAction(req, body) {
+  const me = req.user;
+  const isAdmin = me.role === 'admin';
+  const who = { username: me.username, name: me.name || me.username };
+
+  if (body.action === 'draft-save') {
+    const kind = body.kind;
+    const title = String(body.title || '').trim().slice(0, 160);
+    if (!['page', 'post', 'new-page'].includes(kind)) throw fail(400, 'Unknown kind of draft.');
+    if (!title) throw fail(400, 'Please give the draft a title.');
+    const draft = { kind, title, note: String(body.note || '').trim().slice(0, 200), by: who, at: new Date().toISOString() };
+    if (kind === 'page') {
+      checkPageContent(await getManifest(), body.file, body.content);
+      Object.assign(draft, { file: body.file, content: body.content, baseSha: typeof body.baseSha === 'string' ? body.baseSha : null });
+      draft.id = drafts.draftId(kind, body.file, me.username);
+    } else {
+      if (!body.body || typeof body.body !== 'object') throw fail(400, 'The draft is missing its content.');
+      if (String(body.body.bodyHtml || '').length > 3000000) throw fail(400, 'That draft is too large.');
+      draft.body = body.body;
+      draft.id = drafts.draftId(kind, title, me.username);
+    }
+    await drafts.save(draft);
+    return { ok: true, id: draft.id };
+  }
+
+  const found = await drafts.read(body.id);
+  if (!found) throw fail(404, 'That draft wasn’t found. Someone may have published or deleted it already.');
+  const d = found.draft;
+
+  if (body.action === 'draft-delete') {
+    if (!isAdmin && !(d.by && d.by.username === me.username)) throw fail(403, 'Only an admin or the person who sent it can delete this draft.');
+    await drafts.remove(d.id);
+    return { ok: true };
+  }
+
+  if (body.action === 'draft-publish') {
+    if (!isAdmin) throw fail(403, 'Only admins can publish.');
+    let result = {};
+    if (d.kind === 'page') {
+      checkPageContent(await getManifest(), d.file, d.content);
+      if (d.baseSha && !body.force) {
+        const cur = await getFile(d.file);
+        if (cur && cur.sha !== d.baseSha) {
+          throw Object.assign(fail(409, `“${d.title}” was changed on the live site after this draft was made, so publishing it would undo that newer change.`), { code: 'changed' });
+        }
+      }
+      result.commit = await savePage(d.file, d.content);
+    } else if (d.kind === 'post') {
+      result = await runAs(require('./posts.js'), req, d.body);
+    } else if (d.kind === 'new-page') {
+      result = await createPage(d.body);
+    }
+    await drafts.remove(d.id).catch(() => {});
+    return Object.assign({ ok: true }, result);
+  }
+
+  throw fail(400, 'Unknown action.');
+}
+
 module.exports = requireAuth(async (req, res) => {
   if (req.method === 'GET') {
     const file = req.query && req.query.file;
+    if (req.query && (req.query.drafts || req.query.draft)) {
+      try {
+        if (req.query.drafts) {
+          res.status(200).json({ drafts: await drafts.list() });
+        } else {
+          const found = await drafts.read(req.query.draft);
+          if (!found) res.status(404).json({ error: 'That draft wasn’t found. Someone may have published or deleted it already.' });
+          else res.status(200).json({ draft: found.draft });
+        }
+      } catch (e) {
+        res.status(502).json({ error: `Couldn’t load drafts: ${e.message}` });
+      }
+      return;
+    }
 
     let manifest;
     try {
@@ -218,6 +343,10 @@ module.exports = requireAuth(async (req, res) => {
   }
 
   if (req.method === 'PUT') {
+    if (!req.user || req.user.role !== 'admin') {
+      res.status(403).json({ error: 'Only admins can publish. Use “Send for Review” instead.' });
+      return;
+    }
     let body = req.body;
     if (!body || typeof body === 'string') {
       try {
@@ -226,54 +355,16 @@ module.exports = requireAuth(async (req, res) => {
         body = {};
       }
     }
-    const { file, content } = body || {};
-
-    let manifest;
+    const { file, content, draftId } = body || {};
     try {
-      manifest = await getManifest();
-    } catch (e) {
-      res.status(502).json({ error: e.message });
-      return;
-    }
-
-    const match = manifest.pages.find((p) => p.file === file);
-    if (!match) {
-      res.status(404).json({ error: 'That file is not in the editable pages list.' });
-      return;
-    }
-    if (typeof content !== 'string' || content.trim().length < 20) {
-      res.status(400).json({ error: 'That content looks empty or too short to publish.' });
-      return;
-    }
-    if (!/^\s*<!DOCTYPE html>/i.test(content)) {
-      res.status(400).json({ error: 'Content must be a full HTML page starting with <!DOCTYPE html>.' });
-      return;
-    }
-
-    // The page and its "last updated" date in sitemap.xml are saved as one
-    // commit. If someone else saved at the same moment, try once more.
-    const page = syncFaqSchema(touchDateModified(content));
-    const save = async () => {
-      const head = await getHeadSha();
-      const files = [{ path: file, content: page }];
-      const sitemap = await getFile('sitemap.xml', head);
-      if (sitemap) {
-        const touched = touchLastmod(sitemap.content, file);
-        if (touched !== sitemap.content) files.push({ path: 'sitemap.xml', content: touched });
-      }
-      return commitFiles(files, `Update ${file} via admin`, head);
-    };
-    try {
-      let sha;
-      try {
-        sha = await save();
-      } catch (e) {
-        if (e.status !== 409) throw e;
-        sha = await save();
-      }
+      checkPageContent(await getManifest(), file, content);
+      const sha = await savePage(file, content);
+      // Publishing an opened draft (with or without more edits) finishes it.
+      if (draftId && drafts.validId(draftId)) await drafts.remove(draftId).catch(() => {});
       res.status(200).json({ ok: true, commit: sha });
     } catch (e) {
-      res.status(502).json({ error: `Could not save to GitHub: ${e.message}` });
+      if (e.expose) res.status(e.status || 400).json({ error: e.message });
+      else res.status(502).json({ error: `Could not save to GitHub: ${e.message}` });
     }
     return;
   }
@@ -303,10 +394,15 @@ module.exports = requireAuth(async (req, res) => {
       }
     }
     try {
+      if (body && /^draft-/.test(body.action || '')) {
+        res.status(200).json(await draftAction(req, body));
+        return;
+      }
+      if (!req.user || req.user.role !== 'admin') throw fail(403, 'Only admins can publish. Use “Send for Review” instead.');
       const result = await createPage(body || {});
       res.status(200).json(Object.assign({ ok: true }, result));
     } catch (e) {
-      res.status(e.expose ? e.status || 400 : 502).json({ error: e.message });
+      res.status(e.expose ? e.status || 400 : 502).json(Object.assign({ error: e.message }, e.code ? { code: e.code } : {}));
     }
     return;
   }
