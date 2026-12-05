@@ -103,6 +103,11 @@
       "source": "/subsidiaries.html",
       "destination": "/offerings",
       "permanent": true
+    },
+    {
+      "source": "/aluminum-scaffolding",
+      "destination": "/nationwide-construction-supply",
+      "permanent": true
     }
   ],
   "headers": [
