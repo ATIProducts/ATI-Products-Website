@@ -55,7 +55,7 @@
 
   function sites() {
     var d = S.data;
-    return [{ name: 'ATI Products (you)', url: d.site, ours: true }].concat(d.list.map(function (c) { return { name: c.name, url: c.url }; }));
+    return [{ name: 'ATI Products (you)', url: d.site, ours: true }].concat(d.list.map(function (c) { return { name: c.name, url: c.url, source: c.source, seenFor: c.seenFor }; }));
   }
 
   function load() {
@@ -100,7 +100,7 @@
     var head = ['Site', 'SEO', 'AEO', 'GEO', 'Mobile speed', 'FAQ questions', 'Structured data', 'llms.txt', 'AI crawlers allowed', 'Pages listed for Google', 'Words on home page', 'Checked'];
     var rows = sites().map(function (s) {
       var r = d.results[s.url];
-      var nameCell = el('td', {}, [el('strong', {}, [s.name]), el('br', {}, []), el('a', { class: 'sd-path', href: s.url, target: '_blank', rel: 'noopener' }, [host(s.url) + ' ↗'])]);
+      var nameCell = el('td', {}, [el('strong', {}, [s.name]), el('br', {}, []), el('a', { class: 'sd-path', href: s.url, target: '_blank', rel: 'noopener' }, [host(s.url) + ' ↗']), seenLine(s)]);
       if (!r) {
         return el('tr', { class: s.ours ? 'cp-ours' : '' }, [nameCell, el('td', { colspan: String(head.length - 1), class: 'sd-na' }, [
           'Not checked yet. ', el('button', { class: 'sd-link', type: 'button', onClick: function () { checkAll(s); }, disabled: S.busy || null }, ['Check now']),
@@ -130,6 +130,13 @@
       el('thead', {}, [el('tr', {}, head.map(function (h, i) { return el('th', { class: i && i !== 6 && i !== 7 && i !== 8 ? 'num' : '' }, [h]); }))]),
       el('tbody', {}, rows),
     ])]);
+  }
+
+  // "Shows up for: ..." under a competitor the weekly search found.
+  function seenLine(s) {
+    var q = (s.seenFor || []).map(function (x) { return x.q; });
+    if (!q.length) return s.source === 'manual' ? el('div', { class: 'cp-seen' }, ['Added by you']) : null;
+    return el('div', { class: 'cp-seen', title: q.join(', ') }, ['Shows up for: ' + q.slice(0, 2).join(', ') + (q.length > 2 ? ' +' + (q.length - 2) + ' more' : '')]);
   }
 
   // Checks our home page fails that a competitor passes, and the reverse.
@@ -175,11 +182,14 @@
       var url = el('input', { class: 'sd-input sd-grow', type: 'text', value: c.url, placeholder: 'competitor.com', 'aria-label': 'Competitor website' });
       name.addEventListener('input', function () { c.name = name.value; });
       url.addEventListener('input', function () { c.url = url.value; });
-      return el('div', { class: 'sd-filters cp-row' }, [name, url, el('button', { class: 'sd-btn sd-btn-sm', type: 'button', onClick: function () { S.draft.splice(i, 1); draw(); } }, ['Remove'])]);
+      var orig = (S.data.list || []).filter(function (x) { return x.url === c.url; })[0];
+      return el('div', { class: 'sd-filters cp-row' }, [name, url,
+        el('span', { class: 'cp-src' }, [orig && orig.source === 'auto' ? 'Found automatically' : orig ? 'Added by you' : 'New']),
+        el('button', { class: 'sd-btn sd-btn-sm', type: 'button', onClick: function () { S.draft.splice(i, 1); draw(); } }, ['Remove'])]);
     });
     return el('div', { class: 'sd-card' }, [
-      el('div', { class: 'sd-card-h' }, [el('p', { class: 'sd-label' }, ['Your competitor list']), el('span', { class: 'sd-note' }, ['Up to 8 websites.'])]),
-      rows.length ? el('div', {}, rows) : el('p', { class: 'sd-note', style: 'margin-bottom:12px' }, ['No competitors yet. Add the websites you lose jobs to, or the ones that show up above you on Google.']),
+      el('div', { class: 'sd-card-h' }, [el('p', { class: 'sd-label' }, ['Your competitor list']), el('span', { class: 'sd-note' }, ['Up to 8 websites. Remove one and the weekly search won’t add it back.'])]),
+      rows.length ? el('div', {}, rows) : el('p', { class: 'sd-note', style: 'margin-bottom:12px' }, ['No competitors yet. The weekly search adds them automatically, or add the websites you lose jobs to here.']),
       el('div', { class: 'sd-filters', style: 'margin:12px 0 0' }, [
         S.draft.length < 8 ? el('button', { class: 'sd-btn', type: 'button', onClick: function () { S.draft.push({ name: '', url: '' }); draw(); } }, ['+ Add a competitor']) : null,
         el('button', { class: 'sd-btn sd-btn-primary', type: 'button', onClick: saveList, disabled: S.busy || null }, ['Save list']),
@@ -205,9 +215,12 @@
     if (S.err) { wrap.appendChild(el('div', { class: 'sd-card' }, [el('p', { class: 'error-msg', style: 'margin:0' }, [S.err])])); return; }
     if (!d) { wrap.appendChild(el('div', { class: 'sd-empty' }, ['Loading…'])); return; }
 
+    var disc = d.discovery;
     wrap.appendChild(el('p', { class: 'sd-note cp-intro' }, [
-      'Each site’s home page gets the same checks as yours: SEO, AEO and GEO scores, Google’s mobile speed test, FAQ, structured data, llms.txt and the sitemap. ',
-      'Where competitors rank on Google needs a paid data service, so it isn’t shown here; your own rankings are in SEO · GEO · AEO.',
+      'This list fills itself: every week the web is searched for your main product searches' + (disc && disc.keywords ? ' (' + disc.keywords.slice(0, 4).join(', ') + (disc.keywords.length > 4 ? ' and ' + (disc.keywords.length - 4) + ' more' : '') + ')' : '') +
+        ' and the companies that keep showing up are added' + (disc && disc.at ? '; last searched ' + ago(disc.at) : '') + '. ',
+      'Each site’s home page gets the same checks as yours (SEO, AEO and GEO scores, Google’s mobile speed test, FAQ, structured data, llms.txt and the sitemap), a few sites every day. ',
+      'Exact Google positions for competitors need a paid data service, so they aren’t shown; your own are in SEO · GEO · AEO.',
     ]));
     if (S.progress) wrap.appendChild(el('div', { class: 'sd-bulk', role: 'status' }, [S.progress]));
     if (S.msg) wrap.appendChild(el('div', { class: 'sd-bulk', role: 'status' }, [S.msg]));

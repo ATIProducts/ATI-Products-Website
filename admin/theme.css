@@ -163,6 +163,8 @@ body.ad-page .main > .ad-band, body.ad-page .main > .ov-hero, body.ad-page .main
 .cp-score { font-family: var(--ad-serif); font-size: 1.5rem; line-height: 1; }
 .cp-gaps { margin: 1rem 0; }
 .cp-row .sd-input:first-child { flex: 0 1 220px; min-width: 0; }
+.cp-seen { margin-top: 3px; font-size: 12px; line-height: 1.4; color: var(--ad-ink-3); max-width: 260px; }
+.cp-src { font-size: 12px; color: var(--ad-ink-3); white-space: nowrap; }
 
 /* ---------- Overview ---------- */
 .ov-hero { position: relative; isolation: isolate; overflow: hidden; padding: 4.5rem 1.5rem 2.5rem; background: #0d0d0d; color: #fff; }
