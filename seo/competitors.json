@@ -1191,8 +1191,8 @@
     "geo": 52
    },
    "speed": {
-    "perf": 86,
-    "lcp": 2881.0144026404632
+    "perf": 80,
+    "lcp": 3031.0126618810364
    },
    "speedError": "",
    "facts": {
@@ -1319,7 +1319,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 86. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 80. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -1450,7 +1450,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-07T19:43:00.238Z"
+   "at": "2026-12-07T19:58:10.897Z"
   },
   "https://www.uscargocontrol.com": {
    "origin": "https://www.uscargocontrol.com",
