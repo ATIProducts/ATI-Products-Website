@@ -337,3 +337,4 @@ body.ad-login::before { content: ""; position: fixed; inset: 0; background: line
 .cp-tbl-sm td { padding: .7rem 1rem; font-size: .9rem; }
 .cp-row .sd-select { flex: 0 0 160px; }
 .cp-tbl td .sd-na { white-space: nowrap; color: var(--ad-ink-3); }
+.cp-star { margin-left: 2px; font-weight: 600; color: var(--ad-ink-3); }

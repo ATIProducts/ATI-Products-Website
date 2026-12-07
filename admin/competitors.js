@@ -211,6 +211,14 @@
     var maxShows = Math.max.apply(null, [ours.pts].concat(list.map(function (x) { return x.st.pts; })));
     function siteCells(r, avg) {
       var f = (r && r.facts) || {};
+      if (r && r.blocked) {
+        var why = 'This site turns away automated checks, so these come from Google’s own speed test: its mobile speed and Google’s SEO score for the page.';
+        return [
+          el('td', { class: 'num', title: why }, [r.scores && r.scores.seo != null ? el('span', {}, [chip(r.scores.seo), el('sup', { class: 'cp-star' }, ['*'])]) : el('span', { class: 'cp-muted' }, ['Site blocks checks'])]),
+          el('td', { class: 'num', title: why }, [r.speed ? chip(r.speed.perf) : el('span', { class: 'cp-muted' }, [''])]),
+          el('td', { class: 'num', title: why }, [el('span', { class: 'cp-muted' }, ['Blocked'])]),
+        ];
+      }
       var checked = r && !r.error;
       return [
         el('td', { class: 'num' }, [checked ? numOrDash(avg, chip) : el('span', { class: 'cp-muted', title: r && r.error ? r.error : 'Checked automatically within a few days, or click Check all now.' }, [r && r.error ? (/\(403\)/.test(r.error) ? 'Site blocks checks' : 'Couldn’t load') : 'Not checked yet'])]),
@@ -260,6 +268,7 @@
           el('li', {}, [el('strong', {}, ['In your searches: ']), 'from a weekly web search of ' + (K || 'your') + ' searches for what you sell' + (disc && disc.at ? ' (last run ' + ago(disc.at) + ')' : '') + '. “Shows up for” is how many of those searches a company appears in; “Best spot” its highest place; “Beat us on” the searches where it shows up above you or you don’t show up at all.']),
           el('li', {}, [el('strong', {}, ['Threat (0 to 100): ']), 'mostly how often and how high a company shows up, plus a little for its site checks. The strongest one sets the scale.']),
           el('li', {}, [el('strong', {}, ['Their website: ']), '“Site score” is the average of the same SEO, AEO and GEO checks your pages get; “Mobile speed” is Google’s free speed test; “Pages for Google” is how many pages their sitemap lists. A few sites are checked every day.']),
+          el('li', {}, [el('strong', {}, ['* ']), 'Some big sites turn away automated checks. For those, the site score is Google’s own SEO score from its speed test, and their sitemap can’t be read.']),
           el('li', {}, ['Exact Google traffic and rankings for other companies need a paid data service, so they aren’t shown.']),
         ]),
       ]),
@@ -270,7 +279,7 @@
   function detailTable() {
     var d = S.data;
     var all = [{ name: 'ATI Products (you)', url: d.site, ours: true }].concat(d.list);
-    var trs = all.filter(function (s) { var r = d.results[s.url]; return r && !r.error; }).map(function (s) {
+    var trs = all.filter(function (s) { var r = d.results[s.url]; return r && !r.error && !r.blocked; }).map(function (s) {
       var r = d.results[s.url], f = r.facts || {}, types = f.schema || [];
       return el('tr', { class: s.ours ? 'cp-ours' : '' }, [
         el('td', {}, [s.name]),
