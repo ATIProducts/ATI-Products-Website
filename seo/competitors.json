@@ -1726,8 +1726,8 @@
     "geo": 41
    },
    "speed": {
-    "perf": 94,
-    "lcp": 2701.005230537223
+    "perf": 91,
+    "lcp": 3001.0100321210157
    },
    "speedError": "",
    "facts": {
@@ -1980,7 +1980,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-07T19:44:24.961Z"
+   "at": "2026-12-07T19:59:16.644Z"
   },
   "https://www.guardianfall.com": {
    "origin": "https://www.guardianfall.com",
