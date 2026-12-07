@@ -415,18 +415,30 @@
   }
   function indexCell(p) {
     var r = p.index;
-    if (!r) return el('span', { class: 'sd-idx' }, [el('span', { class: 'sd-na' }, ['Not checked'])]);
-    var good = /indexed/i.test(r.coverageState) && !/not indexed/i.test(r.coverageState);
-    return el('div', { class: 'sd-idx ' + (good ? 'good' : 'bad') }, [
-      r.coverageState || r.verdict,
-      r.lastCrawlTime ? el('small', {}, ['crawled ' + ago(r.lastCrawlTime)]) : null,
-      good ? null : el('a', { href: consoleHome(), title: 'Copies this page’s address and opens Search Console. Paste it into the “Inspect any URL” bar at the top, then click Request indexing.', target: '_blank', rel: 'noopener', class: 'sd-link', style: 'font-size:12px', onClick: function (e) {
+    var good = r && /indexed/i.test(r.coverageState) && !/not indexed/i.test(r.coverageState);
+    return el('div', { class: 'sd-idx ' + (r ? (good ? 'good' : 'bad') : '') }, [
+      r ? r.coverageState || r.verdict : el('span', { class: 'sd-na' }, ['Not checked']),
+      r && r.lastCrawlTime ? el('small', {}, ['crawled ' + ago(r.lastCrawlTime)]) : null,
+      requestIndexBtn(p),
+    ]);
+  }
+  // Copies the page's full address and opens Search Console in a new tab.
+  // There, paste it into the "Inspect any URL" bar at the top (Ctrl+V or
+  // Cmd+V, then Enter) and click "Request indexing". Google only lets a
+  // person request indexing, so this is as close to one click as it gets.
+  function requestIndexBtn(p) {
+    return el('a', {
+      href: consoleHome(), target: '_blank', rel: 'noopener', class: 'sd-reqidx',
+      title: 'Copies ' + p.url + ' and opens Search Console. Paste it in the “Inspect any URL” bar at the top, press Enter, then click Request indexing.',
+      onClick: function (e) {
         e.stopPropagation();
         var a = e.currentTarget;
         copyText(p.url);
-        a.textContent = 'Address copied. Paste it in the top bar ↗';
-      } }, ['Request indexing ↗']),
-    ]);
+        a.classList.add('is-copied');
+        a.textContent = 'Copied. Paste it in the top bar ↗';
+        setTimeout(function () { a.classList.remove('is-copied'); a.textContent = 'Request indexing ↗'; }, 8000);
+      },
+    }, ['Request indexing ↗']);
   }
   // Search Console's own page links (inspect?id=...) can 404, so this opens
   // the property's home page and puts the page address on the clipboard to
