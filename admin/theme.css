@@ -279,9 +279,29 @@ body.ad-login::before { content: ""; position: fixed; inset: 0; background: line
 
 /* ---------- Competitors table (same layout as the Scaffold Exchange admin) ---------- */
 .cp-card { background: var(--ad-surface); border: 1px solid var(--ad-line); border-radius: var(--ad-r); overflow: hidden; margin-bottom: 1rem; }
-.cp-card-h { padding: 1.6rem 1.75rem 1.2rem; }
-.cp-card-h h2 { margin: 0 0 .5rem; font: 600 1.25rem/1.3 var(--ad-sans); color: var(--ad-ink); }
-.cp-card-h p { margin: 0; max-width: 92ch; font-size: .95rem; line-height: 1.55; color: var(--ad-ink-2); }
+.cp-card-h { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; padding: 1.75rem 1.75rem 1.4rem; }
+.cp-card-h h2 { margin: 0 0 .4rem; font-family: var(--ad-serif); font-weight: 400; font-size: 2rem; line-height: 1.1; color: var(--ad-ink); }
+.cp-card-h p { margin: 0; max-width: 62ch; font-size: .98rem; line-height: 1.55; color: var(--ad-ink-2); }
+.cp-legend { display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; font-size: .82rem; color: var(--ad-ink-2); }
+.cp-legend span { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; }
+.cp-legend i { width: 12px; height: 12px; border-radius: 4px; }
+.cp-legend i.good, .cp-chip.good { background: #e3f1e7; color: #1f6b3a; }
+.cp-legend i.fair, .cp-chip.fair { background: #fbefd9; color: #8a4a05; }
+.cp-legend i.weak, .cp-chip.weak { background: #fbe4e1; color: #9b2f22; }
+.cp-legend i.good { box-shadow: inset 0 0 0 1px #9fd1ae; } .cp-legend i.fair { box-shadow: inset 0 0 0 1px #ecc98a; } .cp-legend i.weak { box-shadow: inset 0 0 0 1px #eeb0a7; }
+.cp-chip { display: inline-block; min-width: 2.4rem; padding: .28rem .55rem; border-radius: 8px; text-align: center; font-weight: 600; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.cp-muted { color: var(--ad-ink-3); font-size: .86rem; white-space: nowrap; }
+.cp-groups th { padding: .65rem 1rem .1rem; background: var(--ad-bg); border-bottom: 0 !important; text-transform: none; letter-spacing: 0; }
+.cp-groups th.cp-g span { display: block; padding-bottom: .4rem; border-bottom: 2px solid var(--ad-ink); font: 600 .8rem/1.2 var(--ad-sans); color: var(--ad-ink); text-align: center; }
+.cp-groups + tr th { border-top: 0 !important; }
+.cp-tbl tbody tr:not(.cp-ours):hover td { background: #faf8f4; }
+.cp-tbl tbody td { padding-top: 1.05rem; padding-bottom: 1.05rem; }
+.cp-tbl tbody td + td { white-space: nowrap; }
+.cp-how { border-top: 1px solid var(--ad-line); padding: 0 1.75rem; }
+.cp-how summary { padding: 1rem 0; cursor: pointer; font-weight: 600; font-size: .92rem; color: var(--ad-ink); }
+.cp-how ul { margin: 0 0 1.25rem; padding-left: 1.1rem; max-width: 90ch; }
+.cp-how li { margin: 0 0 .55rem; font-size: .92rem; line-height: 1.55; color: var(--ad-ink-2); }
+.cp-how strong { color: var(--ad-ink); }
 .cp-scroll { overflow-x: auto; }
 .cp-tbl { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .cp-tbl th { padding: .7rem 1rem; background: var(--ad-bg); border-top: 1px solid var(--ad-line); border-bottom: 1px solid var(--ad-line); text-align: left; vertical-align: bottom; font: 600 .72rem/1.35 var(--ad-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ad-ink-2); }
@@ -316,4 +336,4 @@ body.ad-login::before { content: ""; position: fixed; inset: 0; background: line
 .cp-details summary { padding: 1rem 1.4rem; cursor: pointer; font-weight: 600; }
 .cp-tbl-sm td { padding: .7rem 1rem; font-size: .9rem; }
 .cp-row .sd-select { flex: 0 0 160px; }
-.cp-tbl td .sd-na { white-space: nowrap; }
+.cp-tbl td .sd-na { white-space: nowrap; color: var(--ad-ink-3); }
