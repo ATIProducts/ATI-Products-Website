@@ -611,7 +611,26 @@ async function checkSite(origin, withSpeed) {
     fetchText(base + '/robots.txt'),
     fetchText(base + '/llms.txt'),
   ]);
-  if (!home.text || home.status >= 400) return { origin, error: home.error ? 'Couldn’t reach the site.' : `The home page answered with an error (${home.status}).`, at: new Date().toISOString() };
+  if (!home.text || home.status >= 400) {
+    const error = home.error ? 'Couldn’t reach the site.' : `The home page answered with an error (${home.status}).`;
+    // Some big sites turn away automated checks (403). Google's free speed
+    // test loads the page from Google's own servers, so it usually still
+    // works: keep its speed and Google's own SEO score for the page.
+    if (withSpeed && !home.error) {
+      try {
+        const sp = await google.pagespeed(origin + '/', 'mobile', 45000);
+        if (sp && sp.perf != null) {
+          return {
+            origin, blocked: true, error,
+            title: '', scores: { seo: sp.seo != null ? sp.seo : null, aeo: null, geo: null },
+            speed: { perf: sp.perf, lcp: sp.lcp }, facts: {}, checks: [],
+            at: new Date().toISOString(),
+          };
+        }
+      } catch (e) { /* fall through to the error */ }
+    }
+    return { origin, error, at: new Date().toISOString() };
+  }
   const sitemap = await readSitemaps(base, robots.text, rewrite);
   const fixed = (r) => (r && r.status === 200 ? Object.assign({}, r, { text: rewrite(r.text) }) : r);
   const site = audit.siteChecks({ home, robots: fixed(robots), sitemap, llms: fixed(llms) }, null);

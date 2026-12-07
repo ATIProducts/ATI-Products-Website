@@ -176,6 +176,7 @@
     ]);
   }
   function numOrDash(v, fmt) { return v == null ? el('span', { class: 'sd-na' }, ['n/a']) : fmt ? fmt(v) : String(v); }
+  function chip(v) { return el('span', { class: 'cp-chip ' + (v >= 90 ? 'good' : v >= 70 ? 'fair' : 'weak') }, [String(v)]); }
 
   function compareTable() {
     var d = S.data;
@@ -186,6 +187,11 @@
       ['best', 'Best spot', 'num'], ['top3', 'In top 3', 'num'], ['beat', 'Beat us on', 'num'],
       ['score', 'Site score', 'num'], ['speed', 'Mobile speed', 'num'], ['pages', 'Pages for Google', 'num'],
     ];
+    var groups = el('tr', { class: 'cp-groups' }, [
+      el('th', { colspan: '3' }, []),
+      el('th', { colspan: '4', class: 'cp-g' }, [el('span', {}, ['In your searches'])]),
+      el('th', { colspan: '3', class: 'cp-g' }, [el('span', {}, ['Their website'])]),
+    ]);
     var head = el('tr', {}, cols.map(function (c) {
       var on = S.sort.key === c[0];
       return el('th', { class: c[2], 'aria-sort': on ? (S.sort.dir === 'asc' ? 'ascending' : 'descending') : null }, [
@@ -205,11 +211,19 @@
     var maxShows = Math.max.apply(null, [ours.pts].concat(list.map(function (x) { return x.st.pts; })));
     function siteCells(r, avg) {
       var f = (r && r.facts) || {};
+      if (r && r.blocked) {
+        var why = 'This site turns away automated checks, so these come from Google’s own speed test: its mobile speed and Google’s SEO score for the page.';
+        return [
+          el('td', { class: 'num', title: why }, [r.scores && r.scores.seo != null ? el('span', {}, [chip(r.scores.seo), el('sup', { class: 'cp-star' }, ['*'])]) : el('span', { class: 'cp-muted' }, ['Site blocks checks'])]),
+          el('td', { class: 'num', title: why }, [r.speed ? chip(r.speed.perf) : el('span', { class: 'cp-muted' }, [''])]),
+          el('td', { class: 'num', title: why }, [el('span', { class: 'cp-muted' }, ['Blocked'])]),
+        ];
+      }
       var checked = r && !r.error;
       return [
-        el('td', { class: 'num' }, [checked ? numOrDash(avg, function (v) { return el('span', { class: cls(v) + ' cp-num' }, [String(v)]); }) : el('span', { class: 'sd-na', title: r && r.error ? r.error : '' }, [r && r.error ? 'Error' : 'Not checked'])]),
-        el('td', { class: 'num' }, [checked && r.speed ? el('span', { class: cls(r.speed.perf) + ' cp-num' }, [String(r.speed.perf)]) : el('span', { class: 'sd-na' }, ['n/a'])]),
-        el('td', { class: 'num' }, [checked ? numOrDash(f.sitemapPages, function (v) { return v.toLocaleString(); }) : el('span', { class: 'sd-na' }, ['n/a'])]),
+        el('td', { class: 'num' }, [checked ? numOrDash(avg, chip) : el('span', { class: 'cp-muted', title: r && r.error ? r.error : 'Checked automatically within a few days, or click Check all now.' }, [r && r.error ? (/\(403\)/.test(r.error) ? 'Site blocks checks' : 'Couldn’t load') : 'Not checked yet'])]),
+        el('td', { class: 'num' }, [checked && r.speed ? chip(r.speed.perf) : el('span', { class: 'cp-muted' }, [checked ? 'n/a' : ''])]),
+        el('td', { class: 'num' }, [checked ? numOrDash(f.sitemapPages, function (v) { return v.toLocaleString(); }) : el('span', { class: 'cp-muted' }, [''])]),
       ];
     }
     var body = [el('tr', { class: 'cp-ours' }, [
@@ -217,9 +231,9 @@
       el('td', {}, ['Your site']),
       el('td', { class: 'num' }, [el('span', { class: 'cp-threat you' }, ['You'])]),
       el('td', {}, [K ? bar(ours.pts, maxShows, ours.shows + ' of ' + K) : el('span', { class: 'sd-na' }, ['n/a'])]),
-      el('td', { class: 'num' }, [ours.best ? '#' + ours.best : el('span', { class: 'sd-na' }, ['n/a'])]),
+      el('td', { class: 'num' }, [ours.best ? '#' + ours.best : el('span', { class: 'cp-muted' }, ['None'])]),
       el('td', { class: 'num' }, [String(ours.top3)]),
-      el('td', { class: 'num' }, [el('span', { class: 'sd-na' }, ['n/a'])]),
+      el('td', { class: 'num' }, [el('span', { class: 'cp-muted' }, [''])]),
     ].concat(siteCells(ourR, siteAvg(ourR))))];
     list.forEach(function (x) {
       var q = (x.c.seenFor || []).map(function (s) { return s.q; });
@@ -237,15 +251,27 @@
     var disc = d.discovery;
     return el('section', { class: 'cp-card' }, [
       el('div', { class: 'cp-card-h' }, [
-        el('h2', {}, ['How we compare']),
-        el('p', {}, [
-          'Search columns come from a weekly web search of ' + (K || 'your') + ' searches for what you sell' + (disc && disc.at ? ' (last run ' + ago(disc.at) + ')' : '') + ': ',
-          'how many each company shows up for, its best spot in those results, how often it’s in the top 3, and how many it beats you on (shows up above you, or where you don’t show up). ',
-          'Threat (0 to 100) weighs those, mostly how often and how high they show up, plus their site checks. Site columns come from the same SEO, AEO and GEO checks as your pages, Google’s mobile speed test and the pages their sitemap lists. ',
-          'Exact Google traffic and rankings need a paid data service, so they aren’t shown.',
+        el('div', {}, [
+          el('h2', {}, ['Who you’re up against']),
+          el('p', {}, ['The companies that show up most when people search for what you sell, ranked by how much of a threat they are. Click a column name to sort.']),
+        ]),
+        el('div', { class: 'cp-legend', 'aria-label': 'Score colors' }, [
+          el('span', {}, [el('i', { class: 'good' }, []), '90+ strong']),
+          el('span', {}, [el('i', { class: 'fair' }, []), '70 to 89 fair']),
+          el('span', {}, [el('i', { class: 'weak' }, []), 'Under 70 weak']),
         ]),
       ]),
-      el('div', { class: 'cp-scroll' }, [el('table', { class: 'cp-tbl' }, [el('thead', {}, [head]), el('tbody', {}, body)])]),
+      el('div', { class: 'cp-scroll' }, [el('table', { class: 'cp-tbl' }, [el('thead', {}, [groups, head]), el('tbody', {}, body)])]),
+      el('details', { class: 'cp-how' }, [
+        el('summary', {}, ['How these numbers work']),
+        el('ul', {}, [
+          el('li', {}, [el('strong', {}, ['In your searches: ']), 'from a weekly web search of ' + (K || 'your') + ' searches for what you sell' + (disc && disc.at ? ' (last run ' + ago(disc.at) + ')' : '') + '. “Shows up for” is how many of those searches a company appears in; “Best spot” its highest place; “Beat us on” the searches where it shows up above you or you don’t show up at all.']),
+          el('li', {}, [el('strong', {}, ['Threat (0 to 100): ']), 'mostly how often and how high a company shows up, plus a little for its site checks. The strongest one sets the scale.']),
+          el('li', {}, [el('strong', {}, ['Their website: ']), '“Site score” is the average of the same SEO, AEO and GEO checks your pages get; “Mobile speed” is Google’s free speed test; “Pages for Google” is how many pages their sitemap lists. A few sites are checked every day.']),
+          el('li', {}, [el('strong', {}, ['* ']), 'Some big sites turn away automated checks. For those, the site score is Google’s own SEO score from its speed test, and their sitemap can’t be read.']),
+          el('li', {}, ['Exact Google traffic and rankings for other companies need a paid data service, so they aren’t shown.']),
+        ]),
+      ]),
     ]);
   }
 
@@ -253,7 +279,7 @@
   function detailTable() {
     var d = S.data;
     var all = [{ name: 'ATI Products (you)', url: d.site, ours: true }].concat(d.list);
-    var trs = all.filter(function (s) { var r = d.results[s.url]; return r && !r.error; }).map(function (s) {
+    var trs = all.filter(function (s) { var r = d.results[s.url]; return r && !r.error && !r.blocked; }).map(function (s) {
       var r = d.results[s.url], f = r.facts || {}, types = f.schema || [];
       return el('tr', { class: s.ours ? 'cp-ours' : '' }, [
         el('td', {}, [s.name]),
