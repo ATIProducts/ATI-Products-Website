@@ -926,8 +926,8 @@
     "geo": 52
    },
    "speed": {
-    "perf": 46,
-    "lcp": 7206.573765334493
+    "perf": 51,
+    "lcp": 9157.53637163455
    },
    "speedError": "",
    "facts": {
@@ -1049,7 +1049,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 46. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 51. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -1180,7 +1180,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-07T19:42:35.286Z"
+   "at": "2026-12-07T19:57:45.107Z"
   },
   "https://www.saferack.com": {
    "origin": "https://www.saferack.com",
