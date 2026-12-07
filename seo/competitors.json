@@ -1461,8 +1461,8 @@
     "geo": 56
    },
    "speed": {
-    "perf": 80,
-    "lcp": 2851.0110629629125
+    "perf": 64,
+    "lcp": 9633.718080938968
    },
    "speedError": "",
    "facts": {
@@ -1584,7 +1584,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 80. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 64. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -1715,7 +1715,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-07T19:43:47.386Z"
+   "at": "2026-12-07T19:58:49.726Z"
   },
   "https://www.fastenersplus.com": {
    "origin": "https://www.fastenersplus.com",
