@@ -670,7 +670,8 @@ async function saveCompetitors(body) {
     const url = originOf(c && c.url);
     if (!url || seen.has(bareHost(url)) || list.length >= COMP_MAX) return;
     seen.add(bareHost(url));
-    list.push({ name: String((c && c.name) || '').trim().slice(0, 60) || url.replace(/^https:\/\//, ''), url });
+    const type = String((c && c.type) || '').trim().slice(0, 40);
+    list.push(Object.assign({ name: String((c && c.name) || '').trim().slice(0, 60) || url.replace(/^https:\/\//, ''), url }, type ? { type } : {}));
   });
   if (Array.isArray(body.list) && body.list.length && !list.length) {
     const e = new Error('Those addresses don’t look like websites. Use something like competitor.com.'); e.status = 400; e.expose = true; throw e;
@@ -683,6 +684,7 @@ async function saveCompetitors(body) {
       const old = before[bareHost(c.url)];
       c.source = old && old.source === 'auto' ? 'auto' : 'manual';
       if (old && old.seenFor) c.seenFor = old.seenFor;
+      if (!c.type && old && old.type) c.type = old.type;
       if (old && old.addedAt) c.addedAt = old.addedAt; else c.addedAt = new Date().toISOString();
     });
     // Found automatically and then removed: the weekly search won't add it again.
