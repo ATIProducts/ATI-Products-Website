@@ -638,6 +638,11 @@
     }
    ],
    "at": "2026-12-07T19:41:32.731Z"
+  },
+  "https://www.unitedrentals.com": {
+   "origin": "https://www.unitedrentals.com",
+   "error": "The home page answered with an error (403).",
+   "at": "2026-12-07T19:41:35.246Z"
   }
  },
  "discovery": {
