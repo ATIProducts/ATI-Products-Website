@@ -661,8 +661,8 @@
     "geo": 43
    },
    "speed": {
-    "perf": 41,
-    "lcp": 13008.81923737277
+    "perf": 63,
+    "lcp": 11278.810589966453
    },
    "speedError": "",
    "facts": {
@@ -784,7 +784,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 41. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 63. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -915,7 +915,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-07T19:42:00.442Z"
+   "at": "2026-12-07T19:57:23.619Z"
   },
   "https://www.unitedscaffolding.us": {
    "origin": "https://www.unitedscaffolding.us",
