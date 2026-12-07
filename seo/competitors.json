@@ -123,8 +123,8 @@
     "geo": 100
    },
    "speed": {
-    "perf": 100,
-    "lcp": 1201.5
+    "perf": 98,
+    "lcp": 1951
    },
    "speedError": "",
    "facts": {
@@ -383,7 +383,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-07T19:41:07.862Z"
+   "at": "2026-12-07T19:56:39.347Z"
   },
   "https://www.ezaccess.com": {
    "origin": "https://www.ezaccess.com",
