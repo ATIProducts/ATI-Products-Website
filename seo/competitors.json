@@ -643,6 +643,271 @@
    "origin": "https://www.unitedrentals.com",
    "error": "The home page answered with an error (403).",
    "at": "2026-12-07T19:41:35.246Z"
+  },
+  "https://www.peri-usa.com": {
+   "origin": "https://www.peri-usa.com",
+   "title": "PERI USA Homepage",
+   "scores": {
+    "seo": 75,
+    "aeo": 49,
+    "geo": 43
+   },
+   "speed": {
+    "perf": 41,
+    "lcp": 13008.81923737277
+   },
+   "speedError": "",
+   "facts": {
+    "words": 478,
+    "faq": 0,
+    "schema": [
+     "BreadcrumbList",
+     "ListItem",
+     "Organization",
+     "ImageObject",
+     "WebSite",
+     "WebPage"
+    ],
+    "sitemapPages": 387,
+    "llms": false,
+    "aiBots": true,
+    "https": true
+   },
+   "checks": [
+    {
+     "id": "title",
+     "pillar": "SEO",
+     "label": "Page title",
+     "weight": 10,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "title-length",
+     "pillar": "SEO",
+     "label": "Title length (30 to 65 characters)",
+     "weight": 5,
+     "pass": false,
+     "fix": "The title is 17 characters. Aim for 30 to 65 so Google shows it in full, with the main search phrase near the start."
+    },
+    {
+     "id": "description",
+     "pillar": "SEO",
+     "label": "Meta description",
+     "weight": 8,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "description-length",
+     "pillar": "SEO",
+     "label": "Description length (70 to 165 characters)",
+     "weight": 4,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "h1",
+     "pillar": "SEO",
+     "label": "Exactly one main heading (H1)",
+     "weight": 8,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "canonical",
+     "pillar": "SEO",
+     "label": "Canonical address",
+     "weight": 6,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "indexable",
+     "pillar": "SEO",
+     "label": "Allowed in Google",
+     "weight": 10,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "in-sitemap",
+     "pillar": "SEO",
+     "label": "Listed in the sitemap",
+     "weight": 5,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "words",
+     "pillar": "SEO",
+     "label": "At least 300 words of content",
+     "weight": 8,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "alt",
+     "pillar": "SEO",
+     "label": "Every photo has a description (alt text)",
+     "weight": 6,
+     "pass": false,
+     "fix": "6 photo(s) have no description. Describe each one in the editor so Google and screen readers understand it."
+    },
+    {
+     "id": "social",
+     "pillar": "SEO",
+     "label": "Social sharing tags",
+     "weight": 3,
+     "pass": false,
+     "fix": "Add og:title, og:description and og:image so the page looks right when shared."
+    },
+    {
+     "id": "subheadings",
+     "pillar": "SEO",
+     "label": "At least 2 section headings (H2)",
+     "weight": 4,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "speed",
+     "pillar": "SEO",
+     "label": "Mobile PageSpeed 90 or higher",
+     "weight": 8,
+     "pass": false,
+     "fix": "Mobile PageSpeed is 41. Check the largest photos and anything that loads before the page shows."
+    },
+    {
+     "id": "basics",
+     "pillar": "SEO",
+     "label": "Phone-friendly setup and language tag",
+     "weight": 2,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "faq",
+     "pillar": "AEO",
+     "label": "FAQ with 3+ questions",
+     "weight": 15,
+     "pass": false,
+     "fix": "Add an FAQ section with 3 to 7 real customer questions and short, direct answers. Answer engines quote these."
+    },
+    {
+     "id": "faq-schema",
+     "pillar": "AEO",
+     "label": "FAQ data matches the visible FAQ",
+     "weight": 10,
+     "pass": null,
+     "fix": ""
+    },
+    {
+     "id": "questions",
+     "pillar": "AEO",
+     "label": "3+ headings phrased as questions",
+     "weight": 8,
+     "pass": false,
+     "fix": "Phrase some headings the way people ask, such as “What size AdjustaStairs do I need?”."
+    },
+    {
+     "id": "answer-first",
+     "pillar": "AEO",
+     "label": "Short summary near the top (12 to 70 words)",
+     "weight": 8,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "lists",
+     "pillar": "AEO",
+     "label": "Lists or tables",
+     "weight": 6,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "breadcrumb",
+     "pillar": "AEO",
+     "label": "Breadcrumb data",
+     "weight": 6,
+     "pass": null,
+     "fix": ""
+    },
+    {
+     "id": "page-type",
+     "pillar": "AEO",
+     "label": "Structured data saying what the page is",
+     "weight": 8,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "organization",
+     "pillar": "GEO",
+     "label": "Says who publishes it (Organization data)",
+     "weight": 8,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "facts",
+     "pillar": "GEO",
+     "label": "8+ specific facts and numbers",
+     "weight": 8,
+     "pass": false,
+     "fix": "The page has 5 specific figures. Add measurements, ratings, ranges, standards and timeframes. AI answers cite pages with concrete facts."
+    },
+    {
+     "id": "sources",
+     "pillar": "GEO",
+     "label": "Cites an authority (OSHA, ANSI, .gov)",
+     "weight": 6,
+     "pass": false,
+     "fix": "Link to an authoritative source where it fits, such as the OSHA rule or ANSI standard you mention."
+    },
+    {
+     "id": "freshness",
+     "pillar": "GEO",
+     "label": "Shows when it was last updated",
+     "weight": 6,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "llms",
+     "pillar": "GEO",
+     "label": "Listed in llms.txt",
+     "weight": 8,
+     "pass": null,
+     "fix": ""
+    },
+    {
+     "id": "depth",
+     "pillar": "GEO",
+     "label": "In-depth content (600+ words)",
+     "weight": 8,
+     "pass": false,
+     "fix": "About 478 words. Pages AI tools cite are usually 600+ words with real detail."
+    },
+    {
+     "id": "contact",
+     "pillar": "GEO",
+     "label": "Phone number on the page",
+     "weight": 4,
+     "pass": false,
+     "fix": "Show the phone number (800) 360-6115 on the page."
+    },
+    {
+     "id": "ai-bots",
+     "pillar": "GEO",
+     "label": "AI crawlers allowed (robots.txt)",
+     "weight": 6,
+     "pass": true,
+     "fix": ""
+    }
+   ],
+   "at": "2026-12-07T19:42:00.442Z"
   }
  },
  "discovery": {
