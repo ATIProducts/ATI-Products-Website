@@ -17,10 +17,10 @@
   "errors": []
  },
  "cron": {
-  "at": "2026-12-06T13:26:00.744Z",
+  "at": "2026-12-07T13:26:00.668Z",
   "steps": [
    "index: 30 checked",
-   "pagespeed: /oshastairwayrequirements, /buyingvsrentingscaffolding, /choosingtemporaryroofaccess"
+   "pagespeed: /debris-netting, /scaffoldingmarketplace, /crmreplacementforcontractors"
   ],
   "ok": true
  }
