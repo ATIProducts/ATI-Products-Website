@@ -529,12 +529,44 @@ async function cron(req, res) {
   res.status(200).json(done);
 }
 
+// Second daily job: checks our home page and the competitors checked longest
+// ago (three at a time, so it fits in the minute Vercel allows).
+async function cronCompetitors(req, res) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
+    res.status(401).json({ error: 'Not allowed.' });
+    return;
+  }
+  const d = (await store.read('competitors')).data || {};
+  const results = d.results || {};
+  const sites = [originOf(SITE_URL)].concat((d.list || []).map((c) => c.url));
+  const stale = sites
+    .map((u) => ({ u, at: (results[u] && results[u].at) || '' }))
+    .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))
+    .slice(0, 3)
+    .map((x) => x.u);
+  const out = await Promise.allSettled(stale.map((u) => checkSite(u, true)));
+  const fresh = {};
+  out.forEach((r, i) => { if (r.status === 'fulfilled') fresh[stale[i]] = r.value; });
+  if (Object.keys(fresh).length) {
+    await store.update('competitors', (cur) => Object.assign(cur, { results: Object.assign({}, cur.results, fresh) }), 'Daily competitor check').catch(() => {});
+  }
+  res.status(200).json({ at: new Date().toISOString(), checked: Object.keys(fresh), failed: stale.filter((u) => !fresh[u]) });
+}
+
 // ---------- competitors (admin Competitors tab) ----------
 //
 // No paid data: each competitor's home page gets the same checks as ours
 // (SEO, AEO and GEO scores, structured data, FAQ, llms.txt, sitemap, AI
 // crawlers) plus Google's free PageSpeed test. Saved in seo/competitors.json:
-//   { list: [{ name, url }], results: { "<origin>": {...} } }
+//   { list: [{ name, url, source: "auto" | "manual", seenFor: [{ q, pos }] }],
+//     results: { "<origin>": {...} },
+//     dismissed: ["host.com", ...],       found automatically, then removed
+//     discovery: { at, keywords: [...] }  the weekly search that finds them }
+// The list fills itself: a weekly scheduled task searches the web for the
+// site's main product searches and adds the companies that keep showing up
+// (source "auto", never one in "dismissed"). A second daily cron job checks
+// the three competitors checked longest ago, so results stay current.
 // Checks that only make sense on our own site (links between our pages,
 // mentions of "ATI") are left out for everyone, so the scores compare fairly.
 
@@ -626,7 +658,7 @@ async function checkSite(origin, withSpeed) {
 
 async function competitorsView() {
   const d = (await store.read('competitors')).data || {};
-  return { site: originOf(SITE_URL), list: d.list || [], results: d.results || {}, pagespeedKey: !!process.env.PAGESPEED_API_KEY };
+  return { site: originOf(SITE_URL), list: d.list || [], results: d.results || {}, discovery: d.discovery || null, dismissed: d.dismissed || [], pagespeedKey: !!process.env.PAGESPEED_API_KEY };
 }
 
 const bareHost = (origin) => String(origin || '').replace(/^https:\/\/(www\.)?/, '');
@@ -638,15 +670,30 @@ async function saveCompetitors(body) {
     const url = originOf(c && c.url);
     if (!url || seen.has(bareHost(url)) || list.length >= COMP_MAX) return;
     seen.add(bareHost(url));
-    list.push({ name: String((c && c.name) || '').trim().slice(0, 60) || url.replace(/^https:\/\//, ''), url });
+    const type = String((c && c.type) || '').trim().slice(0, 40);
+    list.push(Object.assign({ name: String((c && c.name) || '').trim().slice(0, 60) || url.replace(/^https:\/\//, ''), url }, type ? { type } : {}));
   });
   if (Array.isArray(body.list) && body.list.length && !list.length) {
     const e = new Error('Those addresses don’t look like websites. Use something like competitor.com.'); e.status = 400; e.expose = true; throw e;
   }
   return store.update('competitors', (d) => {
+    const before = {};
+    (d.list || []).forEach((c) => { before[bareHost(c.url)] = c; });
+    // Keep what the weekly search recorded; anything typed in is "manual".
+    list.forEach((c) => {
+      const old = before[bareHost(c.url)];
+      c.source = old && old.source === 'auto' ? 'auto' : 'manual';
+      if (old && old.seenFor) c.seenFor = old.seenFor;
+      if (!c.type && old && old.type) c.type = old.type;
+      if (old && old.addedAt) c.addedAt = old.addedAt; else c.addedAt = new Date().toISOString();
+    });
+    // Found automatically and then removed: the weekly search won't add it again.
+    const dismissed = new Set(d.dismissed || []);
+    Object.keys(before).forEach((h) => { if (!seen.has(h) && before[h].source === 'auto') dismissed.add(h); });
+    list.forEach((c) => dismissed.delete(bareHost(c.url)));
     const keep = {};
     Object.keys(d.results || {}).forEach((k) => { if (seen.has(bareHost(k))) keep[k] = d.results[k]; });
-    return { list, results: keep };
+    return Object.assign({}, d, { list, results: keep, dismissed: Array.from(dismissed).sort() });
   }, 'Update competitor list');
 }
 
@@ -739,6 +786,7 @@ const admin = requireAuth(async (req, res) => {
 
 module.exports = async (req, res) => {
   if (req.query && req.query.task === 'cron') return cron(req, res);
+  if (req.query && req.query.task === 'cron-competitors') return cronCompetitors(req, res);
   return admin(req, res);
 };
 module.exports.gaScript = gaScript;

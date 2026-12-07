@@ -202,6 +202,10 @@
     {
       "path": "/api/seo?task=cron",
       "schedule": "0 13 * * *"
+    },
+    {
+      "path": "/api/seo?task=cron-competitors",
+      "schedule": "30 14 * * *"
     }
   ],
   "git": {

@@ -163,6 +163,8 @@ body.ad-page .main > .ad-band, body.ad-page .main > .ov-hero, body.ad-page .main
 .cp-score { font-family: var(--ad-serif); font-size: 1.5rem; line-height: 1; }
 .cp-gaps { margin: 1rem 0; }
 .cp-row .sd-input:first-child { flex: 0 1 220px; min-width: 0; }
+.cp-seen { margin-top: 3px; font-size: 12px; line-height: 1.4; color: var(--ad-ink-3); max-width: 260px; }
+.cp-src { font-size: 12px; color: var(--ad-ink-3); white-space: nowrap; }
 
 /* ---------- Overview ---------- */
 .ov-hero { position: relative; isolation: isolate; overflow: hidden; padding: 4.5rem 1.5rem 2.5rem; background: #0d0d0d; color: #fff; }
@@ -274,3 +276,44 @@ body.ad-login::before { content: ""; position: fixed; inset: 0; background: line
 .ad-login .btn-primary { background: var(--ad-ink); color: #fff; }
 .ad-login .btn-primary:hover { background: #3a3632; }
 .ad-login .error-msg { border-radius: 12px; background: var(--ad-bad-bg); color: var(--ad-bad); border: 0; }
+
+/* ---------- Competitors table (same layout as the Scaffold Exchange admin) ---------- */
+.cp-card { background: var(--ad-surface); border: 1px solid var(--ad-line); border-radius: var(--ad-r); overflow: hidden; margin-bottom: 1rem; }
+.cp-card-h { padding: 1.6rem 1.75rem 1.2rem; }
+.cp-card-h h2 { margin: 0 0 .5rem; font: 600 1.25rem/1.3 var(--ad-sans); color: var(--ad-ink); }
+.cp-card-h p { margin: 0; max-width: 92ch; font-size: .95rem; line-height: 1.55; color: var(--ad-ink-2); }
+.cp-scroll { overflow-x: auto; }
+.cp-tbl { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.cp-tbl th { padding: .7rem 1rem; background: var(--ad-bg); border-top: 1px solid var(--ad-line); border-bottom: 1px solid var(--ad-line); text-align: left; vertical-align: bottom; font: 600 .72rem/1.35 var(--ad-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ad-ink-2); }
+.cp-tbl th.num, .cp-tbl td.num { text-align: right; }
+.cp-tbl td { padding: 1rem; border-bottom: 1px solid var(--ad-line); vertical-align: middle; color: var(--ad-ink); }
+.cp-tbl tbody tr:last-child td { border-bottom: 0; }
+.cp-tbl tr.cp-ours td { background: var(--ad-accent-soft); }
+.cp-sort { display: inline-flex; align-items: flex-end; gap: .4rem; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; text-align: inherit; cursor: pointer; }
+.cp-sort:hover, .cp-sort.on { color: var(--ad-ink); }
+.cp-sort:focus-visible { outline: 2px solid var(--ad-ink); outline-offset: 2px; border-radius: 4px; }
+.cp-arrow { font-size: .9rem; letter-spacing: 0; opacity: .55; }
+.cp-sort.on .cp-arrow { opacity: 1; }
+.cp-co { display: flex; align-items: center; gap: .85rem; min-width: 220px; }
+.cp-logo { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--ad-line); background: #fff; font: 600 1rem/1 var(--ad-sans); color: var(--ad-ink-2); overflow: hidden; }
+.cp-logo img { width: 28px; height: 28px; object-fit: contain; }
+.cp-name { font-weight: 500; line-height: 1.3; }
+.cp-host { font-size: .86rem; color: var(--ad-ink-2) !important; text-decoration: none; }
+.cp-host:hover { text-decoration: underline; }
+.cp-tag { display: inline-block; margin-left: .4rem; padding: .05rem .45rem; border-radius: 999px; background: var(--ad-sand); font-size: .7rem; font-weight: 600; color: var(--ad-ink-2); }
+.cp-threat { display: inline-block; min-width: 2.6rem; padding: .3rem .65rem; border-radius: 999px; text-align: center; font-weight: 600; font-size: .92rem; }
+.cp-threat.hi { background: #fbe4e1; color: #9b2f22; }
+.cp-threat.mid { background: #fbecd9; color: #8a4a05; }
+.cp-threat.lo { background: var(--ad-sand); color: var(--ad-ink-2); }
+.cp-threat.you { background: var(--ad-accent); color: #fff; }
+.cp-barcell { display: flex; align-items: center; gap: .7rem; min-width: 190px; }
+.cp-bar { flex: 1 1 110px; max-width: 150px; height: 8px; border-radius: 999px; background: #ebe6de; overflow: hidden; }
+.cp-bar i { display: block; height: 100%; border-radius: 999px; background: #dd7a3e; }
+.cp-barnum { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cp-num { font-weight: 600; }
+.cp-tbl td.num { font-variant-numeric: tabular-nums; }
+.cp-details { margin: 0 0 1rem; background: var(--ad-surface); border: 1px solid var(--ad-line); border-radius: var(--ad-r); overflow: hidden; }
+.cp-details summary { padding: 1rem 1.4rem; cursor: pointer; font-weight: 600; }
+.cp-tbl-sm td { padding: .7rem 1rem; font-size: .9rem; }
+.cp-row .sd-select { flex: 0 0 160px; }
+.cp-tbl td .sd-na { white-space: nowrap; }

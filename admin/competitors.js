@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  var S = { data: null, err: null, busy: false, progress: '', draft: null, msg: '' };
+  var S = { data: null, err: null, busy: false, progress: '', draft: null, msg: '', sort: { key: 'threat', dir: 'desc' } };
   var root = null;
 
   function el(tag, attrs, kids) {
@@ -55,12 +55,12 @@
 
   function sites() {
     var d = S.data;
-    return [{ name: 'ATI Products (you)', url: d.site, ours: true }].concat(d.list.map(function (c) { return { name: c.name, url: c.url }; }));
+    return [{ name: 'ATI Products (you)', url: d.site, ours: true }].concat(d.list.map(function (c) { return { name: c.name, url: c.url, source: c.source, seenFor: c.seenFor }; }));
   }
 
   function load() {
     S.err = null;
-    api('GET').then(function (d) { S.data = d; S.draft = d.list.map(function (c) { return { name: c.name, url: c.url }; }); draw(); })
+    api('GET').then(function (d) { S.data = d; S.draft = d.list.map(function (c) { return { name: c.name, url: c.url, type: c.type || '' }; }); draw(); })
       .catch(function (e) { S.err = e.message; draw(); });
   }
 
@@ -90,46 +90,192 @@
   function saveList() {
     S.busy = true; S.msg = ''; draw();
     api('POST', { action: 'competitors-save', list: S.draft.filter(function (c) { return c.url.trim(); }) })
-      .then(function (d) { S.data.list = d.list; S.data.results = d.results || {}; S.draft = d.list.map(function (c) { return { name: c.name, url: c.url }; }); S.msg = 'Competitor list saved.'; })
+      .then(function (d) { S.data.list = d.list; S.data.results = d.results || {}; S.draft = d.list.map(function (c) { return { name: c.name, url: c.url, type: c.type || '' }; }); S.msg = 'Competitor list saved.'; })
       .catch(function (e) { S.msg = e.message; })
       .then(function () { S.busy = false; draw(); });
   }
 
+  // ---------- the comparison table (same layout as the Scaffold Exchange admin) ----------
+
+  var TYPES = ['Manufacturer', 'Supplier site', 'Rental company', 'Dealer', 'Marketplace', 'Directory', 'Competitor'];
+
+  // Search numbers come from the weekly web search (seenFor on each
+  // competitor, ourPos = where ati-products.com showed up in the same search).
+  function searchStats(c, ourPos) {
+    var seen = c.seenFor || [];
+    var best = null, top3 = 0, beat = 0, pts = 0;
+    seen.forEach(function (x) {
+      var pos = Number(x.pos) || 99;
+      if (best == null || pos < best) best = pos;
+      if (pos <= 3) top3++;
+      var ours = ourPos && ourPos[x.q];
+      if (!ours || ours > pos) beat++;
+      pts += pos <= 10 ? (11 - pos) / 10 : 0.1;
+    });
+    return { shows: seen.length, best: best, top3: top3, beat: beat, pts: pts };
+  }
+  function siteAvg(r) {
+    if (!r || r.error || !r.scores) return null;
+    var v = [r.scores.seo, r.scores.aeo, r.scores.geo].filter(function (x) { return x != null; });
+    return v.length ? Math.round(v.reduce(function (a, b) { return a + b; }, 0) / v.length) : null;
+  }
+  // Threat 0 to 100: how often and how high they show up for your searches
+  // (60%), searches they show up in above you or where you don't (25%), and
+  // how strong their site checks are (15%). Relative to the strongest one.
+  function rows() {
+    var d = S.data;
+    var ourPos = (d.discovery && d.discovery.ourPos) || {};
+    var list = d.list.map(function (c) {
+      var st = searchStats(c, ourPos);
+      return { c: c, st: st, r: d.results[c.url], avg: siteAvg(d.results[c.url]) };
+    });
+    var maxPts = Math.max.apply(null, [0.0001].concat(list.map(function (x) { return x.st.pts; })));
+    var maxBeat = Math.max.apply(null, [1].concat(list.map(function (x) { return x.st.beat; })));
+    list.forEach(function (x) {
+      x.threat = Math.round(100 * (0.6 * x.st.pts / maxPts + 0.25 * x.st.beat / maxBeat + 0.15 * (x.avg || 0) / 100));
+    });
+    var k = S.sort.key, dir = S.sort.dir;
+    var val = {
+      name: function (x) { return x.c.name.toLowerCase(); },
+      type: function (x) { return (x.c.type || 'Competitor').toLowerCase(); },
+      threat: function (x) { return x.threat; },
+      shows: function (x) { return x.st.pts; },
+      best: function (x) { return x.st.best == null ? 999 : -x.st.best; },
+      top3: function (x) { return x.st.top3; },
+      beat: function (x) { return x.st.beat; },
+      score: function (x) { return x.avg == null ? -1 : x.avg; },
+      speed: function (x) { return x.r && x.r.speed ? x.r.speed.perf : -1; },
+      pages: function (x) { return x.r && x.r.facts && x.r.facts.sitemapPages != null ? x.r.facts.sitemapPages : -1; },
+    }[k];
+    list.sort(function (a, b) { var A = val(a), B = val(b); return (A < B ? -1 : A > B ? 1 : 0) * (dir === 'asc' ? 1 : -1); });
+    return list;
+  }
+
+  function logo(url, name) {
+    var hostName = host(url);
+    var box = el('span', { class: 'cp-logo', 'aria-hidden': 'true' }, [String(name || hostName).trim().charAt(0).toUpperCase()]);
+    var img = el('img', { src: 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(hostName) + '&sz=64', alt: '', width: '28', height: '28', loading: 'lazy' });
+    img.addEventListener('load', function () { if (img.naturalWidth > 16) { box.textContent = ''; box.appendChild(img); } });
+    return box;
+  }
+  function nameCell(name, url, extra) {
+    return el('div', { class: 'cp-co' }, [logo(url, name), el('div', {}, [
+      el('div', { class: 'cp-name' }, [name]),
+      el('a', { class: 'cp-host', href: url, target: '_blank', rel: 'noopener' }, [host(url) + ' ↗']),
+      extra || null,
+    ])]);
+  }
+  function threatPill(v) {
+    return el('span', { class: 'cp-threat ' + (v >= 75 ? 'hi' : v >= 45 ? 'mid' : 'lo') }, [String(v)]);
+  }
+  function bar(v, max, label) {
+    var pct = max ? Math.max(4, Math.round(100 * v / max)) : 0;
+    return el('div', { class: 'cp-barcell' }, [
+      el('span', { class: 'cp-bar' }, [el('i', { style: 'width:' + (v ? pct : 0) + '%' }, [])]),
+      el('span', { class: 'cp-barnum' }, [label]),
+    ]);
+  }
+  function numOrDash(v, fmt) { return v == null ? el('span', { class: 'sd-na' }, ['n/a']) : fmt ? fmt(v) : String(v); }
+
   function compareTable() {
     var d = S.data;
-    var head = ['Site', 'SEO', 'AEO', 'GEO', 'Mobile speed', 'FAQ questions', 'Structured data', 'llms.txt', 'AI crawlers allowed', 'Pages listed for Google', 'Words on home page', 'Checked'];
-    var rows = sites().map(function (s) {
-      var r = d.results[s.url];
-      var nameCell = el('td', {}, [el('strong', {}, [s.name]), el('br', {}, []), el('a', { class: 'sd-path', href: s.url, target: '_blank', rel: 'noopener' }, [host(s.url) + ' ↗'])]);
-      if (!r) {
-        return el('tr', { class: s.ours ? 'cp-ours' : '' }, [nameCell, el('td', { colspan: String(head.length - 1), class: 'sd-na' }, [
-          'Not checked yet. ', el('button', { class: 'sd-link', type: 'button', onClick: function () { checkAll(s); }, disabled: S.busy || null }, ['Check now']),
-        ])]);
-      }
-      if (r.error) {
-        return el('tr', { class: s.ours ? 'cp-ours' : '' }, [nameCell, el('td', { colspan: String(head.length - 2), class: 'sd-bad' }, [r.error]), el('td', { class: 'num sd-na' }, [ago(r.at)])]);
-      }
-      var f = r.facts || {};
-      var types = f.schema || [];
+    var K = (d.discovery && d.discovery.keywords && d.discovery.keywords.length) || 0;
+    var list = rows();
+    var cols = [
+      ['name', 'Competitor', ''], ['type', 'Type', ''], ['threat', 'Threat', 'num'], ['shows', 'Shows up for', ''],
+      ['best', 'Best spot', 'num'], ['top3', 'In top 3', 'num'], ['beat', 'Beat us on', 'num'],
+      ['score', 'Site score', 'num'], ['speed', 'Mobile speed', 'num'], ['pages', 'Pages for Google', 'num'],
+    ];
+    var head = el('tr', {}, cols.map(function (c) {
+      var on = S.sort.key === c[0];
+      return el('th', { class: c[2], 'aria-sort': on ? (S.sort.dir === 'asc' ? 'ascending' : 'descending') : null }, [
+        el('button', { type: 'button', class: 'cp-sort' + (on ? ' on' : ''), onClick: function () {
+          if (on) S.sort.dir = S.sort.dir === 'asc' ? 'desc' : 'asc';
+          else S.sort = { key: c[0], dir: c[0] === 'name' || c[0] === 'type' ? 'asc' : 'desc' };
+          draw();
+        } }, [c[1], el('span', { class: 'cp-arrow', 'aria-hidden': 'true' }, [on ? (S.sort.dir === 'asc' ? '↑' : '↓') : '⇅'])]),
+      ]);
+    }));
+
+    // Your own row first, for reference.
+    var ourPos = (d.discovery && d.discovery.ourPos) || {};
+    var ourSeen = Object.keys(ourPos).filter(function (q) { return ourPos[q]; }).map(function (q) { return { q: q, pos: ourPos[q] }; });
+    var ours = searchStats({ seenFor: ourSeen }, null);
+    var ourR = d.results[d.site];
+    var maxShows = Math.max.apply(null, [ours.pts].concat(list.map(function (x) { return x.st.pts; })));
+    function siteCells(r, avg) {
+      var f = (r && r.facts) || {};
+      var checked = r && !r.error;
+      return [
+        el('td', { class: 'num' }, [checked ? numOrDash(avg, function (v) { return el('span', { class: cls(v) + ' cp-num' }, [String(v)]); }) : el('span', { class: 'sd-na', title: r && r.error ? r.error : '' }, [r && r.error ? 'Error' : 'Not checked'])]),
+        el('td', { class: 'num' }, [checked && r.speed ? el('span', { class: cls(r.speed.perf) + ' cp-num' }, [String(r.speed.perf)]) : el('span', { class: 'sd-na' }, ['n/a'])]),
+        el('td', { class: 'num' }, [checked ? numOrDash(f.sitemapPages, function (v) { return v.toLocaleString(); }) : el('span', { class: 'sd-na' }, ['n/a'])]),
+      ];
+    }
+    var body = [el('tr', { class: 'cp-ours' }, [
+      el('td', {}, [nameCell('ATI Products (you)', d.site)]),
+      el('td', {}, ['Your site']),
+      el('td', { class: 'num' }, [el('span', { class: 'cp-threat you' }, ['You'])]),
+      el('td', {}, [K ? bar(ours.pts, maxShows, ours.shows + ' of ' + K) : el('span', { class: 'sd-na' }, ['n/a'])]),
+      el('td', { class: 'num' }, [ours.best ? '#' + ours.best : el('span', { class: 'sd-na' }, ['n/a'])]),
+      el('td', { class: 'num' }, [String(ours.top3)]),
+      el('td', { class: 'num' }, [el('span', { class: 'sd-na' }, ['n/a'])]),
+    ].concat(siteCells(ourR, siteAvg(ourR))))];
+    list.forEach(function (x) {
+      var q = (x.c.seenFor || []).map(function (s) { return s.q; });
+      body.push(el('tr', {}, [
+        el('td', {}, [nameCell(x.c.name, x.c.url, x.c.source === 'manual' ? el('span', { class: 'cp-tag' }, ['Added by you']) : null)]),
+        el('td', {}, [x.c.type || 'Competitor']),
+        el('td', { class: 'num' }, [threatPill(x.threat)]),
+        el('td', { title: q.length ? 'Shows up for: ' + q.join(', ') : 'Not in this week’s searches' }, [K ? bar(x.st.pts, maxShows, x.st.shows + ' of ' + K) : el('span', { class: 'sd-na' }, ['n/a'])]),
+        el('td', { class: 'num' }, [x.st.best ? '#' + x.st.best : el('span', { class: 'sd-na' }, ['n/a'])]),
+        el('td', { class: 'num' }, [String(x.st.top3)]),
+        el('td', { class: 'num' }, [String(x.st.beat)]),
+      ].concat(siteCells(x.r, x.avg))));
+    });
+
+    var disc = d.discovery;
+    return el('section', { class: 'cp-card' }, [
+      el('div', { class: 'cp-card-h' }, [
+        el('h2', {}, ['How we compare']),
+        el('p', {}, [
+          'Search columns come from a weekly web search of ' + (K || 'your') + ' searches for what you sell' + (disc && disc.at ? ' (last run ' + ago(disc.at) + ')' : '') + ': ',
+          'how many each company shows up for, its best spot in those results, how often it’s in the top 3, and how many it beats you on (shows up above you, or where you don’t show up). ',
+          'Threat (0 to 100) weighs those, mostly how often and how high they show up, plus their site checks. Site columns come from the same SEO, AEO and GEO checks as your pages, Google’s mobile speed test and the pages their sitemap lists. ',
+          'Exact Google traffic and rankings need a paid data service, so they aren’t shown.',
+        ]),
+      ]),
+      el('div', { class: 'cp-scroll' }, [el('table', { class: 'cp-tbl' }, [el('thead', {}, [head]), el('tbody', {}, body)])]),
+    ]);
+  }
+
+  // Detail table: the facts behind the site scores.
+  function detailTable() {
+    var d = S.data;
+    var all = [{ name: 'ATI Products (you)', url: d.site, ours: true }].concat(d.list);
+    var trs = all.filter(function (s) { var r = d.results[s.url]; return r && !r.error; }).map(function (s) {
+      var r = d.results[s.url], f = r.facts || {}, types = f.schema || [];
       return el('tr', { class: s.ours ? 'cp-ours' : '' }, [
-        nameCell,
-        el('td', { class: 'num' }, [score(r.scores.seo)]),
-        el('td', { class: 'num' }, [score(r.scores.aeo)]),
-        el('td', { class: 'num' }, [score(r.scores.geo)]),
-        el('td', { class: 'num', title: r.speedError || '' }, [r.speed ? score(r.speed.perf) : el('span', { class: 'sd-na' }, [r.speedError ? 'not measured' : 'n/a'])]),
+        el('td', {}, [s.name]),
+        el('td', { class: 'num' }, [el('span', { class: cls(r.scores.seo) }, [String(r.scores.seo)])]),
+        el('td', { class: 'num' }, [el('span', { class: cls(r.scores.aeo) }, [String(r.scores.aeo)])]),
+        el('td', { class: 'num' }, [el('span', { class: cls(r.scores.geo) }, [String(r.scores.geo)])]),
         el('td', { class: 'num' }, [String(f.faq || 0)]),
         el('td', { title: types.join(', ') }, [types.length ? types.slice(0, 3).join(', ') + (types.length > 3 ? ' +' + (types.length - 3) : '') : el('span', { class: 'sd-bad' }, ['None'])]),
         el('td', {}, [yes(f.llms)]),
         el('td', {}, [yes(f.aiBots)]),
-        el('td', { class: 'num' }, [f.sitemapPages == null ? el('span', { class: 'sd-bad' }, ['No sitemap']) : String(f.sitemapPages)]),
         el('td', { class: 'num' }, [String(f.words || 0)]),
         el('td', { class: 'num sd-na' }, [ago(r.at)]),
       ]);
     });
-    return el('div', { class: 'sd-table-wrap' }, [el('table', { class: 'sd-table cp-table' }, [
-      el('thead', {}, [el('tr', {}, head.map(function (h, i) { return el('th', { class: i && i !== 6 && i !== 7 && i !== 8 ? 'num' : '' }, [h]); }))]),
-      el('tbody', {}, rows),
-    ])]);
+    if (!trs.length) return null;
+    return el('details', { class: 'cp-details' }, [
+      el('summary', {}, ['Site check details (SEO, AEO, GEO, FAQ, structured data, llms.txt)']),
+      el('div', { class: 'cp-scroll' }, [el('table', { class: 'cp-tbl cp-tbl-sm' }, [
+        el('thead', {}, [el('tr', {}, ['Site', 'SEO', 'AEO', 'GEO', 'FAQ questions', 'Structured data', 'llms.txt', 'AI crawlers allowed', 'Words on home page', 'Checked'].map(function (h, i) { return el('th', { class: [1, 2, 3, 4, 8, 9].indexOf(i) > -1 ? 'num' : '' }, [h]); }))]),
+        el('tbody', {}, trs),
+      ])]),
+    ]);
   }
 
   // Checks our home page fails that a competitor passes, and the reverse.
@@ -173,15 +319,20 @@
     var rows = S.draft.map(function (c, i) {
       var name = el('input', { class: 'sd-input', type: 'text', value: c.name, placeholder: 'Name', 'aria-label': 'Competitor name' });
       var url = el('input', { class: 'sd-input sd-grow', type: 'text', value: c.url, placeholder: 'competitor.com', 'aria-label': 'Competitor website' });
+      var type = el('select', { class: 'sd-select', 'aria-label': 'Type of business' }, [el('option', { value: '' }, ['Type…'])].concat(TYPES.map(function (t) { return el('option', { value: t, selected: c.type === t ? true : null }, [t]); })));
+      type.addEventListener('change', function () { c.type = type.value; });
       name.addEventListener('input', function () { c.name = name.value; });
       url.addEventListener('input', function () { c.url = url.value; });
-      return el('div', { class: 'sd-filters cp-row' }, [name, url, el('button', { class: 'sd-btn sd-btn-sm', type: 'button', onClick: function () { S.draft.splice(i, 1); draw(); } }, ['Remove'])]);
+      var orig = (S.data.list || []).filter(function (x) { return x.url === c.url; })[0];
+      return el('div', { class: 'sd-filters cp-row' }, [name, url, type,
+        el('span', { class: 'cp-src' }, [orig && orig.source === 'auto' ? 'Found automatically' : orig ? 'Added by you' : 'New']),
+        el('button', { class: 'sd-btn sd-btn-sm', type: 'button', onClick: function () { S.draft.splice(i, 1); draw(); } }, ['Remove'])]);
     });
     return el('div', { class: 'sd-card' }, [
-      el('div', { class: 'sd-card-h' }, [el('p', { class: 'sd-label' }, ['Your competitor list']), el('span', { class: 'sd-note' }, ['Up to 8 websites.'])]),
-      rows.length ? el('div', {}, rows) : el('p', { class: 'sd-note', style: 'margin-bottom:12px' }, ['No competitors yet. Add the websites you lose jobs to, or the ones that show up above you on Google.']),
+      el('div', { class: 'sd-card-h' }, [el('p', { class: 'sd-label' }, ['Your competitor list']), el('span', { class: 'sd-note' }, ['Up to 8 websites. Remove one and the weekly search won’t add it back.'])]),
+      rows.length ? el('div', {}, rows) : el('p', { class: 'sd-note', style: 'margin-bottom:12px' }, ['No competitors yet. The weekly search adds them automatically, or add the websites you lose jobs to here.']),
       el('div', { class: 'sd-filters', style: 'margin:12px 0 0' }, [
-        S.draft.length < 8 ? el('button', { class: 'sd-btn', type: 'button', onClick: function () { S.draft.push({ name: '', url: '' }); draw(); } }, ['+ Add a competitor']) : null,
+        S.draft.length < 8 ? el('button', { class: 'sd-btn', type: 'button', onClick: function () { S.draft.push({ name: '', url: '', type: '' }); draw(); } }, ['+ Add a competitor']) : null,
         el('button', { class: 'sd-btn sd-btn-primary', type: 'button', onClick: saveList, disabled: S.busy || null }, ['Save list']),
       ]),
     ]);
@@ -205,14 +356,12 @@
     if (S.err) { wrap.appendChild(el('div', { class: 'sd-card' }, [el('p', { class: 'error-msg', style: 'margin:0' }, [S.err])])); return; }
     if (!d) { wrap.appendChild(el('div', { class: 'sd-empty' }, ['Loading…'])); return; }
 
-    wrap.appendChild(el('p', { class: 'sd-note cp-intro' }, [
-      'Each site’s home page gets the same checks as yours: SEO, AEO and GEO scores, Google’s mobile speed test, FAQ, structured data, llms.txt and the sitemap. ',
-      'Where competitors rank on Google needs a paid data service, so it isn’t shown here; your own rankings are in SEO · GEO · AEO.',
-    ]));
     if (S.progress) wrap.appendChild(el('div', { class: 'sd-bulk', role: 'status' }, [S.progress]));
     if (S.msg) wrap.appendChild(el('div', { class: 'sd-bulk', role: 'status' }, [S.msg]));
     if (d.list.length) {
       wrap.appendChild(compareTable());
+      var dt = detailTable();
+      if (dt) wrap.appendChild(dt);
       var g = gaps();
       if (g) wrap.appendChild(g);
       else wrap.appendChild(el('p', { class: 'sd-note', style: 'margin:14px 0' }, ['Click “Check all now” to compare. It takes about a minute per site.']));
