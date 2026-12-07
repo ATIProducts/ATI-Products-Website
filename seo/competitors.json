@@ -105,7 +105,279 @@
    "addedAt": "2026-12-07T19:45:00.000Z"
   }
  ],
- "results": {},
+ "results": {
+  "https://www.ati-products.com": {
+   "origin": "https://www.ati-products.com",
+   "title": "ATI Products, LLC | Construction Supply | Arvada CO",
+   "scores": {
+    "seo": 100,
+    "aeo": 100,
+    "geo": 100
+   },
+   "speed": {
+    "perf": 98,
+    "lcp": 1953.5
+   },
+   "speedError": "",
+   "facts": {
+    "words": 761,
+    "faq": 5,
+    "schema": [
+     "Organization",
+     "ImageObject",
+     "PostalAddress",
+     "ContactPoint",
+     "Country",
+     "OfferCatalog",
+     "Offer",
+     "Product",
+     "Service",
+     "LocalBusiness",
+     "Review",
+     "Person"
+    ],
+    "sitemapPages": 30,
+    "llms": true,
+    "aiBots": true,
+    "https": true
+   },
+   "checks": [
+    {
+     "id": "title",
+     "pillar": "SEO",
+     "label": "Page title",
+     "weight": 10,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "title-length",
+     "pillar": "SEO",
+     "label": "Title length (30 to 65 characters)",
+     "weight": 5,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "description",
+     "pillar": "SEO",
+     "label": "Meta description",
+     "weight": 8,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "description-length",
+     "pillar": "SEO",
+     "label": "Description length (70 to 165 characters)",
+     "weight": 4,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "h1",
+     "pillar": "SEO",
+     "label": "Exactly one main heading (H1)",
+     "weight": 8,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "canonical",
+     "pillar": "SEO",
+     "label": "Canonical address",
+     "weight": 6,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "indexable",
+     "pillar": "SEO",
+     "label": "Allowed in Google",
+     "weight": 10,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "in-sitemap",
+     "pillar": "SEO",
+     "label": "Listed in the sitemap",
+     "weight": 5,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "words",
+     "pillar": "SEO",
+     "label": "At least 300 words of content",
+     "weight": 8,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "alt",
+     "pillar": "SEO",
+     "label": "Every photo has a description (alt text)",
+     "weight": 6,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "social",
+     "pillar": "SEO",
+     "label": "Social sharing tags",
+     "weight": 3,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "subheadings",
+     "pillar": "SEO",
+     "label": "At least 2 section headings (H2)",
+     "weight": 4,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "speed",
+     "pillar": "SEO",
+     "label": "Mobile PageSpeed 90 or higher",
+     "weight": 8,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "basics",
+     "pillar": "SEO",
+     "label": "Phone-friendly setup and language tag",
+     "weight": 2,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "faq",
+     "pillar": "AEO",
+     "label": "FAQ with 3+ questions",
+     "weight": 15,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "faq-schema",
+     "pillar": "AEO",
+     "label": "FAQ data matches the visible FAQ",
+     "weight": 10,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "questions",
+     "pillar": "AEO",
+     "label": "3+ headings phrased as questions",
+     "weight": 8,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "answer-first",
+     "pillar": "AEO",
+     "label": "Short summary near the top (12 to 70 words)",
+     "weight": 8,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "lists",
+     "pillar": "AEO",
+     "label": "Lists or tables",
+     "weight": 6,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "breadcrumb",
+     "pillar": "AEO",
+     "label": "Breadcrumb data",
+     "weight": 6,
+     "pass": null,
+     "fix": ""
+    },
+    {
+     "id": "page-type",
+     "pillar": "AEO",
+     "label": "Structured data saying what the page is",
+     "weight": 8,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "organization",
+     "pillar": "GEO",
+     "label": "Says who publishes it (Organization data)",
+     "weight": 8,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "facts",
+     "pillar": "GEO",
+     "label": "8+ specific facts and numbers",
+     "weight": 8,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "sources",
+     "pillar": "GEO",
+     "label": "Cites an authority (OSHA, ANSI, .gov)",
+     "weight": 6,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "freshness",
+     "pillar": "GEO",
+     "label": "Shows when it was last updated",
+     "weight": 6,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "llms",
+     "pillar": "GEO",
+     "label": "Listed in llms.txt",
+     "weight": 8,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "depth",
+     "pillar": "GEO",
+     "label": "In-depth content (600+ words)",
+     "weight": 8,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "contact",
+     "pillar": "GEO",
+     "label": "Phone number on the page",
+     "weight": 4,
+     "pass": true,
+     "fix": ""
+    },
+    {
+     "id": "ai-bots",
+     "pillar": "GEO",
+     "label": "AI crawlers allowed (robots.txt)",
+     "weight": 6,
+     "pass": true,
+     "fix": ""
+    }
+   ],
+   "at": "2026-12-07T19:40:42.993Z"
+  }
+ },
  "discovery": {
   "at": "2026-12-07T19:45:00.000Z",
   "keywords": [
