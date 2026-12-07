@@ -141,16 +141,16 @@
  },
  "/scaffoldingmarketplace": {
   "mobile": {
-   "perf": 99,
+   "perf": 96,
    "a11y": 100,
    "bp": 100,
    "seo": 100,
-   "lcp": 1367,
-   "fcp": 946,
+   "lcp": 2484,
+   "fcp": 935,
    "cls": 0,
    "tbt": 0,
-   "si": 3739.5838257398595,
-   "at": "2026-12-01T13:26:12.400Z"
+   "si": 3918.493553660392,
+   "at": "2026-12-07T13:26:12.672Z"
   }
  },
  "/coloradoconstructionsupply": {
@@ -183,16 +183,16 @@
  },
  "/debris-netting": {
   "mobile": {
-   "perf": 98,
+   "perf": 96,
    "a11y": 100,
    "bp": 100,
    "seo": 100,
-   "lcp": 1426,
-   "fcp": 1006,
+   "lcp": 2476,
+   "fcp": 947,
    "cls": 0,
    "tbt": 0,
-   "si": 3783.392888168335,
-   "at": "2026-11-30T13:26:15.759Z"
+   "si": 3711.8844000220297,
+   "at": "2026-12-07T13:26:15.184Z"
   }
  },
  "/used-scaffolding": {
@@ -281,16 +281,16 @@
  },
  "/crmreplacementforcontractors": {
   "mobile": {
-   "perf": 98,
+   "perf": 100,
    "a11y": 100,
    "bp": 100,
    "seo": 100,
-   "lcp": 1437.5,
-   "fcp": 953.5,
+   "lcp": 1351,
+   "fcp": 925,
    "cls": 0,
    "tbt": 0,
-   "si": 4079.6187000160235,
-   "at": "2026-12-01T13:26:14.541Z"
+   "si": 975.0925260674198,
+   "at": "2026-12-07T13:26:13.150Z"
   }
  },
  "/marketingchannelsforservicebusinesses": {
