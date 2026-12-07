@@ -1991,8 +1991,8 @@
     "geo": 65
    },
    "speed": {
-    "perf": 56,
-    "lcp": 12600.793628955167
+    "perf": 40,
+    "lcp": 5828.5998739759625
    },
    "speedError": "",
    "facts": {
@@ -2110,7 +2110,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 56. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 40. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -2241,7 +2241,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-07T19:44:51.655Z"
+   "at": "2026-12-07T19:59:55.892Z"
   }
  },
  "discovery": {
