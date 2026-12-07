@@ -1,4 +1,122 @@
 {
- "list": [],
- "results": {}
+ "list": [
+  {
+   "name": "EZ-ACCESS",
+   "url": "https://www.ezaccess.com",
+   "source": "auto",
+   "seenFor": [
+    {
+     "q": "OSHA stair system",
+     "pos": 12
+    }
+   ],
+   "addedAt": "2026-12-07T19:45:00.000Z"
+  },
+  {
+   "name": "United Rentals",
+   "url": "https://www.unitedrentals.com",
+   "source": "auto",
+   "seenFor": [
+    {
+     "q": "temporary stair tower rental",
+     "pos": 1
+    },
+    {
+     "q": "excavation access stairs",
+     "pos": 3
+    },
+    {
+     "q": "adjustable temporary stairs",
+     "pos": 15
+    }
+   ],
+   "addedAt": "2026-12-07T19:45:00.000Z"
+  },
+  {
+   "name": "PERI USA",
+   "url": "https://www.peri-usa.com",
+   "source": "auto",
+   "seenFor": [
+    {
+     "q": "aluminum stair tower",
+     "pos": 5
+    }
+   ],
+   "addedAt": "2026-12-07T19:45:00.000Z"
+  },
+  {
+   "name": "United Scaffolding",
+   "url": "https://www.unitedscaffolding.us",
+   "source": "auto",
+   "seenFor": [
+    {
+     "q": "temporary stair tower rental",
+     "pos": 5
+    }
+   ],
+   "addedAt": "2026-12-07T19:45:00.000Z"
+  },
+  {
+   "name": "SafeRack (ErectaStep)",
+   "url": "https://www.saferack.com",
+   "source": "auto",
+   "seenFor": [
+    {
+     "q": "adjustable temporary stairs",
+     "pos": 10
+    }
+   ],
+   "addedAt": "2026-12-07T19:45:00.000Z"
+  },
+  {
+   "name": "US Cargo Control",
+   "url": "https://www.uscargocontrol.com",
+   "source": "auto",
+   "seenFor": [
+    {
+     "q": "debris netting",
+     "pos": 5
+    }
+   ],
+   "addedAt": "2026-12-07T19:45:00.000Z"
+  },
+  {
+   "name": "Fasteners Plus",
+   "url": "https://www.fastenersplus.com",
+   "source": "auto",
+   "seenFor": [
+    {
+     "q": "debris netting",
+     "pos": 8
+    }
+   ],
+   "addedAt": "2026-12-07T19:45:00.000Z"
+  },
+  {
+   "name": "Guardian Fall Protection",
+   "url": "https://www.guardianfall.com",
+   "source": "auto",
+   "seenFor": [
+    {
+     "q": "debris netting",
+     "pos": 14
+    }
+   ],
+   "addedAt": "2026-12-07T19:45:00.000Z"
+  }
+ ],
+ "results": {},
+ "discovery": {
+  "at": "2026-12-07T19:45:00.000Z",
+  "keywords": [
+   "adjustable temporary stairs",
+   "OSHA stair system",
+   "aluminum stair tower",
+   "excavation access stairs",
+   "AdjustaStairs",
+   "debris netting",
+   "used scaffolding for sale",
+   "temporary stair tower rental"
+  ]
+ }
 }
