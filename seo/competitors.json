@@ -125,8 +125,8 @@
     "geo": 100
    },
    "speed": {
-    "perf": 98,
-    "lcp": 1951
+    "perf": 100,
+    "lcp": 1202
    },
    "speedError": "",
    "facts": {
@@ -385,7 +385,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-07T19:56:39.347Z"
+   "at": "2026-12-08T14:59:29.208Z"
   },
   "https://www.ezaccess.com": {
    "origin": "https://www.ezaccess.com",
@@ -396,8 +396,8 @@
     "geo": 41
    },
    "speed": {
-    "perf": 57,
-    "lcp": 29349.614853464216
+    "perf": 46,
+    "lcp": 17628.049610740807
    },
    "speedError": "",
    "facts": {
@@ -516,7 +516,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 57. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 46. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -647,12 +647,25 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-07T19:57:02.863Z"
+   "at": "2026-12-08T14:59:49.787Z"
   },
   "https://www.unitedrentals.com": {
    "origin": "https://www.unitedrentals.com",
+   "blocked": true,
    "error": "The home page answered with an error (403).",
-   "at": "2026-12-07T19:57:04.857Z"
+   "title": "",
+   "scores": {
+    "seo": 92,
+    "aeo": null,
+    "geo": null
+   },
+   "speed": {
+    "perf": 40,
+    "lcp": 11926.028949539192
+   },
+   "facts": {},
+   "checks": [],
+   "at": "2026-12-08T14:59:53.416Z"
   },
   "https://www.peri-usa.com": {
    "origin": "https://www.peri-usa.com",
