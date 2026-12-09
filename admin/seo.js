@@ -17,7 +17,7 @@
 
   var S = {
     tab: 'overview', core: null, search: null, analytics: null, err: {}, loading: {},
-    pages: { q: '', type: 'all', sort: 'clicks', fixesOnly: false, open: {} },
+    pages: { q: '', type: 'all', sort: 'clicks', idx: 'all', fixesOnly: false, open: {} },
     recs: { status: 'open', q: '', sev: '', pillar: '', source: '', sel: {} },
     kw: { q: '' }, auditOpen: {}, linksOpen: {}, busy: {}, msg: {},
   };
@@ -413,9 +413,15 @@
     if (m && m.perf != null) return el('span', { class: scoreClass(m.perf), title: 'Mobile PageSpeed, measured ' + ago(m.at) + (m.lcp ? '. LCP ' + (m.lcp / 1000).toFixed(1) + 's' : '') }, [String(m.perf)]);
     return el('button', { class: 'sd-btn sd-btn-sm', type: 'button', disabled: S.busy.ps ? true : null, onClick: function (e) { e.stopPropagation(); runPageSpeed('mobile', [p.path]); } }, ['Speed']);
   }
+  // 'yes' (Google has it), 'no' (checked, not indexed) or 'unknown' (not checked yet)
+  function indexState(p) {
+    var r = p.index;
+    if (!r) return 'unknown';
+    return /indexed/i.test(r.coverageState) && !/not indexed/i.test(r.coverageState) ? 'yes' : 'no';
+  }
   function indexCell(p) {
     var r = p.index;
-    var good = r && /indexed/i.test(r.coverageState) && !/not indexed/i.test(r.coverageState);
+    var good = indexState(p) === 'yes';
     return el('div', { class: 'sd-idx ' + (r ? (good ? 'good' : 'bad') : '') }, [
       r ? r.coverageState || r.verdict : el('span', { class: 'sd-na' }, ['Not checked']),
       r && r.lastCrawlTime ? el('small', {}, ['crawled ' + ago(r.lastCrawlTime)]) : null,
@@ -474,6 +480,7 @@
     var q = u.q.trim().toLowerCase();
     if (q) list = list.filter(function (p) { return (p.title + ' ' + p.path + ' ' + p.seoTitle).toLowerCase().indexOf(q) > -1; });
     if (u.type !== 'all') list = list.filter(function (p) { return u.type === 'posts' ? p.isPost : !p.isPost; });
+    if (u.idx && u.idx !== 'all') list = list.filter(function (p) { return indexState(p) === u.idx; });
     if (u.fixesOnly) list = list.filter(function (p) { return p.checks.some(function (x) { return x.pass === false && (x.severity === 'critical' || x.severity === 'high'); }); });
     var sorters = {
       clicks: function (a, b) { return ((b.search && b.search.clicks) || 0) - ((a.search && a.search.clicks) || 0) || ((b.search && b.search.impressions) || 0) - ((a.search && a.search.impressions) || 0); },
@@ -514,6 +521,13 @@
       el('div', { class: 'sd-filters' }, [
         searchInput,
         el('select', { class: 'sd-select', 'aria-label': 'Type', onChange: function (e) { u.type = e.target.value; draw(); } }, [['all', 'All types'], ['pages', 'Pages'], ['posts', 'Blog posts']].map(function (o) { return el('option', { value: o[0], selected: u.type === o[0] ? true : null }, [o[1]]); })),
+        (function () {
+          var n = { yes: 0, no: 0, unknown: 0 };
+          c.pages.forEach(function (p) { n[indexState(p)]++; });
+          return el('select', { class: 'sd-select', 'aria-label': 'Google index', onChange: function (e) { u.idx = e.target.value; draw(); } },
+            [['all', 'Indexed or not'], ['yes', 'Indexed (' + n.yes + ')'], ['no', 'Not indexed (' + n.no + ')'], ['unknown', 'Not checked yet (' + n.unknown + ')']]
+              .map(function (o) { return el('option', { value: o[0], selected: (u.idx || 'all') === o[0] ? true : null }, [o[1]]); }));
+        })(),
         el('select', { class: 'sd-select', 'aria-label': 'Sort', onChange: function (e) { u.sort = e.target.value; draw(); } }, [['clicks', 'Most clicks (28d)'], ['seo', 'Lowest SEO'], ['aeo', 'Lowest AEO'], ['geo', 'Lowest GEO'], ['speed', 'Slowest'], ['title', 'Title A to Z']].map(function (o) { return el('option', { value: o[0], selected: u.sort === o[0] ? true : null }, [o[1]]); })),
         el('label', { class: 'sd-check' }, [el('input', { type: 'checkbox', checked: u.fixesOnly ? true : null, onChange: function (e) { u.fixesOnly = e.target.checked; draw(); } }), 'Only pages with high-priority fixes']),
         el('span', { class: 'sd-note' }, [list.length + ' of ' + c.pages.length + ' pages']),
