@@ -288,5 +288,25 @@
   "pillar": "SEO",
   "severity": "low",
   "source": "Search Console"
+ },
+ "r1ie2v5w": {
+  "status": "done",
+  "at": "2026-12-10T20:17:42.791Z",
+  "by": "Sabra Starr",
+  "title": "Few people click /adaptastep in Google",
+  "path": "/adaptastep",
+  "pillar": "SEO",
+  "severity": "medium",
+  "source": "Search Console"
+ },
+ "reh2k19": {
+  "status": "done",
+  "at": "2026-12-10T20:17:42.791Z",
+  "by": "Sabra Starr",
+  "title": "“how many inches of elevation require a point of access to have a stairway or ladder?” is at #8.0: within reach of the top 3",
+  "path": "/oshastairwayrequirements",
+  "pillar": "SEO",
+  "severity": "low",
+  "source": "Search Console"
  }
 }
