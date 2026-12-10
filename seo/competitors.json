@@ -1471,13 +1471,13 @@
    "origin": "https://www.uscargocontrol.com",
    "title": "Ratchet Straps, Tie Down Straps, E Track Tie Downs, Cargo Straps - U.S &ndash; US Cargo Control",
    "scores": {
-    "seo": 66,
+    "seo": 75,
     "aeo": 55,
     "geo": 56
    },
    "speed": {
-    "perf": 64,
-    "lcp": 9633.718080938968
+    "perf": 85,
+    "lcp": 3001.00926487011
    },
    "speedError": "",
    "facts": {
@@ -1534,8 +1534,8 @@
      "pillar": "SEO",
      "label": "Exactly one main heading (H1)",
      "weight": 8,
-     "pass": false,
-     "fix": "The page has 2 main headings (H1). Keep one and make the others subheadings."
+     "pass": true,
+     "fix": ""
     },
     {
      "id": "canonical",
@@ -1599,7 +1599,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 64. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 85. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -1730,19 +1730,19 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-07T19:58:49.726Z"
+   "at": "2026-12-10T14:59:57.934Z"
   },
   "https://www.fastenersplus.com": {
    "origin": "https://www.fastenersplus.com",
    "title": "FastenersPlus | Simpson Strong-Tie Connectors - Tapcons &ndash; Fasteners Plus",
    "scores": {
-    "seo": 84,
+    "seo": 75,
     "aeo": 55,
     "geo": 41
    },
    "speed": {
-    "perf": 91,
-    "lcp": 3001.0100321210157
+    "perf": 87,
+    "lcp": 2401.008821941349
    },
    "speedError": "",
    "facts": {
@@ -1863,8 +1863,8 @@
      "pillar": "SEO",
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
-     "pass": true,
-     "fix": ""
+     "pass": false,
+     "fix": "Mobile PageSpeed is 87. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -1995,7 +1995,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-07T19:59:16.644Z"
+   "at": "2026-12-10T15:00:03.144Z"
   },
   "https://www.guardianfall.com": {
    "origin": "https://www.guardianfall.com",
@@ -2006,8 +2006,8 @@
     "geo": 65
    },
    "speed": {
-    "perf": 40,
-    "lcp": 5828.5998739759625
+    "perf": 54,
+    "lcp": 6227.056203838707
    },
    "speedError": "",
    "facts": {
@@ -2125,7 +2125,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 40. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 54. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -2256,7 +2256,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-07T19:59:55.892Z"
+   "at": "2026-12-10T14:59:46.438Z"
   }
  },
  "discovery": {
