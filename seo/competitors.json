@@ -676,8 +676,8 @@
     "geo": 43
    },
    "speed": {
-    "perf": 53,
-    "lcp": 8283.543665056428
+    "perf": 62,
+    "lcp": 8187.983007496695
    },
    "speedError": "",
    "facts": {
@@ -799,7 +799,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 53. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 62. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -930,7 +930,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-09T14:59:42.916Z"
+   "at": "2026-12-12T14:59:38.959Z"
   },
   "https://www.unitedscaffolding.us": {
    "origin": "https://www.unitedscaffolding.us",
@@ -941,8 +941,8 @@
     "geo": 52
    },
    "speed": {
-    "perf": 59,
-    "lcp": 5556.526380557167
+    "perf": 53,
+    "lcp": 6531.026423784259
    },
    "speedError": "",
    "facts": {
@@ -1064,7 +1064,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 59. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 53. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -1195,7 +1195,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-09T14:59:43.029Z"
+   "at": "2026-12-12T14:59:46.409Z"
   },
   "https://www.saferack.com": {
    "origin": "https://www.saferack.com",
@@ -1206,8 +1206,8 @@
     "geo": 52
    },
    "speed": {
-    "perf": 76,
-    "lcp": 2656.0085024128825
+    "perf": 73,
+    "lcp": 2927.010838409293
    },
    "speedError": "",
    "facts": {
@@ -1334,7 +1334,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 76. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 73. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -1465,7 +1465,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-09T14:59:44.764Z"
+   "at": "2026-12-12T14:59:43.642Z"
   },
   "https://www.uscargocontrol.com": {
    "origin": "https://www.uscargocontrol.com",
