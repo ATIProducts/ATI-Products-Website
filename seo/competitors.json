@@ -1477,7 +1477,7 @@
    },
    "speed": {
     "perf": 85,
-    "lcp": 3001.00926487011
+    "lcp": 1951.004369278719
    },
    "speedError": "",
    "facts": {
@@ -1730,7 +1730,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-10T14:59:57.934Z"
+   "at": "2026-12-13T14:59:58.600Z"
   },
   "https://www.fastenersplus.com": {
    "origin": "https://www.fastenersplus.com",
@@ -1742,7 +1742,7 @@
    },
    "speed": {
     "perf": 87,
-    "lcp": 2401.008821941349
+    "lcp": 3001.0121527146357
    },
    "speedError": "",
    "facts": {
@@ -1995,7 +1995,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-10T15:00:03.144Z"
+   "at": "2026-12-13T14:59:55.311Z"
   },
   "https://www.guardianfall.com": {
    "origin": "https://www.guardianfall.com",
@@ -2006,8 +2006,8 @@
     "geo": 65
    },
    "speed": {
-    "perf": 54,
-    "lcp": 6227.056203838707
+    "perf": 66,
+    "lcp": 6227.048861140876
    },
    "speedError": "",
    "facts": {
@@ -2125,7 +2125,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 54. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 66. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -2256,7 +2256,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-10T14:59:46.438Z"
+   "at": "2026-12-13T14:59:40.062Z"
   }
  },
  "discovery": {
