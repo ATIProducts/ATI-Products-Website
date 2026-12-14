@@ -7,15 +7,15 @@
    "seenFor": [
     {
      "q": "adjustable temporary stairs",
-     "pos": 10
+     "pos": 11
     },
     {
      "q": "OSHA stair system",
-     "pos": 10
+     "pos": 9
     },
     {
      "q": "aluminum stair tower",
-     "pos": 19
+     "pos": 17
     }
    ],
    "addedAt": "2026-12-07T19:45:00.000Z",
@@ -28,19 +28,11 @@
    "seenFor": [
     {
      "q": "temporary stair tower rental",
-     "pos": 1
+     "pos": 2
     }
    ],
    "addedAt": "2026-12-07T19:45:00.000Z",
    "type": "Rental company"
-  },
-  {
-   "name": "PERI USA",
-   "url": "https://www.peri-usa.com",
-   "source": "auto",
-   "seenFor": [],
-   "addedAt": "2026-12-07T19:45:00.000Z",
-   "type": "Manufacturer"
   },
   {
    "name": "United Scaffolding",
@@ -49,7 +41,7 @@
    "seenFor": [
     {
      "q": "temporary stair tower rental",
-     "pos": 2
+     "pos": 1
     }
    ],
    "addedAt": "2026-12-07T19:45:00.000Z",
@@ -83,21 +75,13 @@
    "seenFor": [
     {
      "q": "construction safety netting",
-     "pos": 5
+     "pos": 4
     },
     {
      "q": "debris netting",
      "pos": 8
     }
    ],
-   "addedAt": "2026-12-07T19:45:00.000Z",
-   "type": "Supplier site"
-  },
-  {
-   "name": "Fasteners Plus",
-   "url": "https://www.fastenersplus.com",
-   "source": "auto",
-   "seenFor": [],
    "addedAt": "2026-12-07T19:45:00.000Z",
    "type": "Supplier site"
   },
@@ -113,6 +97,36 @@
    ],
    "addedAt": "2026-12-07T19:45:00.000Z",
    "type": "Manufacturer"
+  },
+  {
+   "name": "US Netting",
+   "url": "https://www.usnetting.com",
+   "type": "Manufacturer",
+   "source": "auto",
+   "seenFor": [
+    {
+     "q": "debris netting",
+     "pos": 5
+    },
+    {
+     "q": "construction safety netting",
+     "pos": 8
+    }
+   ],
+   "addedAt": "2026-12-14T15:30:00.000Z"
+  },
+  {
+   "name": "Upside Innovations",
+   "url": "https://upsideinnovations.com",
+   "type": "Manufacturer",
+   "source": "auto",
+   "seenFor": [
+    {
+     "q": "aluminum stair tower",
+     "pos": 6
+    }
+   ],
+   "addedAt": "2026-12-14T15:30:00.000Z"
   }
  ],
  "results": {
@@ -2260,7 +2274,7 @@
   }
  },
  "discovery": {
-  "at": "2026-12-07T22:23:21.000Z",
+  "at": "2026-12-14T15:30:00.000Z",
   "keywords": [
    "adjustable temporary stairs",
    "OSHA stair system",
