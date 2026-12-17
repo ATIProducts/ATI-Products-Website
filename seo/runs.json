@@ -17,10 +17,10 @@
   "errors": []
  },
  "cron": {
-  "at": "2026-12-16T13:26:00.835Z",
+  "at": "2026-12-17T13:26:00.566Z",
   "steps": [
    "index: 32 checked",
-   "pagespeed: /osha-industrial-stair-requirements, /fortress-osha-stair-system, /choosingtemporaryroofaccess"
+   "pagespeed: /oshastairwayrequirements, /buyingvsrentingscaffolding, /scaffoldingmarketplace"
   ],
   "ok": true
  }
