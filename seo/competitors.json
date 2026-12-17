@@ -140,7 +140,7 @@
    },
    "speed": {
     "perf": 100,
-    "lcp": 1877
+    "lcp": 1801
    },
    "speedError": "",
    "facts": {
@@ -160,7 +160,7 @@
      "Review",
      "Person"
     ],
-    "sitemapPages": 31,
+    "sitemapPages": 32,
     "llms": true,
     "aiBots": true,
     "https": true
@@ -399,7 +399,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-14T14:59:29.246Z"
+   "at": "2026-12-17T14:59:29.616Z"
   },
   "https://www.ezaccess.com": {
    "origin": "https://www.ezaccess.com",
@@ -410,19 +410,19 @@
     "geo": 41
    },
    "speed": {
-    "perf": 48,
-    "lcp": 17252.072052736363
+    "perf": 59,
+    "lcp": 17852.04497400974
    },
    "speedError": "",
    "facts": {
-    "words": 582,
+    "words": 580,
     "faq": 0,
     "schema": [
      "Organization",
      "WebSite",
      "SearchAction"
     ],
-    "sitemapPages": 709,
+    "sitemapPages": 710,
     "llms": true,
     "aiBots": true,
     "https": true
@@ -530,7 +530,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 48. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 59. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -642,7 +642,7 @@
      "label": "In-depth content (600+ words)",
      "weight": 8,
      "pass": false,
-     "fix": "About 582 words. Pages AI tools cite are usually 600+ words with real detail."
+     "fix": "About 580 words. Pages AI tools cite are usually 600+ words with real detail."
     },
     {
      "id": "contact",
@@ -661,7 +661,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-14T14:59:52.949Z"
+   "at": "2026-12-17T14:59:39.570Z"
   },
   "https://www.unitedrentals.com": {
    "origin": "https://www.unitedrentals.com",
@@ -674,12 +674,12 @@
     "geo": null
    },
    "speed": {
-    "perf": 41,
-    "lcp": 12376.057205554156
+    "perf": 38,
+    "lcp": 22322.655589375026
    },
    "facts": {},
    "checks": [],
-   "at": "2026-12-14T14:59:58.764Z"
+   "at": "2026-12-17T14:59:58.287Z"
   },
   "https://www.peri-usa.com": {
    "origin": "https://www.peri-usa.com",
