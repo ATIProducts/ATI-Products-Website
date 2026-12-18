@@ -1220,8 +1220,8 @@
     "geo": 52
    },
    "speed": {
-    "perf": 80,
-    "lcp": 2927.010128714678
+    "perf": 71,
+    "lcp": 2927.0219280417214
    },
    "speedError": "",
    "facts": {
@@ -1348,7 +1348,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 80. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 71. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -1479,7 +1479,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-15T14:59:41.442Z"
+   "at": "2026-12-18T14:59:43.140Z"
   },
   "https://www.uscargocontrol.com": {
    "origin": "https://www.uscargocontrol.com",
@@ -2274,26 +2274,26 @@
   },
   "https://www.usnetting.com": {
    "origin": "https://www.usnetting.com",
-   "title": "Netting Online | Shop Custom Netting Solutions & Bulk Netting at US Netting",
+   "title": "US Netting | Custom Safety, Cargo & Bulk Netting Made in USA",
    "scores": {
-    "seo": 90,
+    "seo": 100,
     "aeo": 49,
     "geo": 56
    },
    "speed": {
     "perf": 95,
-    "lcp": 1727
+    "lcp": 1960
    },
    "speedError": "",
    "facts": {
-    "words": 1351,
+    "words": 1350,
     "faq": 0,
     "schema": [
      "Organization",
      "ContactPoint",
      "PostalAddress"
     ],
-    "sitemapPages": 454,
+    "sitemapPages": 452,
     "llms": true,
     "aiBots": true,
     "https": true
@@ -2312,8 +2312,8 @@
      "pillar": "SEO",
      "label": "Title length (30 to 65 characters)",
      "weight": 5,
-     "pass": false,
-     "fix": "The title is 75 characters. Aim for 30 to 65 so Google shows it in full, with the main search phrase near the start."
+     "pass": true,
+     "fix": ""
     },
     {
      "id": "description",
@@ -2328,8 +2328,8 @@
      "pillar": "SEO",
      "label": "Description length (70 to 165 characters)",
      "weight": 4,
-     "pass": false,
-     "fix": "The description is 239 characters. Aim for 70 to 165 and include a reason to click, like same-day quotes."
+     "pass": true,
+     "fix": ""
     },
     {
      "id": "h1",
@@ -2532,7 +2532,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-15T14:59:41.507Z"
+   "at": "2026-12-18T14:59:42.475Z"
   },
   "https://upsideinnovations.com": {
    "origin": "https://upsideinnovations.com",
@@ -2543,8 +2543,8 @@
     "geo": 78
    },
    "speed": {
-    "perf": 72,
-    "lcp": 2350.5092370313223
+    "perf": 86,
+    "lcp": 2360.5074785046395
    },
    "speedError": "",
    "facts": {
@@ -2670,7 +2670,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 72. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 86. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -2801,7 +2801,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-15T14:59:58.825Z"
+   "at": "2026-12-18T14:59:41.051Z"
   }
  },
  "discovery": {
