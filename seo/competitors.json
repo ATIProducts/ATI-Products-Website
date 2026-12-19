@@ -955,8 +955,8 @@
     "geo": 52
    },
    "speed": {
-    "perf": 41,
-    "lcp": 5793.021462664192
+    "perf": 46,
+    "lcp": 5786.008674178379
    },
    "speedError": "",
    "facts": {
@@ -1078,7 +1078,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 41. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 46. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -1209,7 +1209,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-16T14:59:59.647Z"
+   "at": "2026-12-19T14:59:47.869Z"
   },
   "https://www.saferack.com": {
    "origin": "https://www.saferack.com",
@@ -1485,13 +1485,13 @@
    "origin": "https://www.uscargocontrol.com",
    "title": "Ratchet Straps, Tie Down Straps, E Track Tie Downs, Cargo Straps - U.S &ndash; US Cargo Control",
    "scores": {
-    "seo": 82,
+    "seo": 84,
     "aeo": 55,
     "geo": 56
    },
    "speed": {
-    "perf": null,
-    "lcp": null
+    "perf": 94,
+    "lcp": 1951.0080929325363
    },
    "speedError": "",
    "facts": {
@@ -1612,7 +1612,7 @@
      "pillar": "SEO",
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
-     "pass": null,
+     "pass": true,
      "fix": ""
     },
     {
@@ -1744,7 +1744,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-16T14:59:42.764Z"
+   "at": "2026-12-19T14:59:47.534Z"
   },
   "https://www.fastenersplus.com": {
    "origin": "https://www.fastenersplus.com",
@@ -2020,8 +2020,8 @@
     "geo": 65
    },
    "speed": {
-    "perf": 62,
-    "lcp": 6227.051940521966
+    "perf": 60,
+    "lcp": 7052.07401807644
    },
    "speedError": "",
    "facts": {
@@ -2139,7 +2139,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 62. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 60. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -2270,7 +2270,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-16T14:59:43.843Z"
+   "at": "2026-12-19T14:59:40.647Z"
   },
   "https://www.usnetting.com": {
    "origin": "https://www.usnetting.com",
