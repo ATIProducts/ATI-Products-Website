@@ -2,13 +2,13 @@
  "/": {
   "verdict": "PASS",
   "coverageState": "Submitted and indexed",
-  "lastCrawlTime": "2026-12-18T13:15:34Z",
+  "lastCrawlTime": "2026-12-20T10:38:02Z",
   "googleCanonical": "https://www.ati-products.com/",
   "userCanonical": "https://www.ati-products.com/",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=3hXqjvpUv0qIU6i-H908aw&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:07.534Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=QntknxCkAL16Wkyk5ifc2A&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:07.068Z"
  },
  "/offerings": {
   "verdict": "PASS",
@@ -18,8 +18,8 @@
   "userCanonical": "https://www.ati-products.com/offerings",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=Rh6dpo9y89YTNiKlsizIvA&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:07.535Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=hIM0gtHNfSY85HaWtNGsDA&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:07.084Z"
  },
  "/about": {
   "verdict": "PASS",
@@ -29,8 +29,8 @@
   "userCanonical": "https://www.ati-products.com/about",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=Dmi2wT3HhgPDtXS2gP3JVw&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:07.277Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=d6ByiwhhZNlCn8xwWKm0Bw&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:07.164Z"
  },
  "/affiliates": {
   "verdict": "PASS",
@@ -40,8 +40,8 @@
   "userCanonical": "https://www.ati-products.com/affiliates",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=lmIYfna6EtGDE82KFqkkrg&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:07.237Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=dZl3lOH80P3TcfTuoW0U5A&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:07.101Z"
  },
  "/contact": {
   "verdict": "PASS",
@@ -51,30 +51,30 @@
   "userCanonical": "https://www.ati-products.com/contact",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=9pwnFIrDaN5YgoVYgYyNuQ&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:07.502Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=T36cHnmUY2KgeAeK-5jTJg&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:07.136Z"
  },
  "/adjustastair": {
   "verdict": "PASS",
   "coverageState": "Submitted and indexed",
-  "lastCrawlTime": "2026-12-14T18:28:07Z",
+  "lastCrawlTime": "2026-12-20T04:17:50Z",
   "googleCanonical": "https://www.ati-products.com/adjustastair",
   "userCanonical": "https://www.ati-products.com/adjustastair",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=eWPWVTIG2lBnUVTE4IjVVw&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:13.365Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=KIrQWr0WxT9VQ0PWbAVU_A&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:13.259Z"
  },
  "/googleadsmanagement": {
   "verdict": "PASS",
   "coverageState": "Submitted and indexed",
-  "lastCrawlTime": "2026-11-30T00:32:57Z",
+  "lastCrawlTime": "2026-12-20T05:25:06Z",
   "googleCanonical": "https://www.ati-products.com/googleadsmanagement",
   "userCanonical": "https://www.ati-products.com/googleadsmanagement",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=HPwLiD2FfImiSDevYqN6pw&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:13.863Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=Orvwqbx1jrhefRIA--xtTQ&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:13.354Z"
  },
  "/leadgeneration": {
   "verdict": "PASS",
@@ -84,8 +84,8 @@
   "userCanonical": "https://www.ati-products.com/leadgeneration",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=9N9JOKY039NaMDO_tBmifQ&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:19.476Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=A7vV6SATU7Zs3TTXnfUm7A&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:19.415Z"
  },
  "/scaffoldingmarketplace": {
   "verdict": "PASS",
@@ -95,8 +95,8 @@
   "userCanonical": "https://www.ati-products.com/scaffoldingmarketplace",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=RPAdCrKNRQaQY-T2g3ITXg&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:19.731Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=Kl6d3Wk2W7kMUep_Rx6xrw&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:19.437Z"
  },
  "/marketinghub": {
   "verdict": "PASS",
@@ -106,19 +106,19 @@
   "userCanonical": "https://www.ati-products.com/marketinghub",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=t30wq9OSA5eD6eIQmZAHFg&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:19.844Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=4GCi2iEL4g5zdwXOzp4Kcg&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:19.480Z"
  },
  "/debris-netting": {
   "verdict": "PASS",
   "coverageState": "Submitted and indexed",
-  "lastCrawlTime": "2026-12-02T14:58:53Z",
+  "lastCrawlTime": "2026-12-19T18:16:51Z",
   "googleCanonical": "https://www.ati-products.com/debris-netting",
   "userCanonical": "https://www.ati-products.com/debris-netting",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=bdkLerAmuHA_Tn3lUB46_A&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:20.237Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=83PVRj8CA-HO0CWKyvMM0w&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:19.455Z"
  },
  "/used-scaffolding": {
   "verdict": "PASS",
@@ -128,8 +128,8 @@
   "userCanonical": "https://www.ati-products.com/used-scaffolding",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=wSv9A0cV8MwNuE7XdLYyGg&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:32.258Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=hYyEHvKgMRaKbTQ5cmOfIA&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:31.662Z"
  },
  "/website-design-for-contractors": {
   "verdict": "PASS",
@@ -139,19 +139,19 @@
   "userCanonical": "https://www.ati-products.com/website-design-for-contractors",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=tQUE4y6G-Czx_PHZ2xvkfg&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:32.345Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=GFmqO7JofoLo-ySMlmqrzQ&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:31.740Z"
  },
  "/blog": {
   "verdict": "PASS",
   "coverageState": "Submitted and indexed",
-  "lastCrawlTime": "2026-11-30T02:37:14Z",
+  "lastCrawlTime": "2026-12-20T11:43:16Z",
   "googleCanonical": "https://www.ati-products.com/blog",
   "userCanonical": "https://www.ati-products.com/blog",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=khDQxF1dDeCbRfAmeUkqCw&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:32.667Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=Oz8oCib1SXNZ6RrG7jn5jw&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:31.762Z"
  },
  "/oshastairwayrequirements": {
   "verdict": "PASS",
@@ -161,8 +161,8 @@
   "userCanonical": "https://www.ati-products.com/oshastairwayrequirements",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=R9YfKT_uOusTsVA2ienWQg&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:37.857Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=WXhvuhLisph_EGYg4ITD6A&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:37.707Z"
  },
  "/buyingvsrentingscaffolding": {
   "verdict": "PASS",
@@ -172,8 +172,8 @@
   "userCanonical": "https://www.ati-products.com/buyingvsrentingscaffolding",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=G3-81CYzcvSIUtAX5INsag&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:38.079Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=20GyrdGWJWrvfkiq77Z9vg&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:37.785Z"
  },
  "/choosingtemporaryroofaccess": {
   "verdict": "PASS",
@@ -183,8 +183,8 @@
   "userCanonical": "https://www.ati-products.com/choosingtemporaryroofaccess",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=yffq81CxfqHB1XeHH9UBow&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:38.369Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=Wp54aGWlHh8wh9WPti9USQ&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:37.790Z"
  },
  "/crmreplacementforcontractors": {
   "verdict": "PASS",
@@ -194,8 +194,8 @@
   "userCanonical": "https://www.ati-products.com/crmreplacementforcontractors",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=7DAB8QNo37wVTyjdqkvF5g&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:38.442Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=CtwERUoQrUNBPzmlMMwroA&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:37.832Z"
  },
  "/marketingchannelsforservicebusinesses": {
   "verdict": "PASS",
@@ -205,8 +205,8 @@
   "userCanonical": "https://www.ati-products.com/marketingchannelsforservicebusinesses",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=-0b7AIv2-6E0Aul_pqwH0A&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:38.846Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=OeQezMnzHgEnZtFp0PMyRA&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:38.051Z"
  },
  "/z-stack-stair-tower": {
   "verdict": "PASS",
@@ -216,19 +216,19 @@
   "userCanonical": "https://www.ati-products.com/z-stack-stair-tower",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=TQOa8NGlVvWJfD19-rrsEw&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:13.672Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=Qy0qkX_A_NGxlOS7NREO6Q&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:13.310Z"
  },
  "/nationwide-construction-supply": {
   "verdict": "PASS",
   "coverageState": "Submitted and indexed",
-  "lastCrawlTime": "2026-12-19T08:49:40Z",
+  "lastCrawlTime": "2026-12-20T02:05:11Z",
   "googleCanonical": "https://www.ati-products.com/nationwide-construction-supply",
   "userCanonical": "https://www.ati-products.com/nationwide-construction-supply",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=MPXdfHkJYxLEKJNskSuV4A&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:19.753Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=p7MRaS-Uegs6n-vJp00nZQ&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:19.424Z"
  },
  "/adaptastep": {
   "verdict": "PASS",
@@ -238,8 +238,8 @@
   "userCanonical": "https://www.ati-products.com/adaptastep",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=eVEdssIM9FN6ZTpefFUj8A&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:13.628Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=pvgvAG7uIMS7gLOEUsoaQg&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:13.258Z"
  },
  "/studson-helmets": {
   "verdict": "PASS",
@@ -249,8 +249,8 @@
   "userCanonical": "https://www.ati-products.com/studson-helmets",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=1q9lFNwfarljnby5XjTdXg&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:13.617Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=FdBYWJemFLkhG65_3djw5g&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:13.257Z"
  },
  "/fortress-osha-stair-system": {
   "verdict": "PASS",
@@ -260,8 +260,8 @@
   "userCanonical": "https://www.ati-products.com/fortress-osha-stair-system",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=jTTC1kgafVGMuNCKPXkdcQ&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:25.594Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=PIdA8kuCK_15DbJEBcXh2A&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:25.525Z"
  },
  "/osha-stair-systems-colorado": {
   "verdict": "PASS",
@@ -271,8 +271,8 @@
   "userCanonical": "https://www.ati-products.com/osha-stair-systems-colorado",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=N_IphBvbrcTeRw8x3BQzbg&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:25.823Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=51_9cMvJCzNeMMBCyK0_9g&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:25.536Z"
  },
  "/osha-stair-systems-carolina": {
   "verdict": "PASS",
@@ -282,19 +282,19 @@
   "userCanonical": "https://www.ati-products.com/osha-stair-systems-carolina",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=Ex5yW9wJQCa6YBdxmemnRw&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:25.915Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=4uwbGUoWe9fVpvm0HCo8aA&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:25.553Z"
  },
  "/osha-stair-systems-georgia": {
   "verdict": "PASS",
   "coverageState": "Submitted and indexed",
-  "lastCrawlTime": "2026-12-04T19:36:45Z",
+  "lastCrawlTime": "2026-12-19T17:35:50Z",
   "googleCanonical": "https://www.ati-products.com/osha-stair-systems-georgia",
   "userCanonical": "https://www.ati-products.com/osha-stair-systems-georgia",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=9R2i74XZIvmeKMPXxatwpQ&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:26.204Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=5JP5CYjmdQd-bVveEYrU-w&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:25.565Z"
  },
  "/osha-stair-systems-kansas": {
   "verdict": "PASS",
@@ -304,8 +304,8 @@
   "userCanonical": "https://www.ati-products.com/osha-stair-systems-kansas",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=yMM5BOaHrivBr2-OGyH2lw&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:26.345Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=Ap2hQVJbxTVYf1tuxAuDFA&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:25.640Z"
  },
  "/osha-stair-systems-texas": {
   "verdict": "PASS",
@@ -315,8 +315,8 @@
   "userCanonical": "https://www.ati-products.com/osha-stair-systems-texas",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=12VCESwu5KVB8Bb1he4T4A&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:31.742Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=e9ApQZixHkF6Wpvg92WL5g&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:31.620Z"
  },
  "/osha-stair-systems-virginia": {
   "verdict": "PASS",
@@ -326,8 +326,8 @@
   "userCanonical": "https://www.ati-products.com/osha-stair-systems-virginia",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=G5P7ynEts4knNuvQ17H-tA&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:31.940Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=Y4OQGMyKkPbsh4tFt9f_NQ&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:31.655Z"
  },
  "/catch-fan-systems": {
   "verdict": "PASS",
@@ -337,18 +337,18 @@
   "userCanonical": "https://www.ati-products.com/catch-fan-systems",
   "robotsTxtState": "ALLOWED",
   "pageFetchState": "SUCCESSFUL",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=491A9MhZPxsJxWg_8Qdsow&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:43.948Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=9DHLXvS0GAoMph93Bae_TQ&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:43.831Z"
  },
  "/osha-industrial-stair-requirements": {
   "verdict": "NEUTRAL",
-  "coverageState": "URL is unknown to Google",
+  "coverageState": "Discovered - currently not indexed",
   "lastCrawlTime": "",
   "googleCanonical": "",
   "userCanonical": "",
   "robotsTxtState": "ROBOTS_TXT_STATE_UNSPECIFIED",
   "pageFetchState": "PAGE_FETCH_STATE_UNSPECIFIED",
-  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=obCjInl2L7u7ClrM8y_2uA&utm_medium=link&utm_source=api",
-  "checkedAt": "2026-12-19T13:26:44.314Z"
+  "link": "https://search.google.com/search-console/inspect?resource_id=sc-domain:ati-products.com&id=-dnsab0CQ5UPcUsTNBIRFQ&utm_medium=link&utm_source=api",
+  "checkedAt": "2026-12-20T13:26:43.905Z"
  }
 }
