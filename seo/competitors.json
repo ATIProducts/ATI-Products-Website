@@ -1220,8 +1220,8 @@
     "geo": 52
    },
    "speed": {
-    "perf": 71,
-    "lcp": 2927.0219280417214
+    "perf": 83,
+    "lcp": 2881.0123891460576
    },
    "speedError": "",
    "facts": {
@@ -1348,7 +1348,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 71. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 83. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -1479,7 +1479,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-18T14:59:43.140Z"
+   "at": "2026-12-21T14:59:37.728Z"
   },
   "https://www.uscargocontrol.com": {
    "origin": "https://www.uscargocontrol.com",
@@ -2281,19 +2281,19 @@
     "geo": 56
    },
    "speed": {
-    "perf": 95,
-    "lcp": 1960
+    "perf": 92,
+    "lcp": 1811
    },
    "speedError": "",
    "facts": {
-    "words": 1350,
+    "words": 1353,
     "faq": 0,
     "schema": [
      "Organization",
      "ContactPoint",
      "PostalAddress"
     ],
-    "sitemapPages": 452,
+    "sitemapPages": 456,
     "llms": true,
     "aiBots": true,
     "https": true
@@ -2532,7 +2532,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-18T14:59:42.475Z"
+   "at": "2026-12-21T14:59:41.233Z"
   },
   "https://upsideinnovations.com": {
    "origin": "https://upsideinnovations.com",
@@ -2543,8 +2543,8 @@
     "geo": 78
    },
    "speed": {
-    "perf": 86,
-    "lcp": 2360.5074785046395
+    "perf": 74,
+    "lcp": 2351.003990482537
    },
    "speedError": "",
    "facts": {
@@ -2670,7 +2670,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 86. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 74. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -2801,7 +2801,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-18T14:59:41.051Z"
+   "at": "2026-12-21T14:59:54.767Z"
   }
  },
  "discovery": {
