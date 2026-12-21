@@ -1,12 +1,12 @@
 {
  "pagespeed": {
-  "at": "2026-12-20T13:26:12.683Z",
+  "at": "2026-12-21T13:26:12.233Z",
   "by": "Daily check",
   "strategy": "mobile",
   "pages": [
-   "/about",
-   "/used-scaffolding",
-   "/"
+   "/marketinghub",
+   "/googleadsmanagement",
+   "/contact"
   ],
   "errors": []
  },
