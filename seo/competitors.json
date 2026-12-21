@@ -11,7 +11,7 @@
     },
     {
      "q": "OSHA stair system",
-     "pos": 9
+     "pos": 10
     },
     {
      "q": "aluminum stair tower",
@@ -74,12 +74,12 @@
    "source": "auto",
    "seenFor": [
     {
-     "q": "construction safety netting",
-     "pos": 4
+     "q": "debris netting",
+     "pos": 15
     },
     {
-     "q": "debris netting",
-     "pos": 8
+     "q": "construction safety netting",
+     "pos": 4
     }
    ],
    "addedAt": "2026-12-07T19:45:00.000Z",
@@ -92,7 +92,7 @@
    "seenFor": [
     {
      "q": "debris netting",
-     "pos": 9
+     "pos": 8
     }
    ],
    "addedAt": "2026-12-07T19:45:00.000Z",
@@ -2805,7 +2805,7 @@
   }
  },
  "discovery": {
-  "at": "2026-12-14T15:30:00.000Z",
+  "at": "2026-12-21T22:23:52.000Z",
   "keywords": [
    "adjustable temporary stairs",
    "OSHA stair system",
