@@ -955,8 +955,8 @@
     "geo": 52
    },
    "speed": {
-    "perf": 46,
-    "lcp": 5786.008674178379
+    "perf": 67,
+    "lcp": 6081.0136867652245
    },
    "speedError": "",
    "facts": {
@@ -1078,7 +1078,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 46. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 67. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -1209,7 +1209,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-19T14:59:47.869Z"
+   "at": "2026-12-22T14:59:36.295Z"
   },
   "https://www.saferack.com": {
    "origin": "https://www.saferack.com",
@@ -1485,13 +1485,13 @@
    "origin": "https://www.uscargocontrol.com",
    "title": "Ratchet Straps, Tie Down Straps, E Track Tie Downs, Cargo Straps - U.S &ndash; US Cargo Control",
    "scores": {
-    "seo": 84,
+    "seo": 75,
     "aeo": 55,
     "geo": 56
    },
    "speed": {
-    "perf": 94,
-    "lcp": 1951.0080929325363
+    "perf": 89,
+    "lcp": 3301.015161402122
    },
    "speedError": "",
    "facts": {
@@ -1612,8 +1612,8 @@
      "pillar": "SEO",
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
-     "pass": true,
-     "fix": ""
+     "pass": false,
+     "fix": "Mobile PageSpeed is 89. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -1744,7 +1744,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-19T14:59:47.534Z"
+   "at": "2026-12-22T14:59:40.626Z"
   },
   "https://www.fastenersplus.com": {
    "origin": "https://www.fastenersplus.com",
@@ -2020,8 +2020,8 @@
     "geo": 65
    },
    "speed": {
-    "perf": 60,
-    "lcp": 7052.07401807644
+    "perf": 63,
+    "lcp": 7052.0568157372245
    },
    "speedError": "",
    "facts": {
@@ -2139,7 +2139,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 60. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 63. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -2270,7 +2270,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-19T14:59:40.647Z"
+   "at": "2026-12-22T14:59:36.561Z"
   },
   "https://www.usnetting.com": {
    "origin": "https://www.usnetting.com",
