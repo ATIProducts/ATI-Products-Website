@@ -1055,6 +1055,7 @@ body .dn-jump { justify-content: center; margin: 0 !important; padding: 28px 0; 
   {"@type":"ImageObject","name":"Arvada Colorado Aerial View","description":"Aerial view of Arvada, Colorado : home of ATI Products LLC, serving construction contractors and service businesses across all 50 states since 1999","contentLocation":{"@type":"Place","name":"Arvada, Colorado","geo":{"@type":"GeoCoordinates","latitude":39.8028,"longitude":-105.0875}}}
 ]}
 </script>
+<style>[data-band-sm]{--band-img:none}</style>
 </head>
 <body>
 <a href="#main-content" style="position:absolute;top:-40px;left:0;background:#005f30;color:white;padding:8px 16px;z-index:9999;font-weight:600;text-decoration:none;" onfocus="this.style.top='0'" onblur="this.style.top='-40px'">Skip to main content</a>
@@ -1160,7 +1161,7 @@ body .dn-jump { justify-content: center; margin: 0 !important; padding: 28px 0; 
   </div>
 
   <!-- At a glance -->
-  <div class="pg-photo-wrap" style="--band-img:url('images/9de0776421f6.webp')"><section class="ab-glance reveal pg-band" aria-labelledby="ab-glance-title">
+  <div class="pg-photo-wrap" data-band-sm="images/9de0776421f6-band-768w.webp" data-band-lg="images/9de0776421f6-band-1200w.webp"><section class="ab-glance reveal pg-band" aria-labelledby="ab-glance-title">
     <span class="section-label">Company Facts</span>
     <h2 class="block-title" id="ab-glance-title" style="margin-bottom:12px;">ATI Products, LLC at a Glance</h2>
     <p>The key facts about ATI in one place, for customers, partners and anyone checking who we are.</p>
@@ -1460,6 +1461,14 @@ document.addEventListener('keydown', function(e) {
     sub.hidden = !o; mb.setAttribute('aria-expanded', String(o));
   });
 })();
+</script>
+<script>
+/* Band photos load only as they come near the screen, small ones on phones. */
+(function(){var els=document.querySelectorAll('[data-band-sm]');if(!els.length)return;
+function show(el){var src=window.innerWidth<=800?el.getAttribute('data-band-sm'):el.getAttribute('data-band-lg');el.style.setProperty('--band-img','url("'+src+'")');}
+if(!('IntersectionObserver' in window)){els.forEach(show);return;}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){show(e.target);io.unobserve(e.target);}});},{rootMargin:'600px 0px'});
+els.forEach(function(el){io.observe(el);});})();
 </script>
 </body>
 </html>

@@ -998,6 +998,7 @@ body .dn-jump { justify-content: center; margin: 0 !important; padding: 28px 0; 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"ImageObject","name":"ATI Products LLC Logo","description":"ATI Products LLC, construction products and business growth services, headquartered in Arvada, Colorado. Parent company of ATI Construction Products, ATI Business Essentials, and Scaffold Exchange."}]}
 </script>
+<style>[data-band-sm]{--band-img:none}</style>
 </head>
 <body>
 <a href="#main-content" style="position:absolute;top:-40px;left:0;background:#005f30;color:white;padding:8px 16px;z-index:9999;font-weight:600;text-decoration:none;" onfocus="this.style.top='0'" onblur="this.style.top='-40px'">Skip to main content</a>
@@ -1099,7 +1100,7 @@ body .dn-jump { justify-content: center; margin: 0 !important; padding: 28px 0; 
     <a class="photo-tile" href="oshastairwayrequirements.html"><img src="images/adjustastairs-shoring-wall-stair-tower-670w.webp" alt="Temporary stairs and a stair tower running up a tall concrete shoring wall" width="800" height="450" loading="lazy" decoding="async"><span class="pt-txt"><small>OSHA guide</small><strong>Stairway access requirements</strong></span></a>
   </div>
 
-  <div class="pg-photo-wrap" style="--band-img:url('images/9321e10df38c.webp')"><section class="aff-more aff-tools reveal pg-band" aria-labelledby="aff-how">
+  <div class="pg-photo-wrap" data-band-sm="images/9321e10df38c-band-768w.webp" data-band-lg="images/9321e10df38c-band-1200w.webp"><section class="aff-more aff-tools reveal pg-band" aria-labelledby="aff-how">
     <h2 id="aff-how">How ATI Uses Each Tool</h2>
     <p>ATI Products, LLC has served contractors and service businesses in all 50 states since 1999. Three of the partners on this page are tools ATI uses in its own work: two for building and hosting WordPress websites, and one for keeping jobsite safety paperwork in order. The other two, OSHAWISE and MSHAWISE, are compliance resources we recommend for OSHA and MSHA questions.</p>
     <div class="aff-table-wrap"><table class="aff-table">
@@ -1372,6 +1373,14 @@ document.addEventListener('keydown', function(e) {
     sub.hidden = !o; mb.setAttribute('aria-expanded', String(o));
   });
 })();
+</script>
+<script>
+/* Band photos load only as they come near the screen, small ones on phones. */
+(function(){var els=document.querySelectorAll('[data-band-sm]');if(!els.length)return;
+function show(el){var src=window.innerWidth<=800?el.getAttribute('data-band-sm'):el.getAttribute('data-band-lg');el.style.setProperty('--band-img','url("'+src+'")');}
+if(!('IntersectionObserver' in window)){els.forEach(show);return;}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){show(e.target);io.unobserve(e.target);}});},{rootMargin:'600px 0px'});
+els.forEach(function(el){io.observe(el);});})();
 </script>
 </body>
 </html>
