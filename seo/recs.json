@@ -11,9 +11,9 @@
  },
  "ryvuhr1": {
   "status": "done",
-  "at": "2026-12-04T19:14:15.578Z",
+  "at": "2026-12-23T02:45:49.608Z",
   "by": "Sabra Starr",
-  "title": "“access stair systems colorado” is at #17.0: within reach of the top 3",
+  "title": "“access stair systems colorado” is at #10.4: within reach of the top 3",
   "path": "/oshastairwayrequirements",
   "pillar": "SEO",
   "severity": "medium",
@@ -21,9 +21,9 @@
  },
  "r1ha2m94": {
   "status": "done",
-  "at": "2026-12-04T19:14:15.578Z",
+  "at": "2026-12-23T02:45:49.608Z",
   "by": "Sabra Starr",
-  "title": "“adaptastep” is at #15.8: within reach of the top 3",
+  "title": "“adaptastep” is at #13.0: within reach of the top 3",
   "path": "/adaptastep",
   "pillar": "SEO",
   "severity": "medium",
@@ -31,9 +31,9 @@
  },
  "r1wht7dz": {
   "status": "done",
-  "at": "2026-12-04T19:14:15.578Z",
+  "at": "2026-12-23T02:45:49.609Z",
   "by": "Sabra Starr",
-  "title": "“modular vertical stair tower” is at #19.2: within reach of the top 3",
+  "title": "“modular vertical stair tower” is at #16.0: within reach of the top 3",
   "path": "/z-stack-stair-tower",
   "pillar": "SEO",
   "severity": "medium",
@@ -51,9 +51,9 @@
  },
  "rpl8dhd": {
   "status": "done",
-  "at": "2026-12-04T19:20:41.099Z",
+  "at": "2026-12-23T02:45:49.609Z",
   "by": "Sabra Starr",
-  "title": "“osha stair systems georgia” is at #12.5: within reach of the top 3",
+  "title": "“osha stair systems georgia” is at #14.7: within reach of the top 3",
   "path": "/oshastairwayrequirements",
   "pillar": "SEO",
   "severity": "medium",
@@ -61,7 +61,7 @@
  },
  "r1urao63": {
   "status": "done",
-  "at": "2026-12-04T19:20:41.099Z",
+  "at": "2026-12-23T02:45:49.609Z",
   "by": "Sabra Starr",
   "title": "Few people click /used-scaffolding in Google",
   "path": "/used-scaffolding",
@@ -141,12 +141,12 @@
  },
  "r13re28f": {
   "status": "done",
-  "at": "2026-12-04T19:25:04.059Z",
+  "at": "2026-12-23T02:45:49.609Z",
   "by": "Sabra Starr",
-  "title": "“ati products” is at #14.4: within reach of the top 3",
+  "title": "“ati products” is at #12.9: within reach of the top 3",
   "path": "/offerings",
   "pillar": "SEO",
-  "severity": "low",
+  "severity": "medium",
   "source": "Search Console"
  },
  "rcian17": {
@@ -181,12 +181,12 @@
  },
  "r1viuvew": {
   "status": "done",
-  "at": "2026-12-04T19:28:04.206Z",
+  "at": "2026-12-23T02:45:49.609Z",
   "by": "Sabra Starr",
-  "title": "“osha stair systems texas” is at #10.4: within reach of the top 3",
+  "title": "“osha stair systems texas” is at #20.0: within reach of the top 3",
   "path": "/oshastairwayrequirements",
   "pillar": "SEO",
-  "severity": "low",
+  "severity": "medium",
   "source": "Search Console"
  },
  "r10124po": {
@@ -307,6 +307,146 @@
   "path": "/oshastairwayrequirements",
   "pillar": "SEO",
   "severity": "low",
+  "source": "Search Console"
+ },
+ "r1watdof": {
+  "status": "done",
+  "at": "2026-12-23T02:45:49.608Z",
+  "by": "Sabra Starr",
+  "title": "OSHA Industrial Stair Requirements: Size Guide is not indexed by Google",
+  "path": "/osha-industrial-stair-requirements",
+  "pillar": "Tech",
+  "severity": "critical",
+  "source": "Index status"
+ },
+ "rdhynj3": {
+  "status": "done",
+  "at": "2026-12-23T02:45:49.608Z",
+  "by": "Sabra Starr",
+  "title": "AdaptaStep™ Platforms: Mobile PageSpeed 90 or higher",
+  "path": "/adaptastep",
+  "pillar": "SEO",
+  "severity": "high",
+  "source": "Page check"
+ },
+ "rks9t68": {
+  "status": "done",
+  "at": "2026-12-23T02:45:49.608Z",
+  "by": "Sabra Starr",
+  "title": "“access stair systems carolina” is at #10.2: within reach of the top 3",
+  "path": "/osha-stair-systems-colorado",
+  "pillar": "SEO",
+  "severity": "medium",
+  "source": "Search Console"
+ },
+ "r17fq9gw": {
+  "status": "done",
+  "at": "2026-12-23T02:45:49.608Z",
+  "by": "Sabra Starr",
+  "title": "“access stair systems georgia” is at #8.3: within reach of the top 3",
+  "path": "/osha-stair-systems-georgia",
+  "pillar": "SEO",
+  "severity": "medium",
+  "source": "Search Console"
+ },
+ "r1y06ot1": {
+  "status": "done",
+  "at": "2026-12-23T02:45:49.609Z",
+  "by": "Sabra Starr",
+  "title": "“adjustastairs” is at #19.3: within reach of the top 3",
+  "path": "https://www.ati-products.com/downloads/adjustastairs-height-adjustable-system-brochure.pdf",
+  "pillar": "SEO",
+  "severity": "medium",
+  "source": "Search Console"
+ },
+ "rkx5n0s": {
+  "status": "done",
+  "at": "2026-12-23T02:45:49.609Z",
+  "by": "Sabra Starr",
+  "title": "“aluminum step stair systems colorado” is at #13.4: within reach of the top 3",
+  "path": "/osha-stair-systems-colorado",
+  "pillar": "SEO",
+  "severity": "medium",
+  "source": "Search Console"
+ },
+ "rw3g94n": {
+  "status": "done",
+  "at": "2026-12-23T02:45:49.609Z",
+  "by": "Sabra Starr",
+  "title": "“maintenance stair systems carolina” is at #14.9: within reach of the top 3",
+  "path": "/osha-stair-systems-carolina",
+  "pillar": "SEO",
+  "severity": "medium",
+  "source": "Search Console"
+ },
+ "r117ievc": {
+  "status": "done",
+  "at": "2026-12-23T02:45:49.609Z",
+  "by": "Sabra Starr",
+  "title": "“modular stair systems carolina” is at #12.5: within reach of the top 3",
+  "path": "/osha-stair-systems-carolina",
+  "pillar": "SEO",
+  "severity": "medium",
+  "source": "Search Console"
+ },
+ "r1ca87c8": {
+  "status": "done",
+  "at": "2026-12-23T02:45:49.609Z",
+  "by": "Sabra Starr",
+  "title": "“modular stair systems virginia” is at #12.1: within reach of the top 3",
+  "path": "/osha-stair-systems-virginia",
+  "pillar": "SEO",
+  "severity": "medium",
+  "source": "Search Console"
+ },
+ "r1fv03y7": {
+  "status": "done",
+  "at": "2026-12-23T02:45:49.609Z",
+  "by": "Sabra Starr",
+  "title": "“osha stair systems virginia” is at #19.5: within reach of the top 3",
+  "path": "/osha-stair-systems-virginia",
+  "pillar": "SEO",
+  "severity": "medium",
+  "source": "Search Console"
+ },
+ "r8l8tbd": {
+  "status": "done",
+  "at": "2026-12-23T02:45:49.609Z",
+  "by": "Sabra Starr",
+  "title": "“used scaffolding” is at #17.4: within reach of the top 3",
+  "path": "/used-scaffolding",
+  "pillar": "SEO",
+  "severity": "medium",
+  "source": "Search Console"
+ },
+ "r1rz2is3": {
+  "status": "done",
+  "at": "2026-12-23T02:45:49.609Z",
+  "by": "Sabra Starr",
+  "title": "Few people click /osha-stair-systems-carolina in Google",
+  "path": "/osha-stair-systems-carolina",
+  "pillar": "SEO",
+  "severity": "medium",
+  "source": "Search Console"
+ },
+ "r1hb9cqw": {
+  "status": "done",
+  "at": "2026-12-23T02:45:49.609Z",
+  "by": "Sabra Starr",
+  "title": "Few people click /osha-stair-systems-georgia in Google",
+  "path": "/osha-stair-systems-georgia",
+  "pillar": "SEO",
+  "severity": "medium",
+  "source": "Search Console"
+ },
+ "r5f1i5o": {
+  "status": "done",
+  "at": "2026-12-23T02:45:49.609Z",
+  "by": "Sabra Starr",
+  "title": "Few people click /studson-helmets in Google",
+  "path": "/studson-helmets",
+  "pillar": "SEO",
+  "severity": "medium",
   "source": "Search Console"
  }
 }
