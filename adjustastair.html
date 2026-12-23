@@ -917,6 +917,10 @@ h1 .brand-logo, h2 .brand-logo { height:.7em; vertical-align:baseline; margin:0 
 .stt-quote { display:inline-flex; align-items:center; justify-content:center; align-self:flex-start; min-height:44px; padding:0 18px; font-size:15px; font-weight:700; color:#fff; text-decoration:none; background:#00703a; border-radius:6px; }
 .stt-quote:hover { background:#005f30; color:#fff; }
 .stt-quote:focus-visible, .stt-range:focus-visible { outline:3px solid #00703a; outline-offset:2px; }
+.stt-gwrap { display:grid; grid-template-columns:168px minmax(0,1fr); gap:16px; align-items:center; }
+.stt-gtext { display:flex; flex-direction:column; gap:10px; min-width:0; }
+.stt-dial { width:168px; height:auto; display:block; }
+@media (max-width: 420px) { .stt-gwrap { grid-template-columns:1fr; } .stt-dial { width:150px; } }
 @media (max-width: 860px) { .stt-grid { grid-template-columns:1fr; } }
 @media (max-width: 380px) { .stt-facts { grid-template-columns:1fr 1fr; } }
 /* ---------- Spec sheet library ---------- */
@@ -2073,6 +2077,7 @@ var ASZ = (function () {
   if (!slopeBox || !trenchBox || typeof ASZ === 'undefined') return;
   var ROWS = ASZ.MODELS.rows.slice().sort(function (a, b) { return a.steps - b.steps; }), OSHA_MIN = 30, OSHA_MAX = 50, MAX_TRAVEL = 25, EGRESS_DEPTH = 4;
   function ft(x) { return ASZ.formatFeet(x); }
+  function ft0(x) { var t = Math.round(x * 12), f = Math.floor(t / 12); return f + "' " + (t - 12 * f) + '"'; }
   function num(el) { var v = parseFloat(String(el.value).replace(',', '.')); return isFinite(v) ? v : null; }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function label(r) { return r.steps + ' Step AdjustaStairs (' + (r.line === 'high_access' ? 'High-Access' : 'Standard') + ')'; }
@@ -2085,14 +2090,14 @@ var ASZ = (function () {
   // ----- Slope sizer -----
   var len = document.getElementById('stt-len'), ang = document.getElementById('stt-ang'), angR = document.getElementById('stt-ang-r');
   var slopeOut = document.getElementById('stt-slope-out');
-  function slope() {
+  function slopeText() {
     var L = num(len), a = num(ang);
     if (L == null || L <= 0 || L > 200) { slopeOut.innerHTML = '<p class="stt-warn">Enter a slope length between 1 and 200 feet.</p>'; return; }
     if (a == null || a < 5 || a > 90) { slopeOut.innerHTML = '<p class="stt-warn">Enter a slope angle between 5 and 90 degrees.</p>'; return; }
     var rad = a * Math.PI / 180, rise = L * Math.sin(rad), run = L * Math.cos(rad);
     // At least one step per foot of slope, and a model rated for the rise.
     var need = Math.ceil(L - 1e-9), row = ROWS.filter(function (r) { return r.steps >= need && r.maxHeightFt >= rise - 1e-9; })[0];
-    var facts = '<dl class="stt-facts"><div><dt>Rise</dt><dd>' + ft(rise) + '</dd></div><div><dt>Run</dt><dd>' + ft(run) + '</dd></div><div><dt>Angle</dt><dd>' + Math.round(a) + '&deg;</dd></div></dl>';
+    var facts = '<dl class="stt-facts"><div><dt>Rise</dt><dd>' + ft0(rise) + '</dd></div><div><dt>Run</dt><dd>' + ft0(run) + '</dd></div><div><dt>Angle</dt><dd>' + Math.round(a) + '&deg;</dd></div></dl>';
     var inRange = a >= OSHA_MIN && a <= OSHA_MAX;
     if (a < 15) {
       slopeOut.innerHTML = '<p class="stt-sub">Recommended</p><p class="stt-big">Too shallow for a stair</p>' + facts +
@@ -2110,6 +2115,35 @@ var ASZ = (function () {
     slopeOut.innerHTML = '<p class="stt-sub">Recommended</p><p class="stt-big">' + esc(label(row)) + '</p>' + facts + band +
       '<a class="stt-quote" href="' + esc(quote(['AdjustaStairs slope quote request', 'Slope length: ' + ft(L) + ', angle ' + Math.round(a) + ' degrees',
         'Model: ' + label(row), 'Rise ' + ft(rise) + ', run ' + ft(run)])) + '">Request a quote</a>';
+  }
+
+  // Angle dial: where the slope sits against OSHA's 30 to 50 degree stair
+  // range, with the slope drawn as a wedge of ground and a stair on it.
+  function dial(a) {
+    var cx = 16, cy = 132, R = 112, r0 = 94;
+    function pt(deg, rad) { var t = deg * Math.PI / 180; return [(cx + rad * Math.cos(t)).toFixed(1), (cy - rad * Math.sin(t)).toFixed(1)]; }
+    function arc(d0, d1, col) {
+      var a0 = pt(d0, R), a1 = pt(d1, R), b1 = pt(d1, r0), b0 = pt(d0, r0);
+      return '<path d="M' + a0 + ' A' + R + ' ' + R + ' 0 0 0 ' + a1 + ' L' + b1 + ' A' + r0 + ' ' + r0 + ' 0 0 1 ' + b0 + ' Z" fill="' + col + '"/>';
+    }
+    var ok = a >= OSHA_MIN && a <= OSHA_MAX, tip = pt(a, r0 - 8), foot = [tip[0], cy];
+    var steps = '', n = 6;
+    for (var i = 1; i < n; i++) { var p = pt(a, (r0 - 8) * i / n); steps += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + (+p[0] + 7) + '" y2="' + p[1] + '" stroke="#0d1117" stroke-width="2"/>'; }
+    var lab = pt(a, R + 12), l30 = pt(30, R + 10), l50 = pt(50, R + 10);
+    return '<svg class="stt-dial" viewBox="0 0 150 150" role="img" aria-label="Slope angle ' + Math.round(a) + ' degrees, ' + (ok ? 'inside' : 'outside') + ' the OSHA 30 to 50 degree stair range">' +
+      arc(0, 15, '#e4e7ec') + arc(15, 30, '#fbd5bf') + arc(30, 50, '#00703a') + arc(50, 90, '#fbd5bf') +
+      '<polygon points="' + cx + ',' + cy + ' ' + tip + ' ' + foot + '" fill="#e9dcc7"/>' +
+      '<line x1="' + cx + '" y1="' + cy + '" x2="' + tip[0] + '" y2="' + tip[1] + '" stroke="#0d1117" stroke-width="3" stroke-linecap="round"/>' + steps +
+      '<line x1="4" y1="' + cy + '" x2="146" y2="' + cy + '" stroke="#9aa3ae" stroke-width="1.5"/>' +
+      '<text x="' + l30[0] + '" y="' + l30[1] + '" font-size="9" fill="#5e6876">30&deg;</text><text x="' + (l50[0] - 4) + '" y="' + l50[1] + '" font-size="9" fill="#5e6876">50&deg;</text>' +
+      '<circle cx="' + tip[0] + '" cy="' + tip[1] + '" r="4" fill="' + (ok ? '#00703a' : '#c2410c') + '" stroke="#fff" stroke-width="1.5"/>' +
+      '</svg>';
+  }
+  function slope() {
+    slopeText();
+    var L = num(len), a = num(ang);
+    if (L == null || L <= 0 || L > 200 || a == null || a < 5 || a > 90) return;
+    slopeOut.innerHTML = '<div class="stt-gwrap">' + dial(a) + '<div class="stt-gtext">' + slopeOut.innerHTML + '</div></div>';
   }
   len.addEventListener('input', slope);
   ang.addEventListener('input', function () { angR.value = ang.value; slope(); });
