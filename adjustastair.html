@@ -934,6 +934,48 @@ h1 .brand-logo, h2 .brand-logo { height:.7em; vertical-align:baseline; margin:0 
 .spl-dl:hover { background:#0d1117; color:#fff; }
 .spl-src { margin:0; font-size:12.5px; color:#5e6876; }
 @media (max-width: 900px) { .spl { grid-template-columns:1fr; } .spl-facts { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+/* ---------- 3D configurator ---------- */
+.c3d { display:grid; grid-template-columns:360px minmax(0,1fr); gap:20px; align-items:start; margin-top:24px; }
+.c3d-panel { display:flex; flex-direction:column; gap:18px; padding:18px; background:#f7f8f9; border:1px solid #e4e7ec; border-radius:10px; }
+.c3d-hrow { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.c3d-unit { position:relative; display:block; }
+.c3d-unit span { position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:14px; font-weight:600; color:#5e6876; pointer-events:none; }
+.c3d-unit .asz-input { padding-right:36px; font-size:18px; font-weight:700; }
+.c3d-hint { margin:0; font-size:12.5px; color:#5e6876; line-height:1.5; }
+.c3d-stephead { display:flex; align-items:center; justify-content:space-between; }
+.c3d-auto { min-height:30px; padding:0 12px; font:inherit; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#0d1117; background:#fff; border:1px solid #cfd7e0; border-radius:999px; cursor:pointer; }
+.c3d-auto[aria-pressed="true"] { color:#fff; background:#00703a; border-color:#00703a; }
+.c3d-chips { display:flex; flex-wrap:wrap; gap:8px; }
+.c3d-chips button { display:inline-flex; align-items:baseline; gap:6px; min-height:40px; padding:0 12px; font:inherit; font-size:16px; font-weight:800; color:#0d1117; background:#fff; border:1px solid #cfd7e0; border-radius:8px; cursor:pointer; }
+.c3d-chips button small { font-size:12px; font-weight:600; color:#5e6876; }
+.c3d-chips button.is-steep small { color:#c2410c; }
+.c3d-chips button[aria-pressed="true"] { color:#fff; background:#0d1117; border-color:#0d1117; }
+.c3d-chips button[aria-pressed="true"] small { color:#cfd7e0; }
+.c3d-out { display:flex; flex-direction:column; gap:12px; padding:16px; background:#fff; border:3px solid #0d1117; border-radius:10px; }
+.c3d-code { margin:-6px 0 0; font-size:22px; font-weight:700 !important; color:#0d1117; }
+.c3d-facts { display:grid; grid-template-columns:1fr 1fr; gap:10px 14px; margin:0; }
+.c3d-facts div { display:flex; flex-direction:column; gap:2px; }
+.c3d-facts dt { font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#5e6876; }
+.c3d-facts dd { margin:0; font-size:16px; font-weight:800; color:#0d1117; }
+.c3d-facts dd em { display:block; font-style:normal; font-size:12px; font-weight:500; color:#5e6876; }
+.c3d-status { padding:10px 12px; border-radius:8px; font-size:13.5px; line-height:1.5; }
+.c3d-status b { display:block; margin-bottom:2px; }
+.c3d-status.is-ok { color:#0b4a2b; background:#f0f8f3; border-left:4px solid #00703a; }
+.c3d-status.is-warn { color:#7c2d12; background:#fff4ec; border-left:4px solid #c2410c; }
+.c3d-stage { display:flex; flex-direction:column; gap:10px; position:sticky; top:90px; }
+.c3d-views { display:flex; gap:6px; align-self:flex-end; }
+.c3d-views button { min-height:34px; padding:0 14px; font:inherit; font-size:13px; font-weight:700; color:#0d1117; background:#fff; border:1px solid #cfd7e0; border-radius:6px; cursor:pointer; }
+.c3d-views button[aria-pressed="true"] { color:#fff; background:#0d1117; border-color:#0d1117; }
+.c3d-canvas { position:relative; height:560px; overflow:hidden; background:linear-gradient(180deg,#eef2f6,#f7f8fa); border:1px solid #e4e7ec; border-radius:12px; touch-action:none; }
+.c3d-canvas canvas { display:block; width:100% !important; height:100% !important; cursor:grab; }
+.c3d-canvas canvas:active { cursor:grabbing; }
+.c3d-load { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; padding:20px; }
+.c3d-load p { margin:0; font-size:13px; color:#5e6876; }
+.as3d-tag { position:absolute; left:0; top:0; padding:3px 8px; font-size:13px; font-weight:800; color:#fff; background:#00703a; border-radius:4px; pointer-events:none; white-space:nowrap; }
+.c3d-tip { margin:0; font-size:12.5px; color:#5e6876; text-align:center; }
+.c3d-views button:focus-visible, .c3d-chips button:focus-visible, .c3d-auto:focus-visible { outline:3px solid #00703a; outline-offset:2px; }
+@media (max-width: 1024px) { .c3d { grid-template-columns:1fr; } .c3d-stage { position:static; } .c3d-canvas { height:420px; } }
+@media (max-width: 520px) { .c3d-canvas { height:340px; } }
 /* Jump links */
 .dn-jump { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 40px; }
 .dn-jump a { display:inline-flex; align-items:center; padding:9px 16px; border:1.5px solid #cfe3d7; border-radius:999px; background:#fff; color:#005f30; font-size:14px; font-weight:700; text-decoration:none; }
@@ -1143,18 +1185,6 @@ body .dn-jump { justify-content: center; margin: 0 !important; padding: 28px 0; 
     <p class="lead">The OSHA-compliant, adjustable aluminum temporary stair system trusted by general contractors, roofers, and construction crews across all 50 states. Same-day quotes from California. Sizes, specs and a setup guide are all on this page.</p>
   </div>
 </div>
-    <div style="border-bottom:1px solid #e4e7ec;padding:24px 0;" itemscope="" itemprop="mainEntity" itemtype="https://schema.org/Question">
-  <h3 itemprop="name" style="font-size:17px;font-weight:700;color:#0d1117;margin-bottom:12px;cursor:pointer;">Can AdjustaStairs™ be used on a slope?</h3>
-  <div itemscope="" itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-    <p itemprop="text" style="font-size:15px;color:#5e6876;line-height:1.75;">Yes. AdjustaStairs™ can sit directly on a graded slope and articulate to match its angle, so the treads stay level. SafeSmart sizes slope installs at one step per foot of slope length, rounded up to the next stair size, and setups outside OSHA's 30 to 50 degree stairway range need SafeSmart's approval. The <a href="#slopes" style="color:#00703a;text-decoration:underline;">slope sizer</a> on this page does the math.</p>
-  </div>
-</div>
-    <div style="border-bottom:1px solid #e4e7ec;padding:24px 0;" itemscope="" itemprop="mainEntity" itemtype="https://schema.org/Question">
-  <h3 itemprop="name" style="font-size:17px;font-weight:700;color:#0d1117;margin-bottom:12px;cursor:pointer;">How many stairs does a trench need?</h3>
-  <div itemscope="" itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-    <p itemprop="text" style="font-size:15px;color:#5e6876;line-height:1.75;">OSHA 29 CFR 1926.651(c)(2) requires a stairway, ladder, ramp or other safe means of egress in trench excavations 4 feet or deeper, placed so no worker travels more than 25 feet to reach it. For one straight trench, that means at least one stair for every 50 feet of length. The <a href="#slopes" style="color:#00703a;text-decoration:underline;">trench egress planner</a> on this page counts them and suggests an AdjustaStairs™ size for the depth. Your competent person decides the final locations.</p>
-  </div>
-</div>
 
 <div class="page-body pg-cp">
 
@@ -1196,6 +1226,7 @@ body .dn-jump { justify-content: center; margin: 0 !important; padding: 28px 0; 
   <div class="dn-jump" role="navigation" aria-label="On this page">
     <a href="#why">Why AdjustaStairs™</a>
     <a href="#sizing">Size Calculator</a>
+    <a href="#build-3d">3D Configurator</a>
     <a href="#slopes">Slopes and Trenches</a>
     <a href="#models">Models and Ratings</a>
     <a href="#specs">Spec Sheets</a>
@@ -1272,6 +1303,48 @@ body .dn-jump { justify-content: center; margin: 0 !important; padding: 28px 0; 
       </div>
       <aside class="asz-panel" aria-live="polite" aria-label="Your configuration"><p class="asz-panel-label">Your configuration</p><p class="asz-panel-title">14 Step AdjustaStairs (Standard)</p><dl class="asz-facts"><dt>Height</dt><dd>10'</dd><dt>Height range</dt><dd>7' to 11' 2&quot;</dd><dt>Width</dt><dd>24"<span class="asz-muted"> · Single file, one hand free</span></dd><dt>SKU</dt><dd class="asz-mono">15AS1424</dd><dt>Run / angle</dt><dd>9.26 ft / 47.19°</dd><dt>Quantity</dt><dd>1</dd></dl><p class="asz-panel-note">Pricing for this configuration is quoted by ATI, usually the same business day.</p><a class="asz-quote" href="contact.html?interest=adjustastairs" data-quote>Request a quote</a><p class="asz-panel-call">Or call <a href="tel:+18003606115">(800) 360-6115</a></p></aside>
     </div>
+  </section>
+
+  <!-- 3D configurator -->
+  <section id="build-3d" class="asz-section pg-band" aria-labelledby="c3d-title">
+    <span class="section-label">3D Configurator</span><h2 class="block-title" id="c3d-title" style="margin-bottom:8px;">Build Your AdjustaStairs&trade; in 3D</h2>
+    <p class="asz-intro">Set the height to your landing and a tread width. The configurator picks the fewest steps that stay within OSHA's 50&deg; limit, shows the stair at its real angle, and works out the rise and going per step and the floor space it needs. Turn it with your mouse or finger to see it from any side.</p>
+    <div class="c3d" data-cms-skip>
+      <div class="c3d-panel">
+        <div class="asz-field">
+          <span class="asz-label" id="c3d-hl">Height to landing</span>
+          <div class="c3d-hrow" role="group" aria-labelledby="c3d-hl">
+            <label class="c3d-unit"><input class="asz-input" id="c3d-ft" type="number" inputmode="numeric" min="2" max="32" step="1" value="5" aria-label="Feet"><span>ft</span></label>
+            <label class="c3d-unit"><input class="asz-input" id="c3d-in" type="number" inputmode="decimal" min="0" max="11.75" step="0.25" value="0" aria-label="Inches"><span>in</span></label>
+          </div>
+          <input class="stt-range" id="c3d-range" type="range" step="0.25" aria-label="Height to landing in inches">
+          <p class="c3d-hint" id="c3d-rangetext"></p>
+        </div>
+        <div class="asz-field" role="group" aria-labelledby="c3d-wl"><span class="asz-label" id="c3d-wl">Tread width</span>
+          <div class="asz-seg" id="c3d-w"><button type="button" data-w="24" aria-pressed="true">24&quot;</button><button type="button" data-w="36" aria-pressed="false">36&quot;</button><button type="button" data-w="48" aria-pressed="false">48&quot;</button></div>
+        </div>
+        <div class="asz-field">
+          <div class="c3d-stephead"><span class="asz-label" id="c3d-sl">Step count</span><button type="button" class="c3d-auto" id="c3d-auto" aria-pressed="true">Auto</button></div>
+          <div class="c3d-chips" id="c3d-chips" role="group" aria-labelledby="c3d-sl"></div>
+          <p class="c3d-hint">Each option shows the stair's angle at this height. Auto picks the fewest steps that stay within 50&deg;.</p>
+        </div>
+        <div class="c3d-out" aria-live="polite">
+          <p class="asz-panel-label">Configuration</p>
+          <p class="c3d-code asz-mono" id="c3d-code"></p>
+          <dl class="c3d-facts" id="c3d-facts"></dl>
+          <div class="c3d-status" id="c3d-status"></div>
+          <a class="asz-quote" id="c3d-quote" href="contact.html?interest=adjustastairs">Request a quote</a>
+        </div>
+      </div>
+      <div class="c3d-stage">
+        <div class="c3d-views" role="group" aria-label="Camera view"><button type="button" data-view="iso" aria-pressed="true">3D</button><button type="button" data-view="side" aria-pressed="false">Side</button><button type="button" data-view="front" aria-pressed="false">Front</button></div>
+        <div class="c3d-canvas" id="c3d-canvas">
+          <div class="c3d-load" id="c3d-load"><button type="button" class="asz-calc" id="c3d-open">Open the 3D view</button><p>Loads a 3D model of your stair (about 200 KB).</p></div>
+        </div>
+        <p class="c3d-tip">Drag to turn, pinch or scroll to zoom. A visual guide, not a shop drawing.</p>
+      </div>
+    </div>
+    <p class="asz-note" style="margin-top:16px;">Angle, rise, going and run come from SafeSmart's AdjustaStairs&trade; model dimensions. Estimate only; final configuration depends on site conditions, anchoring and your fall-protection plan.</p>
   </section>
 
   <!-- Slope sizer and trench egress planner -->
@@ -1521,6 +1594,18 @@ body .dn-jump { justify-content: center; margin: 0 !important; padding: 28px 0; 
   <h3 itemprop="name" style="font-size:17px;font-weight:700;color:#0d1117;margin-bottom:12px;cursor:pointer;">What size AdjustaStairs™ do I need?</h3>
   <div itemscope="" itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
     <p itemprop="text" style="font-size:15px;color:#5e6876;line-height:1.75;">Use the <a href="#sizing" style="color:#00703a;text-decoration:underline;">AdjustaStairs™ size calculator</a>. Enter the height you need to reach and choose a 24, 36 or 48 inch width, and it lists every compatible model with its run, its angle, and where that angle sits against the OSHA 30 to 50 degree stairway range. Then request a quote for the model you pick, or call (800) 360-6115.</p>
+  </div>
+</div>
+    <div style="border-bottom:1px solid #e4e7ec;padding:24px 0;" itemscope="" itemprop="mainEntity" itemtype="https://schema.org/Question">
+  <h3 itemprop="name" style="font-size:17px;font-weight:700;color:#0d1117;margin-bottom:12px;cursor:pointer;">Can AdjustaStairs™ be used on a slope?</h3>
+  <div itemscope="" itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+    <p itemprop="text" style="font-size:15px;color:#5e6876;line-height:1.75;">Yes. AdjustaStairs™ can sit directly on a graded slope and articulate to match its angle, so the treads stay level. SafeSmart sizes slope installs at one step per foot of slope length, rounded up to the next stair size, and setups outside OSHA's 30 to 50 degree stairway range need SafeSmart's approval. The <a href="#slopes" style="color:#00703a;text-decoration:underline;">slope sizer</a> on this page does the math.</p>
+  </div>
+</div>
+    <div style="border-bottom:1px solid #e4e7ec;padding:24px 0;" itemscope="" itemprop="mainEntity" itemtype="https://schema.org/Question">
+  <h3 itemprop="name" style="font-size:17px;font-weight:700;color:#0d1117;margin-bottom:12px;cursor:pointer;">How many stairs does a trench need?</h3>
+  <div itemscope="" itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+    <p itemprop="text" style="font-size:15px;color:#5e6876;line-height:1.75;">OSHA 29 CFR 1926.651(c)(2) requires a stairway, ladder, ramp or other safe means of egress in trench excavations 4 feet or deeper, placed so no worker travels more than 25 feet to reach it. For one straight trench, that means at least one stair for every 50 feet of length. The <a href="#slopes" style="color:#00703a;text-decoration:underline;">trench egress planner</a> on this page counts them and suggests an AdjustaStairs™ size for the depth. Your competent person decides the final locations.</p>
   </div>
 </div>
     <div style="border-bottom:1px solid #e4e7ec;padding:24px 0;" itemscope="" itemprop="mainEntity" itemtype="https://schema.org/Question"><h3 itemprop="name" style="font-size:17px;font-weight:700;color:#0d1117;margin-bottom:10px;">What materials is AdjustaStairs™ made from?</h3><div itemscope="" itemprop="acceptedAnswer" itemtype="https://schema.org/Answer"><p itemprop="text" style="font-size:15px;color:#5e6876;line-height:1.75;">AdjustaStairs™ uses lightweight aircraft-grade aluminum that is durable for daily job site use while light enough for two workers to carry and position. <a href="https://ati-constructionproducts.com/" target="_blank" rel="noopener noreferrer" style="color:#00703a;text-decoration:underline;">ATI Construction Products</a> engineers every system to balance job site demands with OSHA safety requirements.</p></div></div>
@@ -2117,6 +2202,181 @@ var ASZ = (function () {
   sel.addEventListener('change', function () { state.n = parseInt(sel.value, 10); render(); });
   seg.addEventListener('click', function (e) { var b = e.target.closest('button[data-w]'); if (!b) return; state.w = b.getAttribute('data-w'); render(); });
   render();
+})();
+</script>
+
+<script>
+// AdjustaStairs 3D configurator: the numbers. The 3D drawing itself is in
+// /js/adjustastairs-3d.js and loads only when someone opens the 3D view.
+// Dimensions (mm) per model are from SafeSmart's AdjustaStairs model files:
+// th0 = model angle, p = tread pitch along the stringer, tsTop = landing
+// height at th0, tsD = stringer distance to the top step, x2 = top step
+// front at th0, fb = back of the feet, td0 = first tread. 22 to 40 step
+// (High-Access) units are the 40-step master shortened by whole treads.
+var ASC = (function () {
+  var IN = 25.4, DEG = Math.PI / 180, ANG_MIN = 30, ANG_MAX = 55, OSHA_MAX = 50, LANDING_RISE = 12 * 12 * IN;
+  var P6 = 299.0088, TH55 = 0.959931088596877;
+  var BASE = {
+    4:  { th0: 0.7606889159176337, p: 304.8, tsTop: 917.7, tsD: 1219.2, x2: 1099, fb: -57.2, td0: 304.8 },
+    6:  { th0: TH55, p: P6, tsTop: 1477.483906226462, tsD: 1723.644, x2: 1204.5, fb: -82.6, td0: 228.6 },
+    8:  { th0: TH55, p: P6, tsTop: 1967.3512457872444, tsD: 2321.6616, x2: 1547.6, fb: -82.6, td0: 228.6 },
+    10: { th0: TH55, p: P6, tsTop: 2457.2185853491533, tsD: 2919.6792, x2: 1890.6, fb: -82.6, td0: 228.6 },
+    12: { th0: TH55, p: P6, tsTop: 2947.0859249088817, tsD: 3517.6968, x2: 2233.6, fb: -82.6, td0: 228.6 },
+    14: { th0: TH55, p: P6, tsTop: 3436.9532644676888, tsD: 4115.7144, x2: 2576.6, fb: -82.6, td0: 228.6 },
+    16: { th0: TH55, p: P6, tsTop: 3942.060604028296, tsD: 4713.732, x2: 2919.6, fb: -82.6, td0: 228.6 },
+    18: { th0: TH55, p: P6, tsTop: 4431.9279435914805, tsD: 5311.7496, x2: 3262.6, fb: -82.6, td0: 228.6 },
+    20: { th0: TH55, p: P6, tsTop: 4921.795283152072, tsD: 5909.7672, x2: 3605.6, fb: -82.6, td0: 228.6 },
+    40: { th0: Math.PI / 4, p: P6, tsTop: 8496.772250998245, tsD: 11897.8172, x2: 8632.4, fb: -76.2, td0: 228.6 }
+  };
+  var STEPS = []; for (var n = 4; n <= 40; n += 2) STEPS.push(n);
+
+  function model(N) {
+    var b = BASE[N <= 20 ? N : 40], d = N > 20 ? (N - 40) * b.p : 0;
+    return { N: N, th0: b.th0, p: b.p, tsD: b.tsD + d, tsTop: b.tsTop + d * Math.sin(b.th0), x2: b.x2 + d * Math.cos(b.th0), fb: b.fb, td0: b.td0 };
+  }
+  function heightAt(N, th) { var m = model(N); return m.tsTop + m.tsD * (Math.sin(th) - Math.sin(m.th0)); }
+  function angleFor(N, H) { var m = model(N), v = Math.sin(m.th0) + (H - m.tsTop) / m.tsD; return v < -1 || v > 1 ? NaN : Math.asin(v); }
+  var H_MIN = heightAt(4, ANG_MIN * DEG), H_MAX = heightAt(40, ANG_MAX * DEG);
+  function feasible(H) {
+    return STEPS.map(function (N) { return { N: N, th: angleFor(N, H) }; })
+      .filter(function (o) { return isFinite(o.th) && o.th >= ANG_MIN * DEG - 1e-9 && o.th <= ANG_MAX * DEG + 1e-9; });
+  }
+  function autoPick(H) {
+    var f = feasible(H); if (!f.length) return null;
+    var ok = f.filter(function (o) { return o.th <= OSHA_MAX * DEG + 1e-9; });
+    return (ok.length ? ok : f)[0].N;
+  }
+  // Everything the readout and the 3D view need for N steps at height H.
+  function pose(N, W, H) {
+    var m = model(N), th = angleFor(N, H), td = [];
+    for (var i = 0; i < N - 1; i++) td.push(m.td0 + i * m.p);
+    td.push(m.tsD);
+    if (N === 4) td = [304.8, 609.6, 914.4, 1219.2];
+    var ox = m.x2 - m.tsD * Math.cos(m.th0), front = ox + m.tsD * Math.cos(th);
+    return {
+      N: N, W: W, H: H, th: th, deg: th / DEG, rise: m.p * Math.sin(th), going: m.p * Math.cos(th),
+      run: front - m.fb, front: front, footBack: m.fb, ox: ox, y0: m.tsTop - m.tsD * Math.sin(m.th0), tsD: m.tsD, td: td,
+      two: N > 20, split: 2 * Math.ceil(N / 4)
+    };
+  }
+  var QTR = ['', '\u00bc', '\u00bd', '\u00be'];
+  function ftIn(mm) {
+    var q = Math.round(mm / IN * 4), f = Math.floor(q / 48), r = q - 48 * f, i = Math.floor(r / 4);
+    return f + "'-" + i + QTR[r % 4] + '"';
+  }
+  function inch(mm) { return (mm / IN).toFixed(2) + '"'; }
+  return { IN: IN, DEG: DEG, OSHA_MAX: OSHA_MAX, LANDING_RISE: LANDING_RISE, H_MIN: H_MIN, H_MAX: H_MAX,
+    feasible: feasible, autoPick: autoPick, pose: pose, ftIn: ftIn, inch: inch, heightAt: heightAt, angleFor: angleFor };
+})();
+
+(function () {
+  var root = document.getElementById('build-3d');
+  if (!root) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var ft = $('c3d-ft'), inch = $('c3d-in'), range = $('c3d-range'), chips = $('c3d-chips'), auto = $('c3d-auto');
+  var IN = ASC.IN, S = { H: 60 * IN, W: 24, N: 8, auto: true }, viewer = null, loading = false;
+
+  range.min = (ASC.H_MIN / IN).toFixed(2); range.max = (ASC.H_MAX / IN).toFixed(2);
+  $('c3d-rangetext').textContent = 'Range ' + ASC.ftIn(ASC.H_MIN) + ' to ' + ASC.ftIn(ASC.H_MAX) + ' (4 to 40 steps, 30\u00b0 to 55\u00b0)';
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function syncInputs(skip) {
+    var q = Math.round(S.H / IN * 4) / 4, f = Math.floor(q / 12), i = Math.round((q - 12 * f) * 4) / 4;
+    if (skip !== 'ft') ft.value = f;
+    if (skip !== 'in') inch.value = i;
+    if (skip !== 'range') range.value = q.toFixed(2);
+  }
+  function setH(mm, skip) {
+    S.H = Math.max(ASC.H_MIN, Math.min(ASC.H_MAX, mm));
+    var f = ASC.feasible(S.H);
+    if (S.auto || !f.some(function (o) { return o.N === S.N; })) {
+      S.N = S.auto ? ASC.autoPick(S.H) : f.reduce(function (a, o) { return Math.abs(o.N - S.N) < Math.abs(a.N - S.N) ? o : a; }, f[0]).N;
+    }
+    syncInputs(skip);
+    render(f);
+  }
+  function render(f) {
+    f = f || ASC.feasible(S.H);
+    chips.innerHTML = f.map(function (o) {
+      var d = o.th / ASC.DEG, on = o.N === S.N;
+      return '<button type="button" data-n="' + o.N + '" aria-pressed="' + on + '"' + (d > ASC.OSHA_MAX + 1e-6 ? ' class="is-steep"' : '') + '>' + o.N + ' <small>' + d.toFixed(1) + '\u00b0</small></button>';
+    }).join('');
+    auto.setAttribute('aria-pressed', String(S.auto));
+    [].forEach.call($('c3d-w').querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-w') === S.W)); });
+    var g = ASC.pose(S.N, S.W, S.H), code = '15AS' + (S.N < 10 ? '0' : '') + S.N + S.W;
+    $('c3d-code').textContent = code;
+    var rows = [
+      ['Steps', S.N + '<em>' + (S.N - 1) + ' treads + top step</em>'],
+      ['Tread width', S.W + '"'],
+      ['Stair angle', g.deg.toFixed(1) + '\u00b0'],
+      ['Height to landing', ASC.ftIn(S.H)],
+      ['Rise per step', ASC.inch(g.rise)],
+      ['Going per step', ASC.inch(g.going)],
+      ['Horizontal run', ASC.ftIn(g.run)],
+      ['Build', g.two ? '2 sections<em>' + g.split + ' + ' + (S.N - g.split) + ' steps, support truss</em>' : 'Single unit']
+    ];
+    $('c3d-facts').innerHTML = rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
+    var st = $('c3d-status'), steep = g.deg > ASC.OSHA_MAX + 1e-6, tall = S.H > ASC.LANDING_RISE + 1, notes = [];
+    if (steep) notes.push('<b>Steeper than OSHA\u2019s stair range.</b> At ' + g.deg.toFixed(1) + '\u00b0 this is over the 30 to 50\u00b0 range in 1926.1052(a)(2). Pick more steps, or ask ATI.');
+    if (tall) notes.push('<b>Plan a landing.</b> Temporary stairs need a landing at every 12 ft or less of vertical rise (OSHA 1926.1052(a)(1)). Ask ATI how to lay this one out.');
+    st.className = 'c3d-status ' + (notes.length ? 'is-warn' : 'is-ok');
+    st.innerHTML = notes.length ? notes.join('<br>') : '<b>Within OSHA\u2019s 30 to 50\u00b0 stair range.</b> ' + g.deg.toFixed(1) + '\u00b0, ' + ASC.inch(g.rise) + ' rise per step.';
+    var msg = ['AdjustaStairs quote request (3D configurator)', 'Model: ' + code + ', ' + S.N + ' steps, ' + S.W + '" wide', 'Height to landing: ' + ASC.ftIn(S.H),
+      'Angle ' + g.deg.toFixed(1) + ' degrees, horizontal run ' + ASC.ftIn(g.run), 'Configured at ' + location.host.replace(/^www\./, '') + location.pathname + '#build-3d'];
+    $('c3d-quote').href = 'contact.html?interest=adjustastairs&message=' + encodeURIComponent(msg.join('\n'));
+    if (viewer) { g.Htext = ASC.ftIn(S.H); viewer.update(g); }
+  }
+
+  function readFtIn() {
+    var f = parseFloat(ft.value), i = parseFloat(inch.value);
+    if (!isFinite(f)) f = 0; if (!isFinite(i)) i = 0;
+    return (f * 12 + i) * IN;
+  }
+  ft.addEventListener('input', function () { setH(readFtIn(), 'ft'); });
+  inch.addEventListener('input', function () { setH(readFtIn(), 'in'); });
+  ft.addEventListener('change', function () { syncInputs(); });
+  inch.addEventListener('change', function () { syncInputs(); });
+  range.addEventListener('input', function () { setH(parseFloat(range.value) * IN, 'range'); });
+  chips.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-n]'); if (!b) return;
+    S.N = +b.getAttribute('data-n'); S.auto = false; render();
+  });
+  auto.addEventListener('click', function () { S.auto = !S.auto; if (S.auto) S.N = ASC.autoPick(S.H); render(); });
+  $('c3d-w').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-w]'); if (!b) return;
+    S.W = +b.getAttribute('data-w'); render();
+  });
+  root.querySelector('.c3d-views').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-view]'); if (!b) return;
+    [].forEach.call(this.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    if (viewer) { viewer._userMoved = false; viewer.setView(b.getAttribute('data-view')); }
+  });
+
+  function loadScript(src) {
+    return new Promise(function (ok, bad) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+  }
+  function open3d() {
+    if (viewer || loading) return;
+    loading = true;
+    var btn = $('c3d-open'); btn.textContent = 'Loading\u2026'; btn.disabled = true;
+    var p = window.THREE ? Promise.resolve() : loadScript('/vendor/three/three.min.js');
+    p.then(function () { return window.THREE.OrbitControls ? null : loadScript('/vendor/three/OrbitControls.js'); })
+      .then(function () { return window.AS3D ? null : loadScript('/js/adjustastairs-3d.js'); })
+      .then(function () {
+        $('c3d-load').remove();
+        viewer = window.AS3D.create($('c3d-canvas'));
+        render();
+        try { if (window.siteTrack) window.siteTrack('calculator_use', { tool: '3d_configurator' }); } catch (e) {}
+      })
+      .catch(function () { btn.disabled = false; btn.textContent = 'Try again'; loading = false; });
+  }
+  $('c3d-open').addEventListener('click', open3d);
+
+  // Can be opened with a height and width, e.g. adjustastair?h3d=10.5&w3d=36#build-3d
+  var q = new URLSearchParams(location.search);
+  if (q.get('h3d')) { var hv = parseFloat(q.get('h3d')); if (isFinite(hv)) S.H = hv * 12 * IN; }
+  if (/^(24|36|48)$/.test(q.get('w3d') || '')) S.W = +q.get('w3d');
+  setH(S.H);
 })();
 </script>
 
