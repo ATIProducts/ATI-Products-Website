@@ -1131,6 +1131,7 @@ body .dn-jump { justify-content: center; margin: 0 !important; padding: 28px 0; 
 }
 /* ══ END SITE THEME ══ */
 </style>
+<style>[data-band-sm]{--band-img:none}</style>
 </head>
 <body>
 <a href="#main-content" style="position:absolute;top:-40px;left:0;background:#005f30;color:white;padding:8px 16px;z-index:9999;font-weight:600;text-decoration:none;" onfocus="this.style.top='0'" onblur="this.style.top='-40px'" aria-label="Skip to main content">Skip to main content</a>
@@ -1207,7 +1208,7 @@ body .dn-jump { justify-content: center; margin: 0 !important; padding: 28px 0; 
   </div>
 
   <!-- Helmet picker -->
-  <div class="pg-photo-wrap" style="--band-img:url('images/9321e10df38c.webp')"><section id="picker" class="asz-section pg-band" aria-labelledby="stz-title">
+  <div class="pg-photo-wrap" data-band-sm="images/9321e10df38c-band-768w.webp" data-band-lg="images/9321e10df38c-band-1200w.webp"><section id="picker" class="asz-section pg-band" aria-labelledby="stz-title">
     <span class="section-label">Pick and Quote</span><h2 class="block-title" id="stz-title" style="margin-bottom:8px;">Which Studson Helmet Do You Need?</h2>
     <p class="asz-intro">Answer two questions, then pick a size and color. The picker shows the matching SHK-1 model and its spec sheet. Choose Request a quote to send it to ATI.</p>
     <div class="asz-layout" id="stz" data-cms-skip>
@@ -1263,7 +1264,7 @@ body .dn-jump { justify-content: center; margin: 0 !important; padding: 28px 0; 
   </section>
 
   <!-- Technology -->
-  <section class="pg-band pg-band-photo" id="technology" style="--band-img:url('images/koroyd-tube-structure.jpg')">
+  <section class="pg-band pg-band-photo" id="technology" data-band-sm="images/koroyd-tube-structure-band-768w.webp" data-band-lg="images/koroyd-tube-structure-band-800w.webp">
     <span class="section-label">Technology</span><h2 class="block-title reveal" style="margin-bottom:8px;">What Are Koroyd and twICEme?</h2>
     <p>Koroyd is a welded tube structure inside the helmet that crumples instantly and consistently on impact, absorbing force in a controlled way so less energy reaches the head. twICEme is an NFC chip built into the helmet that stores emergency contacts and critical information for first responders.</p>
     <div class="adz-feats adz-feats-dark">
@@ -1296,7 +1297,7 @@ body .dn-jump { justify-content: center; margin: 0 !important; padding: 28px 0; 
   </section>
 
   <!-- Rules -->
-  <section class="pg-band pg-band-photo" id="rules" style="--band-img:url('images/9de0776421f6.webp')">
+  <section class="pg-band pg-band-photo" id="rules" data-band-sm="images/9de0776421f6-band-768w.webp" data-band-lg="images/9de0776421f6-band-1200w.webp">
     <span class="section-label">Type and Class</span><h2 class="block-title reveal" style="margin-bottom:8px;">What Do Type II, Class C and Class E Mean?</h2>
     <p style="font-size:16px;color:#5e6876;line-height:1.75;margin-bottom:18px;">On construction sites, <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926.100" target="_blank" rel="noopener noreferrer" style="color:#00703a;text-decoration:underline;">OSHA 1926.100</a> requires head protection wherever there is a possible danger of head injury from impact, falling or flying objects, or electrical shock. In general industry, <a href="https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.135" target="_blank" rel="noopener noreferrer" style="color:#00703a;text-decoration:underline;">OSHA 1910.135</a> requires helmets that meet ANSI Z89.1.</p>
     <div class="stz-rules">
@@ -1630,5 +1631,13 @@ var STZ = (function () {
     sub.hidden = !o; mb.setAttribute('aria-expanded', String(o));
   });
 })();
+</script>
+<script>
+/* Band photos load only as they come near the screen, small ones on phones. */
+(function(){var els=document.querySelectorAll('[data-band-sm]');if(!els.length)return;
+function show(el){var src=window.innerWidth<=800?el.getAttribute('data-band-sm'):el.getAttribute('data-band-lg');el.style.setProperty('--band-img','url("'+src+'")');}
+if(!('IntersectionObserver' in window)){els.forEach(show);return;}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){show(e.target);io.unobserve(e.target);}});},{rootMargin:'600px 0px'});
+els.forEach(function(el){io.observe(el);});})();
 </script>
 </body></html>
