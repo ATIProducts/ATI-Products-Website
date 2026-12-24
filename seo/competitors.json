@@ -1220,8 +1220,8 @@
     "geo": 52
    },
    "speed": {
-    "perf": 83,
-    "lcp": 2881.0123891460576
+    "perf": 87,
+    "lcp": 2927.0213498752055
    },
    "speedError": "",
    "facts": {
@@ -1348,7 +1348,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 83. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 87. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -1479,7 +1479,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-21T14:59:37.728Z"
+   "at": "2026-12-24T14:59:37.838Z"
   },
   "https://www.uscargocontrol.com": {
    "origin": "https://www.uscargocontrol.com",
@@ -2281,8 +2281,8 @@
     "geo": 56
    },
    "speed": {
-    "perf": 92,
-    "lcp": 1811
+    "perf": 91,
+    "lcp": 2243.5
    },
    "speedError": "",
    "facts": {
@@ -2293,7 +2293,7 @@
      "ContactPoint",
      "PostalAddress"
     ],
-    "sitemapPages": 456,
+    "sitemapPages": 455,
     "llms": true,
     "aiBots": true,
     "https": true
@@ -2532,7 +2532,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-21T14:59:41.233Z"
+   "at": "2026-12-24T14:59:39.130Z"
   },
   "https://upsideinnovations.com": {
    "origin": "https://upsideinnovations.com",
@@ -2543,8 +2543,8 @@
     "geo": 78
    },
    "speed": {
-    "perf": 74,
-    "lcp": 2351.003990482537
+    "perf": 70,
+    "lcp": 2572.007844920928
    },
    "speedError": "",
    "facts": {
@@ -2670,7 +2670,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 74. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 70. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -2801,7 +2801,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-21T14:59:54.767Z"
+   "at": "2026-12-24T14:59:56.035Z"
   }
  },
  "discovery": {
