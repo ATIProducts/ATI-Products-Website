@@ -17,10 +17,10 @@
   "errors": []
  },
  "cron": {
-  "at": "2026-12-23T13:26:00.710Z",
+  "at": "2026-12-24T13:26:00.604Z",
   "steps": [
    "index: 33 checked",
-   "pagespeed: /fortress-osha-stair-system, /choosingtemporaryroofaccess, /osha-industrial-stair-requirements"
+   "pagespeed: /crmreplacementforcontractors, /blog, /debris-netting"
   ],
   "ok": true
  }
