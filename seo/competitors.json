@@ -955,8 +955,8 @@
     "geo": 52
    },
    "speed": {
-    "perf": 67,
-    "lcp": 6081.0136867652245
+    "perf": 47,
+    "lcp": 5635.516622086519
    },
    "speedError": "",
    "facts": {
@@ -1078,7 +1078,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 67. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 47. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -1209,7 +1209,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-22T14:59:36.295Z"
+   "at": "2026-12-25T14:59:49.046Z"
   },
   "https://www.saferack.com": {
    "origin": "https://www.saferack.com",
@@ -1485,13 +1485,13 @@
    "origin": "https://www.uscargocontrol.com",
    "title": "Ratchet Straps, Tie Down Straps, E Track Tie Downs, Cargo Straps - U.S &ndash; US Cargo Control",
    "scores": {
-    "seo": 75,
+    "seo": 84,
     "aeo": 55,
     "geo": 56
    },
    "speed": {
-    "perf": 89,
-    "lcp": 3301.015161402122
+    "perf": 90,
+    "lcp": 3151.0124540606603
    },
    "speedError": "",
    "facts": {
@@ -1612,8 +1612,8 @@
      "pillar": "SEO",
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
-     "pass": false,
-     "fix": "Mobile PageSpeed is 89. Check the largest photos and anything that loads before the page shows."
+     "pass": true,
+     "fix": ""
     },
     {
      "id": "basics",
@@ -1744,7 +1744,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-22T14:59:40.626Z"
+   "at": "2026-12-25T14:59:39.719Z"
   },
   "https://www.fastenersplus.com": {
    "origin": "https://www.fastenersplus.com",
@@ -2021,7 +2021,7 @@
    },
    "speed": {
     "perf": 63,
-    "lcp": 7052.0568157372245
+    "lcp": 7231.054591415557
    },
    "speedError": "",
    "facts": {
@@ -2270,7 +2270,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-22T14:59:36.561Z"
+   "at": "2026-12-25T14:59:37.189Z"
   },
   "https://www.usnetting.com": {
    "origin": "https://www.usnetting.com",
