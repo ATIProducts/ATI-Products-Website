@@ -1,12 +1,12 @@
 {
  "pagespeed": {
-  "at": "2026-12-25T13:26:13.213Z",
+  "at": "2026-12-26T13:26:15.573Z",
   "by": "Daily check",
   "strategy": "mobile",
   "pages": [
-   "/catch-fan-systems",
-   "/marketingchannelsforservicebusinesses",
-   "/affiliates"
+   "/",
+   "/used-scaffolding",
+   "/about"
   ],
   "errors": []
  },
