@@ -17,10 +17,10 @@
   "errors": []
  },
  "cron": {
-  "at": "2026-12-25T13:26:00.598Z",
+  "at": "2026-12-26T13:26:00.592Z",
   "steps": [
    "index: 33 checked",
-   "pagespeed: /catch-fan-systems, /marketingchannelsforservicebusinesses, /affiliates"
+   "pagespeed: /, /used-scaffolding, /about"
   ],
   "ok": true
  }
