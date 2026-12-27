@@ -1220,8 +1220,8 @@
     "geo": 52
    },
    "speed": {
-    "perf": 87,
-    "lcp": 2927.0213498752055
+    "perf": 88,
+    "lcp": 2927.0138917738386
    },
    "speedError": "",
    "facts": {
@@ -1348,7 +1348,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 87. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 88. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -1479,7 +1479,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-24T14:59:37.838Z"
+   "at": "2026-12-27T14:59:35.713Z"
   },
   "https://www.uscargocontrol.com": {
    "origin": "https://www.uscargocontrol.com",
@@ -2281,8 +2281,8 @@
     "geo": 56
    },
    "speed": {
-    "perf": 91,
-    "lcp": 2243.5
+    "perf": 96,
+    "lcp": 2514
    },
    "speedError": "",
    "facts": {
@@ -2532,19 +2532,19 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-24T14:59:39.130Z"
+   "at": "2026-12-27T14:59:34.791Z"
   },
   "https://upsideinnovations.com": {
    "origin": "https://upsideinnovations.com",
    "title": "Upside - ADA Ramps | Metal Stairs | Work Platforms | Canopies",
    "scores": {
-    "seo": 84,
+    "seo": 93,
     "aeo": 49,
     "geo": 78
    },
    "speed": {
-    "perf": 70,
-    "lcp": 2572.007844920928
+    "perf": 90,
+    "lcp": 2365.5074540094183
    },
    "speedError": "",
    "facts": {
@@ -2646,7 +2646,7 @@
      "label": "Every photo has a description (alt text)",
      "weight": 6,
      "pass": false,
-     "fix": "26 photo(s) have no description. Describe each one in the editor so Google and screen readers understand it."
+     "fix": "25 photo(s) have no description. Describe each one in the editor so Google and screen readers understand it."
     },
     {
      "id": "social",
@@ -2669,8 +2669,8 @@
      "pillar": "SEO",
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
-     "pass": false,
-     "fix": "Mobile PageSpeed is 70. Check the largest photos and anything that loads before the page shows."
+     "pass": true,
+     "fix": ""
     },
     {
      "id": "basics",
@@ -2801,7 +2801,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-24T14:59:56.035Z"
+   "at": "2026-12-27T14:59:41.343Z"
   }
  },
  "discovery": {
