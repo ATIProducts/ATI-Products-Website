@@ -10,6 +10,14 @@
 // POST { action: "track", keyword } / { action: "untrack", keyword }
 // POST { action: "settings", gaMeasurementId, gaPropertyId }
 // GET  ?task=cron       Vercel's daily run (needs CRON_SECRET)
+//
+// Get Listed (anyone logged in, editors too; see lib/listings.js):
+// GET  ?view=listings
+// POST { action: "listings-update", id, patch }   status, listing link, login, notes
+// POST { action: "listings-kit", kit }            the details every listing uses
+// POST { action: "listings-dr", value, date }     Domain Rating, typed in by hand
+// POST { action: "listings-add", site }           a site that isn't on the list yet
+// POST { action: "listings-check", ids }          open listings and look for our link
 
 const { requireAuth } = require('../lib/requireAuth');
 const { getManifest } = require('../lib/manifest');
@@ -18,6 +26,7 @@ const { SITE_URL } = require('../lib/site');
 const audit = require('../lib/seoAudit');
 const google = require('../lib/google');
 const store = require('../lib/seoStore');
+const listings = require('../lib/listings');
 
 // Where pages are read from. Normally the live site, the same thing Google sees.
 const FETCH_BASE = String(process.env.SEO_FETCH_BASE || SITE_URL).replace(/\/+$/, '');
@@ -545,13 +554,16 @@ async function cronCompetitors(req, res) {
     .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))
     .slice(0, 3)
     .map((x) => x.u);
+  // The Get Listed links are checked at the same time (up to 8 a day).
+  const listingRun = listings.checkDue(8).catch((e) => ({ error: e.message }));
   const out = await Promise.allSettled(stale.map((u) => checkSite(u, true)));
   const fresh = {};
   out.forEach((r, i) => { if (r.status === 'fulfilled') fresh[stale[i]] = r.value; });
   if (Object.keys(fresh).length) {
     await store.update('competitors', (cur) => Object.assign(cur, { results: Object.assign({}, cur.results, fresh) }), 'Daily competitor check').catch(() => {});
   }
-  res.status(200).json({ at: new Date().toISOString(), checked: Object.keys(fresh), failed: stale.filter((u) => !fresh[u]) });
+  const lr = await listingRun;
+  res.status(200).json({ at: new Date().toISOString(), checked: Object.keys(fresh), failed: stale.filter((u) => !fresh[u]), listings: lr.error ? 'failed: ' + lr.error : (lr.checked || []).length });
 }
 
 // ---------- competitors (admin Competitors tab) ----------
@@ -803,8 +815,32 @@ const admin = requireAuth(async (req, res) => {
   }
 }, { role: 'admin' });
 
+// Get Listed is for the whole team, not only admins.
+const team = requireAuth(async (req, res) => {
+  try {
+    if (req.method === 'GET') return res.status(200).json(await listings.view());
+    const body = req.body || {};
+    if (body.action === 'listings-update') return res.status(200).json(await listings.updateSite(body, req.user));
+    if (body.action === 'listings-kit') return res.status(200).json(await listings.saveKit(body, req.user));
+    if (body.action === 'listings-dr') return res.status(200).json(await listings.saveDr(body, req.user));
+    if (body.action === 'listings-add') return res.status(200).json(await listings.addSite(body, req.user));
+    if (body.action === 'listings-check') {
+      const ids = (Array.isArray(body.ids) ? body.ids : []).map(String).slice(0, 8);
+      return res.status(200).json(ids.length ? await listings.checkSites(ids, req.user.name || req.user.username) : await listings.checkDue(8));
+    }
+    return res.status(400).json({ error: 'Unknown action.' });
+  } catch (e) {
+    res.status(e.status && e.status < 600 ? e.status : 500).json({ error: e.expose ? e.message : `Something went wrong: ${e.message}` });
+  }
+});
+
 module.exports = async (req, res) => {
   if (req.query && req.query.task === 'cron') return cron(req, res);
+  if (req.query && req.query.view === 'listings') return team(req, res);
+  if (req.method === 'POST') {
+    if (typeof req.body === 'string') { try { req.body = JSON.parse(req.body || '{}'); } catch (e) { req.body = {}; } }
+    if (req.body && /^listings-/.test(String(req.body.action || ''))) return team(req, res);
+  }
   if (req.query && req.query.task === 'cron-competitors') return cronCompetitors(req, res);
   return admin(req, res);
 };
