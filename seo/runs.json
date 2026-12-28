@@ -17,10 +17,10 @@
   "errors": []
  },
  "cron": {
-  "at": "2026-12-27T13:26:00.665Z",
+  "at": "2026-12-28T13:26:00.662Z",
   "steps": [
    "index: 33 checked",
-   "pagespeed: /googleadsmanagement, /marketinghub, /contact"
+   "pagespeed: /leadgeneration, /website-design-for-contractors, /offerings"
   ],
   "ok": true
  }
