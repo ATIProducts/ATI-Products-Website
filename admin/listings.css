@@ -87,6 +87,18 @@
 .gl-paid { color:var(--sd-orange); }
 .gl-xs-only { display:none; }
 .gl-linkcell { white-space:nowrap; }
+.gl-today { margin:10px 0 0; font-size:14px; color:var(--sd-ink); line-height:1.55; }
+.gl-info-bar { background:#eef6f1; color:#0b4a2b; }
+.gl-rate-col { width:84px; }
+.gl-rate-in { width:64px; padding:6px 8px; border:1px dashed var(--sd-border); border-radius:7px; font:inherit; font-size:14px; font-weight:700; text-align:right; background:#fff; color:var(--sd-muted); -moz-appearance:textfield; }
+.gl-rate-in::-webkit-outer-spin-button, .gl-rate-in::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+.gl-rate-in::placeholder { font-weight:500; color:var(--sd-muted); }
+.gl-rate-in.is-strong { border:1px solid #9cc5ad; background:#eef6f1; color:var(--sd-green); }
+.gl-rate-in.is-weak { border-style:solid; color:var(--sd-mid); }
+.gl-rate-filter { width:auto; }
+.gl-chips span.strong { background:#eef6f1; color:var(--sd-green); border-color:#9cc5ad; }
+.gl-chips span.weak { color:var(--sd-mid); }
+.gl-nowrap { white-space:nowrap; }
 .gl-empty-row { text-align:center; color:var(--sd-muted); padding:26px !important; }
 
 /* expanded row */

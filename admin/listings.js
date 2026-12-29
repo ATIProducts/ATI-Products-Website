@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  var S = { data: null, err: null, tab: 'todo', q: '', free: false, sort: { key: 'n', dir: 'asc' },
+  var S = { data: null, err: null, tab: 'todo', q: '', free: false, rate: 'any', sort: { key: 'priority', dir: 'asc' },
     open: {}, draft: {}, busy: {}, msg: '', kitOpen: false, kitDraft: null, addOpen: false, addDraft: {}, more: null, showAllWaiting: false };
   var root = null;
 
@@ -20,6 +20,9 @@
   var EFFORT_ORDER = { easy: 0, medium: 1, hard: 2 };
   var LINK = { followed: 'Followed', nofollow: 'Nofollow', missing: 'Link not found', gone: 'Page gone', blocked: 'Couldn\u2019t check' };
   var LINK_ORDER = { followed: 0, nofollow: 1, missing: 2, blocked: 3, gone: 4 };
+  // Our rule (the team's, from the Dec 29 call): a link moves the Domain Rating
+  // only when it's followed and the site is rated 50 or more.
+  var STRONG = 50;
   var TABS = [['todo', 'To do'], ['sent', 'Sent in'], ['live', 'Live'], ['later', 'Later'], ['skipped', 'Skipped'], ['all', 'All']];
   var TYPES = ['Business directory', 'Industrial directory', 'Construction network', 'Map listing', 'Business registry', 'Social profile', 'Press', 'Association', 'Supplier', 'Our own site'];
 
@@ -87,13 +90,33 @@
     if (!c) return 'gl-na';
     return c.result === 'followed' ? 'gl-good' : c.result === 'nofollow' ? 'gl-warn' : 'gl-bad';
   }
+  function rating(id) { var r = st(id).rating; return r === '' || r == null ? null : Number(r); }
+  function strong(id) { var r = rating(id); return r != null && r >= STRONG; }
   function counts() {
-    var c = { todo: 0, sent: 0, live: 0, later: 0, skipped: 0, all: 0, followed: 0, nofollow: 0, liveOther: 0 };
+    var c = { todo: 0, sent: 0, live: 0, later: 0, skipped: 0, all: 0, followed: 0, nofollow: 0, liveOther: 0, count: 0, followedWeak: 0, unrated: 0, strongTodo: 0 };
     sites().forEach(function (s) {
       var k = status(s.id); c[k]++; c.all++;
-      if (k === 'live') { var r = (checkOf(s.id) || {}).result; if (r === 'followed') c.followed++; else if (r === 'nofollow') c.nofollow++; else c.liveOther++; }
+      if (k !== 'skipped' && rating(s.id) == null) c.unrated++;
+      if ((k === 'todo' || k === 'later') && strong(s.id)) c.strongTodo++;
+      if (k === 'live') {
+        var r = (checkOf(s.id) || {}).result;
+        if (r === 'followed') { c.followed++; if (strong(s.id)) c.count++; else c.followedWeak++; }
+        else if (r === 'nofollow') c.nofollow++; else c.liveOther++;
+      }
     });
     return c;
+  }
+  // One site a day: the strongest 50+ site still to do (easiest first on a tie).
+  function todaysPick() {
+    var list = sites().filter(function (s) { return status(s.id) === 'todo' && strong(s.id); })
+      .sort(function (a, b) { return (rating(b.id) - rating(a.id)) || (EFFORT_ORDER[a.effort] - EFFORT_ORDER[b.effort]) || (a.n - b.n); });
+    var t = new Date().toDateString(), doneToday = null;
+    sites().forEach(function (s) {
+      (st(s.id).history || []).forEach(function (h) {
+        if (!doneToday && h.by !== 'Daily check' && h.changes && h.changes.status && h.changes.status[1] === 'sent' && new Date(h.at).toDateString() === t && strong(s.id)) doneToday = s;
+      });
+    });
+    return { next: list[0] || null, done: doneToday };
   }
 
   // ---------- saving ----------
@@ -167,16 +190,16 @@
     var total = Math.max(1, c.all - c.skipped);
     function seg(n, cls) { return n ? el('i', { class: cls, style: 'width:' + (100 * n / total) + '%' }, []) : null; }
     return el('div', { class: 'gl-box' }, [
-      el('p', { class: 'gl-box-h' }, ['Links found']),
-      el('p', { class: 'gl-big' }, [String(c.followed), el('span', {}, ['followed, of ' + c.live + ' live'])]),
-      el('div', { class: 'gl-bar', 'aria-hidden': 'true' }, [seg(c.followed, 'f'), seg(c.nofollow + c.liveOther, 'n'), seg(c.sent, 's'), seg(c.todo, 't')]),
+      el('p', { class: 'gl-box-h' }, ['Links that count']),
+      el('p', { class: 'gl-big' }, [String(c.count), el('span', {}, ['of ' + c.live + ' live'])]),
+      el('div', { class: 'gl-bar', 'aria-hidden': 'true' }, [seg(c.count, 'f'), seg(c.followedWeak + c.nofollow + c.liveOther, 'n'), seg(c.sent, 's'), seg(c.todo, 't')]),
       el('ul', { class: 'gl-legend' }, [
-        el('li', {}, [el('i', { class: 'f' }, []), el('b', {}, [String(c.followed)]), ' followed: these are the links that raise the rating']),
-        el('li', {}, [el('i', { class: 'n' }, []), el('b', {}, [String(c.nofollow + c.liveOther)]), ' live but nofollow or not confirmed yet']),
+        el('li', {}, [el('i', { class: 'f' }, []), el('b', {}, [String(c.count)]), ' followed, from sites rated ' + STRONG + '+: these move the rating']),
+        el('li', {}, [el('i', { class: 'n' }, []), el('b', {}, [String(c.followedWeak + c.nofollow + c.liveOther)]), ' other live: under ' + STRONG + ', not rated yet, nofollow or not confirmed']),
         el('li', {}, [el('i', { class: 's' }, []), el('b', {}, [String(c.sent)]), ' sent in, waiting for the site']),
         el('li', {}, [el('i', { class: 't' }, []), el('b', {}, [String(c.todo)]), ' still to do']),
       ]),
-      el('p', { class: 'gl-sub' }, ['A link counts most when it\u2019s followed and the site is strong. Every day the page opens each listing and looks for our link.']),
+      el('p', { class: 'gl-sub' }, ['A link counts when it\u2019s followed and comes from a site rated ' + STRONG + ' or more. Links from weaker sites are fine to keep, but they don\u2019t move the rating, so do the ' + STRONG + '+ sites first.']),
     ]);
   }
 
@@ -198,6 +221,14 @@
     ]);
   }
 
+  function todayLine(c) {
+    var p = todaysPick();
+    function link(s) { return el('button', { class: 'gl-link gl-strong', type: 'button', onClick: function () { openRow(s.id); } }, [s.name]); }
+    if (p.done) return el('p', { class: 'gl-today' }, ['\u2713 Today\u2019s site is done: ', link(p.done), p.next ? [' \u00b7 Next up: ', link(p.next), ' (rated ' + rating(p.next.id) + ')'] : null].flat());
+    if (p.next) return el('p', { class: 'gl-today' }, ['Today\u2019s site: ', link(p.next), ' (rated ' + rating(p.next.id) + ', ' + EFFORT[p.next.effort].toLowerCase() + ', about ' + p.next.minutes + ' min). One a day, only sites rated ' + STRONG + '+.']);
+    return el('p', { class: 'gl-today' }, [c.unrated ? 'No site rated ' + STRONG + '+ is waiting. ' + c.unrated + ' site' + (c.unrated === 1 ? ' has' : 's have') + ' no rating yet: add them in the Rating column so the page can pick today\u2019s site.' : 'Every site rated ' + STRONG + '+ is done. Add more strong sites with "+ Add a site".']);
+  }
+
   function priority(c) {
     var live = sites().filter(function (s) { return status(s.id) === 'live'; })
       .sort(function (a, b) { return (st(b.id).liveAt || '') < (st(a.id).liveAt || '') ? -1 : 1; });
@@ -209,7 +240,8 @@
     return el('section', { class: 'gl-prio' }, [
       el('div', { class: 'gl-prio-h' }, [
         el('div', {}, [el('p', { class: 'gl-eyebrow' }, ['Priority #1']), el('h2', {}, ['Raising our Domain Rating']),
-          el('p', { class: 'gl-lead' }, ['More strong sites linking to ati-products.com raises our Domain Rating, and with it how high our pages rank on Google.'])]),
+          el('p', { class: 'gl-lead' }, ['More strong sites linking to ati-products.com raises our Domain Rating, and with it how high our pages rank on Google.']),
+          todayLine(c)]),
         el('div', { class: 'gl-prio-act' }, [
           el('button', { class: 'sd-btn', type: 'button', disabled: S.busy.check || null, onClick: function () { checkNow(); } }, [S.busy.check ? 'Checking\u2026' : '\u21bb Check links now']),
           el('p', { class: 'gl-sub' }, ['Checked every day' + (S.data.lastCheck ? ' \u00b7 last ' + when(S.data.lastCheck) : '')]),
@@ -312,6 +344,10 @@
       var k = status(s.id);
       if (S.tab !== 'all' && k !== S.tab) return false;
       if (S.free && !(s.cost === 'free' || s.cost === 'free-extras')) return false;
+      var r = rating(s.id);
+      if (S.rate === 'strong' && !(r != null && r >= STRONG)) return false;
+      if (S.rate === 'weak' && !(r != null && r < STRONG)) return false;
+      if (S.rate === 'none' && r != null) return false;
       if (q && (s.name + ' ' + (s.domain || '') + ' ' + s.type).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
@@ -322,6 +358,10 @@
       if (key === 'effort') return EFFORT_ORDER[s.effort];
       if (key === 'cost') return COST_ORDER[s.cost];
       if (key === 'minutes') return s.minutes || 0;
+      if (key === 'rating') { var r = rating(s.id); return r == null ? -1 : r; }
+      // Priority: 50+ sites, strongest first; then sites not rated yet, in
+      // list order; then sites under 50.
+      if (key === 'priority') { var p = rating(s.id); return p == null ? 2000 + s.n : p >= STRONG ? 1000 - p : 3000 - p; }
       if (key === 'link') { var c = checkOf(s.id); return c ? LINK_ORDER[c.result] : st(s.id).listingUrl ? 5 : 6; }
       return s.n;
     }
@@ -364,9 +404,10 @@
       ]) : null,
     ]);
     var later = el('input', { class: 'sd-input gl-date', type: 'date', value: plusDays(14), 'aria-label': 'Park until' }, []);
-    return el('tr', { class: 'gl-detail' }, [el('td', { colspan: '8' }, [el('div', { class: 'gl-detail-in' }, [
+    return el('tr', { class: 'gl-detail' }, [el('td', { colspan: '9' }, [el('div', { class: 'gl-detail-in' }, [
       el('div', { class: 'gl-chips' }, [
         el('span', {}, [s.type]), el('span', { class: s.cost === 'paid' ? 'paid' : null }, [COST[s.cost]]),
+        el('span', { class: rating(s.id) == null ? null : strong(s.id) ? 'strong' : 'weak' }, [rating(s.id) == null ? 'Not rated yet' : 'Rated ' + rating(s.id) + (strong(s.id) ? '' : ': under ' + STRONG + ', won\u2019t move our rating')]),
         el('span', {}, ['About ' + s.minutes + ' min']), el('span', {}, [EFFORT[s.effort]]),
         el('span', { class: linkClass(s.id) }, ['Link: ' + linkLabel(s.id).toLowerCase()]),
       ]),
@@ -393,12 +434,13 @@
         input('login', 'Account login', 'the username or email used'),
         input('signInUrl', 'Sign-in page', 'https://\u2026'),
         input('passwordWhere', 'Password kept in', 'e.g. office password manager', 'Where to find it, never the password itself.'),
+        input('rating', 'Domain Rating (0 to 100)', 'e.g. 93', 'The site\u2019s own rating, from Ahrefs\u2019 free checker. ' + STRONG + ' or more is what counts.' + (x.ratingDate ? ' Entered ' + day(x.ratingDate) + (x.ratingBy ? ' by ' + x.ratingBy : '') + '.' : '')),
         input('notes', 'Notes', '', '', true),
       ]),
       el('div', { class: 'gl-actions' }, [
         el('button', { class: 'sd-btn sd-btn-primary', type: 'button', disabled: busy || null, onClick: function () {
           var patch = {};
-          ['listingUrl', 'login', 'signInUrl', 'passwordWhere', 'notes'].forEach(function (f) { if (f in d) patch[f] = d[f]; });
+          ['listingUrl', 'login', 'signInUrl', 'passwordWhere', 'rating', 'notes'].forEach(function (f) { if (f in d) patch[f] = d[f]; });
           if (!Object.keys(patch).length) { flash('Nothing changed.'); return; }
           save(s.id, patch, function () { delete S.draft[s.id]; flash('Saved.'); });
         } }, [busy ? 'Saving\u2026' : 'Save listing and account']),
@@ -407,13 +449,41 @@
         el('h4', { class: 'gl-h4' }, ['History']),
         el('ul', {}, x.history.map(function (h) {
           var ch = h.changes ? Object.keys(h.changes).map(function (f) {
-            var lab = { status: 'Status', listingUrl: 'Link to our listing', login: 'Account login', signInUrl: 'Sign-in page', passwordWhere: 'Where the password is kept', notes: 'Notes', laterUntil: 'Parked until' }[f] || f;
+            var lab = { status: 'Status', listingUrl: 'Link to our listing', login: 'Account login', signInUrl: 'Sign-in page', passwordWhere: 'Where the password is kept', notes: 'Notes', laterUntil: 'Parked until', rating: 'Domain Rating' }[f] || f;
             return el('li', {}, [lab + ': ' + (h.changes[f][0] || 'empty') + ' \u2192 ' + (h.changes[f][1] || 'empty')]);
           }) : [];
           return el('li', {}, [el('p', {}, [el('b', {}, [h.by]), ' ' + h.action, el('span', { class: 'gl-sub' }, [' \u00b7 ' + when(h.at)])]), ch.length ? el('ul', { class: 'gl-changes' }, ch) : null]);
         })),
       ]) : null,
     ])])]);
+  }
+
+  // The rating is typed straight into the table: type it and press Enter or Tab.
+  function rateCell(s) {
+    var r = rating(s.id);
+    var i = el('input', { class: 'gl-rate-in' + (r == null ? '' : r >= STRONG ? ' is-strong' : ' is-weak'), id: 'gl-rate-' + s.id, type: 'number', min: '0', max: '100', inputmode: 'numeric',
+      placeholder: 'Add', value: r == null ? '' : String(r), 'aria-label': 'Domain Rating for ' + s.name,
+      title: r == null ? 'Not rated yet. Look it up on Ahrefs\u2019 free checker.' : r >= STRONG ? 'Rated ' + STRONG + '+: a followed link here counts.' : 'Under ' + STRONG + ': won\u2019t move our rating.' }, []);
+    var committed = false;
+    function commit() {
+      if (committed) return false;
+      var v = i.value.trim();
+      if (v === (r == null ? '' : String(r))) return false;
+      committed = true;
+      save(s.id, { rating: v });
+      return true;
+    }
+    i.addEventListener('change', commit);
+    // Enter or Tab saves and moves down to the next site's rating box.
+    i.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && !(e.key === 'Tab' && !e.shiftKey)) return;
+      var all = [].slice.call(document.querySelectorAll('.gl-rate-in')), nx = all[all.indexOf(i) + 1];
+      if (!nx) { if (e.key === 'Enter') i.blur(); return; }
+      e.preventDefault();
+      S.focusNext = nx.id;
+      if (!commit()) { S.focusNext = null; nx.focus(); }
+    });
+    return el('td', { class: 'num gl-rate-col' }, [i]);
   }
 
   function table(c) {
@@ -432,22 +502,24 @@
         el('td', {}, [el('button', { class: 'gl-name', type: 'button', onClick: function () { S.open[s.id] = !open; draw(); } }, [s.name]), s.domain ? el('span', { class: 'gl-domain' }, [s.domain]) : null,
           el('span', { class: 'gl-domain gl-xs-only' + (s.cost === 'paid' ? ' gl-paid' : '') }, [COST[s.cost] + ' \u00b7 ' + EFFORT[s.effort]]),
           S.tab === 'all' ? el('span', { class: 'gl-status' }, [{ todo: 'To do', sent: 'Sent in', live: 'Live', later: 'Later', skipped: 'Skipped' }[status(s.id)]]) : null,
-          x.status === 'later' && status(s.id) === 'todo' ? el('span', { class: 'gl-status' }, ['Back from later']) : null]),
+          x.status === 'later' && status(s.id) === 'todo' ? el('span', { class: 'gl-status' }, ['Back from later']) : null,
+          rating(s.id) != null && rating(s.id) < STRONG && status(s.id) === 'todo' ? el('span', { class: 'gl-status' }, ['Under ' + STRONG + ': low value']) : null]),
+        rateCell(s),
         el('td', { class: 'gl-hide-sm' }, [s.type]),
         el('td', { class: 'gl-hide-sm' }, [EFFORT[s.effort]]),
         el('td', { class: 'gl-hide-xs' + (s.cost === 'paid' ? ' gl-paid' : '') }, [COST[s.cost]]),
-        el('td', { class: 'num gl-hide-sm' }, [String(s.minutes)]),
+        el('td', { class: 'num gl-hide-sm gl-nowrap' }, [s.minutes + ' min']),
         el('td', { class: 'gl-linkcell ' + linkClass(s.id) }, [linkLabel(s.id)]),
         el('td', { class: 'gl-hide-sm gl-note' }, [x.notes ? x.notes.slice(0, 60) + (x.notes.length > 60 ? '\u2026' : '') : '']),
       ]));
       if (open) body.appendChild(detail(s));
     });
-    if (!list.length) body.appendChild(el('tr', {}, [el('td', { colspan: '8', class: 'gl-empty-row' }, [S.q || S.free ? 'No sites match.' : S.tab === 'todo' ? 'Nothing left to do. Add another site below.' : 'None here yet.'])]));
+    if (!list.length) body.appendChild(el('tr', {}, [el('td', { colspan: '9', class: 'gl-empty-row' }, [S.q || S.free ? 'No sites match.' : S.tab === 'todo' ? 'Nothing left to do. Add another site below.' : 'None here yet.'])]));
 
     return el('section', { class: 'sd-card gl-table-card' }, [
       el('div', { class: 'sd-card-h' }, [
         el('div', {}, [el('h2', { class: 'gl-h2' }, ['Sites ', el('span', { class: 'gl-count' }, ['(' + list.length + ')'])]),
-          el('p', { class: 'sd-note' }, ['Press a row for what the site asks for, the steps and the buttons. Easy sites are a form and a confirmation email; the ones lower down take a phone call or someone\u2019s approval. Live sites are checked for our link every day.'])]),
+          el('p', { class: 'sd-note' }, ['Press a row for what the site asks for, the steps and the buttons. Rating is the site\u2019s own Domain Rating (0 to 100): sites rated ' + STRONG + '+ are listed first, then sites not rated yet, then the rest. Time is about how long the listing takes. Live sites are checked for our link every day.'])]),
         el('button', { class: 'sd-btn sd-btn-sm', type: 'button', onClick: function () { S.addOpen = !S.addOpen; draw(); } }, [S.addOpen ? 'Close' : '+ Add a site']),
       ]),
       S.addOpen ? addForm() : null,
@@ -456,10 +528,12 @@
           return el('button', { type: 'button', role: 'tab', class: 'gl-tab' + (S.tab === t[0] ? ' on' : ''), 'aria-selected': String(S.tab === t[0]), onClick: function () { S.tab = t[0]; draw(); } }, [t[1] + ' (' + c[t[0]] + ')']);
         })),
         search,
+        el('select', { class: 'sd-select gl-rate-filter', 'aria-label': 'Domain Rating', onChange: function (e) { S.rate = e.target.value; draw(); } },
+          [['any', 'Any rating'], ['strong', 'Rated ' + STRONG + '+'], ['none', 'Not rated yet'], ['weak', 'Under ' + STRONG]].map(function (o) { return el('option', { value: o[0], selected: S.rate === o[0] || null }, [o[1]]); })),
         el('label', { class: 'gl-check-lbl' }, [el('input', { type: 'checkbox', checked: S.free || null, onChange: function (e) { S.free = e.target.checked; draw(); } }, []), ' Free only']),
       ]),
       el('div', { class: 'gl-scroll' }, [el('table', { class: 'gl-tbl' }, [
-        el('thead', {}, [el('tr', {}, [th('n', '#', 'gl-n'), th('name', 'Site'), th('type', 'Type', 'gl-hide-sm'), th('effort', 'Effort', 'gl-hide-sm'), th('cost', 'Cost', 'gl-hide-xs'), th('minutes', 'Minutes', 'num gl-hide-sm'), th('link', 'Link'), el('th', { scope: 'col', class: 'gl-hide-sm gl-th-plain' }, ['Notes'])])]),
+        el('thead', {}, [el('tr', {}, [th('n', '#', 'gl-n'), th('name', 'Site'), th('rating', 'Rating', 'num gl-rate-col'), th('type', 'Type', 'gl-hide-sm'), th('effort', 'Effort', 'gl-hide-sm'), th('cost', 'Cost', 'gl-hide-xs'), th('minutes', 'Time', 'num gl-hide-sm'), th('link', 'Link'), el('th', { scope: 'col', class: 'gl-hide-sm gl-th-plain' }, ['Notes'])])]),
         body,
       ])]),
     ]);
@@ -481,6 +555,7 @@
         f('cost', 'Cost', null, [['check', 'Not sure yet'], ['free', 'Free'], ['free-extras', 'Free, extras offered'], ['paid', 'Costs money']]),
         f('effort', 'Effort', null, [['medium', 'Medium'], ['easy', 'Easy'], ['hard', 'Call or approval']]),
         f('minutes', 'About how many minutes', 'number'),
+        f('rating', 'Its Domain Rating, if you know it', 'number'),
         f('about', 'What it is and why it helps', 'area'),
       ]),
       el('div', { class: 'gl-kit-foot' }, [el('button', { class: 'sd-btn sd-btn-primary', type: 'button', disabled: S.busy.add || null, onClick: function () {
@@ -497,6 +572,7 @@
   function draw() {
     if (!root || !/^#listings/.test(location.hash)) return;
     var y = window.scrollY;
+    var fid = document.activeElement && document.activeElement.id;
     root.innerHTML = '';
     var wrap = el('div', { class: 'sd gl' }, [
       el('div', { class: 'sd-head' }, [el('div', {}, [
@@ -510,10 +586,19 @@
     if (!S.data) { wrap.appendChild(el('div', { class: 'sd-empty' }, ['Loading\u2026'])); return; }
     var c = counts();
     wrap.appendChild(priority(c));
+    if (c.unrated) wrap.appendChild(el('div', { class: 'gl-warn-bar gl-info-bar', role: 'status' }, [
+      el('span', { 'aria-hidden': 'true' }, ['\u2139']),
+      el('span', {}, [c.unrated + ' site' + (c.unrated === 1 ? ' doesn\u2019t' : 's don\u2019t') + ' have a Domain Rating yet. Look each one up on ',
+        el('a', { href: 'https://ahrefs.com/website-authority-checker', target: '_blank', rel: 'noopener' }, ['Ahrefs\u2019 free checker']),
+        ' and type it in the Rating column, so ' + STRONG + '+ sites go first. ']),
+      el('button', { class: 'gl-link gl-strong', type: 'button', onClick: function () { S.tab = 'all'; S.rate = 'none'; draw(); var t = document.querySelector('.gl-table-card'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, ['Show them']),
+    ]));
     var w = kitWarn(); if (w) wrap.appendChild(w);
     wrap.appendChild(table(c));
     wrap.appendChild(kitCard());
     window.scrollTo(0, y);
+    var want = S.focusNext || (fid && fid.indexOf('gl-rate-') === 0 ? fid : null);
+    if (want) { var f = document.getElementById(want); if (f) f.focus(); if (!Object.keys(S.busy).length) S.focusNext = null; }
   }
 
   function load() {
