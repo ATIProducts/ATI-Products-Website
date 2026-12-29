@@ -163,3 +163,7 @@
   .gl-scroll { margin:0 -16px; }
   .gl-tbl td, .gl-sort { padding-left:10px; padding-right:10px; }
 }
+.gl-check-wrap { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin:12px 0 0; }
+.gl-check-wrap .gl-check { margin:0; flex:1 1 360px; }
+.gl-check-acts { display:inline-flex; flex-wrap:wrap; gap:8px; }
+.gl-check.gl-na { color:var(--sd-mid); }
