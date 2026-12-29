@@ -181,8 +181,8 @@
         : el('p', { class: 'gl-big gl-empty' }, ['Not entered yet']),
       last ? el('p', { class: 'gl-sub' }, ['Entered ' + day(last.date) + (last.by ? ' by ' + last.by : '')]) : null,
       trend,
-      el('div', { class: 'gl-dr-row' }, [input, el('button', { class: 'sd-btn sd-btn-sm', type: 'button', onClick: saveDr }, ['Save today\u2019s'])]),
-      el('p', { class: 'gl-sub' }, ['Look it up free on ', el('a', { href: 'https://ahrefs.com/website-authority-checker', target: '_blank', rel: 'noopener' }, ['Ahrefs\u2019 Website Authority Checker']), ' (type ati-products.com), then save it here. Nothing new to sign up for.']),
+      el('div', { class: 'gl-dr-row' }, [input, el('button', { class: 'sd-btn sd-btn-sm', type: 'button', onClick: saveDr }, ['Save today\u2019s']), checkBtn('ati-products.com', 'Check ours \u2197')]),
+      el('p', { class: 'gl-sub' }, ['"Check ours" opens Ahrefs\u2019 free checker on ati-products.com. Pass its human check, then type the number here. Nothing new to sign up for.']),
     ]);
   }
 
@@ -458,6 +458,22 @@
     ])])]);
   }
 
+  // Like the SEO page's Request indexing button: opens Ahrefs' free checker on
+  // the site (the ?domain= address fills it in) and copies the domain too, in
+  // case the box comes up empty. The checker has a human check, so the number
+  // still gets typed back in here.
+  var AHREFS = 'https://ahrefs.com/website-authority-checker?domain=';
+  function checkBtn(domain, label) {
+    if (!domain) return null;
+    var a = el('a', { class: 'gl-check-btn', href: AHREFS + encodeURIComponent(domain), target: '_blank', rel: 'noopener',
+      title: 'Opens Ahrefs\u2019 free checker on ' + domain + ' and copies the domain. Pass the human check, then type the number here.',
+      onClick: function () {
+        try { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(domain); } catch (e) {}
+        a.textContent = 'Opened \u2713';
+        setTimeout(function () { a.textContent = label || 'Check \u2197'; }, 6000);
+      } }, [label || 'Check \u2197']);
+    return a;
+  }
   // The rating is typed straight into the table: type it and press Enter or Tab.
   function rateCell(s) {
     var r = rating(s.id);
@@ -483,7 +499,7 @@
       S.focusNext = nx.id;
       if (!commit()) { S.focusNext = null; nx.focus(); }
     });
-    return el('td', { class: 'num gl-rate-col' }, [i]);
+    return el('td', { class: 'num gl-rate-col' }, [el('div', { class: 'gl-rate-wrap' }, [i, checkBtn(s.domain)])]);
   }
 
   function table(c) {
@@ -590,7 +606,7 @@
       el('span', { 'aria-hidden': 'true' }, ['\u2139']),
       el('span', {}, [c.unrated + ' site' + (c.unrated === 1 ? ' doesn\u2019t' : 's don\u2019t') + ' have a Domain Rating yet. Look each one up on ',
         el('a', { href: 'https://ahrefs.com/website-authority-checker', target: '_blank', rel: 'noopener' }, ['Ahrefs\u2019 free checker']),
-        ' and type it in the Rating column, so ' + STRONG + '+ sites go first. ']),
+        ' and type it in the Rating column (each row\u2019s Check button opens it on that site), so ' + STRONG + '+ sites go first. ']),
       el('button', { class: 'gl-link gl-strong', type: 'button', onClick: function () { S.tab = 'all'; S.rate = 'none'; draw(); var t = document.querySelector('.gl-table-card'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, ['Show them']),
     ]));
     var w = kitWarn(); if (w) wrap.appendChild(w);
