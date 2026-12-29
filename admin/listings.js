@@ -18,8 +18,8 @@
   var COST_ORDER = { free: 0, 'free-extras': 1, check: 2, paid: 3 };
   var EFFORT = { easy: 'Easy', medium: 'Medium', hard: 'Call or approval' };
   var EFFORT_ORDER = { easy: 0, medium: 1, hard: 2 };
-  var LINK = { followed: 'Followed', nofollow: 'Nofollow', missing: 'Link not found', gone: 'Page gone', blocked: 'Couldn\u2019t check' };
-  var LINK_ORDER = { followed: 0, nofollow: 1, missing: 2, blocked: 3, gone: 4 };
+  var LINK = { followed: 'Followed', nofollow: 'Nofollow', seen: 'Seen by hand', listed: 'On the page', hand: 'Check by hand', missing: 'Link not found', gone: 'Page gone', blocked: 'Couldn\u2019t check' };
+  var LINK_ORDER = { followed: 0, nofollow: 1, seen: 2, listed: 2, hand: 3, missing: 4, blocked: 5, gone: 6 };
   // Our rule (the team's, from the Dec 29 call): a link moves the Domain Rating
   // only when it's followed and the site is rated 50 or more.
   var STRONG = 50;
@@ -79,7 +79,12 @@
     return kit[k] || '';
   }
   function fieldLabel(k) { var f = S.data.fields.filter(function (x) { return x[0] === k; })[0]; return f ? f[1] : k; }
-  function checkOf(id) { return st(id).check || null; }
+  // Sites that block the checker get an honest "check by hand" until someone looks.
+  function checkOf(id) {
+    var c = st(id).check || null, s = siteById(id);
+    if (s && s.handCheck && st(id).listingUrl && (!c || c.result !== 'seen')) return { result: 'hand', detail: 'This site doesn\u2019t let automatic checks read its pages. Open the listing, look for our website link, then press \u201cI see our link\u201d.' };
+    return c;
+  }
   function linkLabel(id) {
     if (vis(siteById(id))) return status(id) === 'live' ? 'Done' : status(id) === 'sent' ? 'Waiting' : 'Not a link';
     var c = checkOf(id);
@@ -90,7 +95,7 @@
     if (vis(siteById(id))) return status(id) === 'live' ? 'gl-good' : 'gl-na';
     var c = checkOf(id);
     if (!c) return 'gl-na';
-    return c.result === 'followed' ? 'gl-good' : c.result === 'nofollow' ? 'gl-warn' : 'gl-bad';
+    return c.result === 'followed' || c.result === 'seen' || c.result === 'listed' ? 'gl-good' : c.result === 'nofollow' ? 'gl-warn' : c.result === 'hand' ? 'gl-na' : 'gl-bad';
   }
   // Map listings and the D-U-N-S Number help people find and trust ATI, but
   // they aren't links that raise the Domain Rating: they stay out of the
@@ -145,7 +150,11 @@
     var patch = Object.assign({ status: next }, extra || {});
     var d = S.draft[id];
     if (d) Object.keys(d).forEach(function (k) { if (!(k in patch)) patch[k] = d[k]; });
-    save(id, patch, function () { delete S.draft[id]; });
+    save(id, patch, function () {
+      delete S.draft[id];
+      var site = siteById(id);
+      if (next === 'live' && st(id).listingUrl && site && !site.handCheck && !vis(site)) checkNow([id]);
+    });
   }
   function checkNow(ids) {
     S.busy.check = true; draw();
@@ -278,8 +287,13 @@
         el('div', {}, [
           el('h3', { class: 'gl-h3' }, ['Live (' + live.length + ')']),
           live.length ? el('ul', { class: 'gl-live' }, live.map(function (s) {
-            var x = st(s.id), c2 = x.check;
-            var note = c2 ? (c2.result === 'followed' ? 'followed' : c2.result === 'nofollow' ? 'nofollow' : LINK[c2.result].toLowerCase() + ' on the last check') : 'not checked yet';
+            var x = st(s.id), c2 = checkOf(s.id);
+            var note = !c2 ? (x.listingUrl ? 'not checked yet' : 'no listing link yet')
+              : c2.result === 'seen' ? 'link seen by ' + (c2.by || 'hand') + ' ' + day(c2.at)
+              : c2.result === 'hand' ? 'check it by hand'
+              : c2.result === 'listed' ? 'our website is on the page'
+              : c2.result === 'followed' || c2.result === 'nofollow' ? c2.result
+              : LINK[c2.result].toLowerCase() + ' on the last check';
             return el('li', {}, [el('span', { class: 'gl-tick ' + linkClass(s.id), 'aria-hidden': 'true' }, ['\u2713']),
               el('button', { class: 'gl-link', type: 'button', onClick: function () { openRow(s.id); } }, [s.name]),
               el('span', { class: 'gl-sub' }, [(x.liveAt ? 'since ' + day(x.liveAt) + ' \u00b7 ' : '') + note])]);
@@ -406,7 +420,7 @@
       i.addEventListener('input', function () { d[f] = i.value; });
       return el('label', { class: 'gl-field' + (area ? ' gl-wide' : ''), for: 'gl-' + f + '-' + s.id }, [el('span', {}, [label]), i, hint ? el('small', {}, [hint]) : null]);
     }
-    var c = x.check;
+    var c = checkOf(s.id);
     var asks = (s.asks || []).map(function (f) {
       var v = kitValue(f);
       return v ? el('button', { class: 'gl-ask', type: 'button', title: v, onClick: function () { copy(v, fieldLabel(f).toLowerCase()); } }, [fieldLabel(f), el('span', { 'aria-hidden': 'true' }, [' \u29c9'])])
@@ -450,7 +464,13 @@
           : el('span', { class: 'gl-sub' }, ['Parked until ' + day(x.laterUntil)]),
         more,
       ]),
-      c ? el('p', { class: 'gl-check ' + linkClass(s.id) }, ['Last check ' + when(c.at) + ': ' + c.detail + (c.noindex ? ' The page is set to noindex, so Google may not count it.' : '')]) : null,
+      c ? el('div', { class: 'gl-check-wrap' }, [
+        el('p', { class: 'gl-check ' + linkClass(s.id) }, [(c.at ? (c.result === 'seen' ? 'Checked by hand ' : 'Last check ') + when(c.at) + ': ' : '') + c.detail + (c.noindex ? ' The page is set to noindex, so Google may not count it.' : '')]),
+        x.listingUrl && ['hand', 'missing', 'blocked', 'listed'].indexOf(c.result) > -1 ? el('span', { class: 'gl-check-acts' }, [
+          el('a', { class: 'sd-btn sd-btn-ghost', href: x.listingUrl, target: '_blank', rel: 'noopener noreferrer' }, ['Open the listing \u2197']),
+          el('button', { class: 'sd-btn', type: 'button', disabled: busy || null, onClick: function () { save(s.id, { seen: true }, function () { flash('Saved: our link is on that listing.'); }); } }, ['\u2713 I see our link']),
+        ]) : null,
+      ]) : null,
       el('div', { class: 'gl-form' }, [
         input('listingUrl', 'Link to our listing', 'https://\u2026 (the page we are live on)', 'The daily check opens this page and looks for our link.'),
         input('login', 'Account login', 'the username or email used'),
