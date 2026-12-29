@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  var S = { data: null, err: null, tab: 'todo', q: '', free: false, rate: 'any', sort: { key: 'priority', dir: 'asc' },
+  var S = { saved: {}, data: null, err: null, tab: 'todo', q: '', free: false, rate: 'any', sort: { key: 'priority', dir: 'asc' },
     open: {}, draft: {}, busy: {}, msg: '', kitOpen: false, kitDraft: null, addOpen: false, addDraft: {}, more: null, showAllWaiting: false };
   var root = null;
 
@@ -151,7 +151,8 @@
     S.busy.check = true; draw();
     api('POST', { action: 'listings-check', ids: ids || [] }).then(function () { return api('GET'); }).then(function (d) {
       S.data = d; S.busy.check = false;
-      flash(ids && ids.length === 1 ? 'Checked.' : 'Checked the listings that have a link.');
+      var one = ids && ids.length === 1 ? siteById(ids[0]) : null, oc = one ? checkOf(one.id) : null;
+      flash(one ? 'Link check: ' + (oc ? oc.detail : 'done.') : 'Checked the listings that have a link.');
     }).catch(function (e) { S.busy.check = false; flash(e.message); });
   }
   function copy(text, label) {
@@ -463,8 +464,18 @@
           var patch = {};
           ['listingUrl', 'login', 'signInUrl', 'passwordWhere', 'rating', 'notes'].forEach(function (f) { if (f in d) patch[f] = d[f]; });
           if (!Object.keys(patch).length) { flash('Nothing changed.'); return; }
-          save(s.id, patch, function () { delete S.draft[s.id]; flash('Saved.'); });
+          // A pasted listing link means the listing exists: count it as live and check it right away.
+          var newLink = patch.listingUrl && patch.listingUrl.trim() && patch.listingUrl !== x.listingUrl;
+          if (newLink && k !== 'live' && k !== 'skipped') patch.status = 'live';
+          save(s.id, patch, function () {
+            delete S.draft[s.id];
+            S.saved[s.id] = Date.now();
+            setTimeout(function () { delete S.saved[s.id]; draw(); }, 6000);
+            if (newLink) { flash(patch.status ? 'Saved and marked live (it\u2019s on the Live tab now). Checking the link\u2026' : 'Saved. Checking the link\u2026'); checkNow([s.id]); }
+            else flash('Saved.');
+          });
         } }, [busy ? 'Saving\u2026' : 'Save listing and account']),
+        S.saved[s.id] && !busy ? el('span', { class: 'gl-saved', role: 'status' }, ['\u2713 Saved']) : null,
       ]),
       (x.history || []).length ? el('div', { class: 'gl-hist' }, [
         el('h4', { class: 'gl-h4' }, ['History']),
