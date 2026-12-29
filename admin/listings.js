@@ -81,21 +81,32 @@
   function fieldLabel(k) { var f = S.data.fields.filter(function (x) { return x[0] === k; })[0]; return f ? f[1] : k; }
   function checkOf(id) { return st(id).check || null; }
   function linkLabel(id) {
+    if (vis(siteById(id))) return status(id) === 'live' ? 'Done' : status(id) === 'sent' ? 'Waiting' : 'Not a link';
     var c = checkOf(id);
     if (c && LINK[c.result]) return LINK[c.result];
     return st(id).listingUrl ? 'Not checked yet' : 'No link yet';
   }
   function linkClass(id) {
+    if (vis(siteById(id))) return status(id) === 'live' ? 'gl-good' : 'gl-na';
     var c = checkOf(id);
     if (!c) return 'gl-na';
     return c.result === 'followed' ? 'gl-good' : c.result === 'nofollow' ? 'gl-warn' : 'gl-bad';
   }
+  // Map listings and the D-U-N-S Number help people find and trust ATI, but
+  // they aren't links that raise the Domain Rating: they stay out of the
+  // rating counts, today's site and the Rating column.
+  var VIS_TAG = 'Helps on Google and Maps, not the rating';
+  function vis(s) { return s && s.purpose === 'visibility'; }
+  function siteById(id) { return S.data.catalog.filter(function (x) { return x.id === id; })[0]; }
   function rating(id) { var r = st(id).rating; return r === '' || r == null ? null : Number(r); }
   function strong(id) { var r = rating(id); return r != null && r >= STRONG; }
   function counts() {
-    var c = { todo: 0, sent: 0, live: 0, later: 0, skipped: 0, all: 0, followed: 0, nofollow: 0, liveOther: 0, count: 0, followedWeak: 0, unrated: 0, strongTodo: 0 };
+    var c = { todo: 0, sent: 0, live: 0, later: 0, skipped: 0, all: 0, followed: 0, nofollow: 0, liveOther: 0, count: 0, followedWeak: 0, unrated: 0, strongTodo: 0,
+      r: { todo: 0, sent: 0, live: 0, later: 0, skipped: 0, all: 0 }, vis: [] };
     sites().forEach(function (s) {
       var k = status(s.id); c[k]++; c.all++;
+      if (vis(s)) { c.vis.push(s); return; }
+      c.r[k]++; c.r.all++;
       if (k !== 'skipped' && rating(s.id) == null) c.unrated++;
       if ((k === 'todo' || k === 'later') && strong(s.id)) c.strongTodo++;
       if (k === 'live') {
@@ -108,7 +119,7 @@
   }
   // One site a day: the strongest 50+ site still to do (easiest first on a tie).
   function todaysPick() {
-    var list = sites().filter(function (s) { return status(s.id) === 'todo' && strong(s.id); })
+    var list = sites().filter(function (s) { return status(s.id) === 'todo' && !vis(s) && strong(s.id); })
       .sort(function (a, b) { return (rating(b.id) - rating(a.id)) || (EFFORT_ORDER[a.effort] - EFFORT_ORDER[b.effort]) || (a.n - b.n); });
     var t = new Date().toDateString(), doneToday = null;
     sites().forEach(function (s) {
@@ -187,17 +198,17 @@
   }
 
   function linksCard(c) {
-    var total = Math.max(1, c.all - c.skipped);
+    var total = Math.max(1, c.r.all - c.r.skipped);
     function seg(n, cls) { return n ? el('i', { class: cls, style: 'width:' + (100 * n / total) + '%' }, []) : null; }
     return el('div', { class: 'gl-box' }, [
       el('p', { class: 'gl-box-h' }, ['Links that count']),
-      el('p', { class: 'gl-big' }, [String(c.count), el('span', {}, ['of ' + c.live + ' live'])]),
-      el('div', { class: 'gl-bar', 'aria-hidden': 'true' }, [seg(c.count, 'f'), seg(c.followedWeak + c.nofollow + c.liveOther, 'n'), seg(c.sent, 's'), seg(c.todo, 't')]),
+      el('p', { class: 'gl-big' }, [String(c.count), el('span', {}, ['of ' + c.r.live + ' live'])]),
+      el('div', { class: 'gl-bar', 'aria-hidden': 'true' }, [seg(c.count, 'f'), seg(c.followedWeak + c.nofollow + c.liveOther, 'n'), seg(c.r.sent, 's'), seg(c.r.todo, 't')]),
       el('ul', { class: 'gl-legend' }, [
         el('li', {}, [el('i', { class: 'f' }, []), el('b', {}, [String(c.count)]), ' followed, from sites rated ' + STRONG + '+: these move the rating']),
         el('li', {}, [el('i', { class: 'n' }, []), el('b', {}, [String(c.followedWeak + c.nofollow + c.liveOther)]), ' other live: under ' + STRONG + ', not rated yet, nofollow or not confirmed']),
-        el('li', {}, [el('i', { class: 's' }, []), el('b', {}, [String(c.sent)]), ' sent in, waiting for the site']),
-        el('li', {}, [el('i', { class: 't' }, []), el('b', {}, [String(c.todo)]), ' still to do']),
+        el('li', {}, [el('i', { class: 's' }, []), el('b', {}, [String(c.r.sent)]), ' sent in, waiting for the site']),
+        el('li', {}, [el('i', { class: 't' }, []), el('b', {}, [String(c.r.todo)]), ' still to do']),
       ]),
       el('p', { class: 'gl-sub' }, ['A link counts when it\u2019s followed and comes from a site rated ' + STRONG + ' or more. Links from weaker sites are fine to keep, but they don\u2019t move the rating, so do the ' + STRONG + '+ sites first.']),
     ]);
@@ -230,12 +241,12 @@
   }
 
   function priority(c) {
-    var live = sites().filter(function (s) { return status(s.id) === 'live'; })
+    var live = sites().filter(function (s) { return status(s.id) === 'live' && !vis(s); })
       .sort(function (a, b) { return (st(b.id).liveAt || '') < (st(a.id).liveAt || '') ? -1 : 1; });
-    var sent = sites().filter(function (s) { return status(s.id) === 'sent'; })
+    var sent = sites().filter(function (s) { return status(s.id) === 'sent' && !vis(s); })
       .sort(function (a, b) { return (st(b.id).sentAt || '') < (st(a.id).sentAt || '') ? -1 : 1; });
     var shown = S.showAllWaiting ? sent : sent.slice(0, 24);
-    var total = Math.max(1, c.all);
+    var total = Math.max(1, c.r.all);
     function seg(n, cls) { return n ? el('i', { class: cls, style: 'width:' + (100 * n / total) + '%' }, []) : null; }
     return el('section', { class: 'gl-prio' }, [
       el('div', { class: 'gl-prio-h' }, [
@@ -248,15 +259,20 @@
         ]),
       ]),
       el('div', { class: 'gl-boxes' }, [drCard(), linksCard(c), doneCard()]),
-      el('div', { class: 'gl-bar gl-bar-lg', 'aria-hidden': 'true' }, [seg(c.followed, 'f'), seg(c.nofollow + c.liveOther, 'n'), seg(c.sent, 's'), seg(c.todo + c.later, 't')]),
+      el('div', { class: 'gl-bar gl-bar-lg', 'aria-hidden': 'true' }, [seg(c.followed, 'f'), seg(c.nofollow + c.liveOther, 'n'), seg(c.r.sent, 's'), seg(c.r.todo + c.r.later, 't')]),
       el('p', { class: 'gl-legend-row' }, [
-        el('b', {}, [c.all + ' sites on the list']),
+        el('b', {}, [c.r.all + ' sites for the rating']),
         el('span', {}, [el('i', { class: 'f' }, []), c.followed + ' followed']),
         el('span', {}, [el('i', { class: 'n' }, []), (c.nofollow + c.liveOther) + ' other live']),
-        el('span', {}, [el('i', { class: 's' }, []), c.sent + ' sent in']),
-        el('span', {}, [el('i', { class: 't' }, []), (c.todo + c.later) + ' to do']),
-        el('span', {}, [c.skipped + ' skipped']),
+        el('span', {}, [el('i', { class: 's' }, []), c.r.sent + ' sent in']),
+        el('span', {}, [el('i', { class: 't' }, []), (c.r.todo + c.r.later) + ' to do']),
+        el('span', {}, [c.r.skipped + ' skipped']),
       ]),
+      c.vis.length ? el('p', { class: 'gl-vis-row' }, [el('b', {}, ['Being found on Google and Maps (not part of the rating): '])].concat(c.vis.map(function (s, i) {
+        var k = status(s.id), done = k === 'live';
+        return el('span', {}, [i ? ' \u00b7 ' : '', done ? '\u2713 ' : '', el('button', { class: 'gl-link', type: 'button', onClick: function () { openRow(s.id); } }, [s.name]),
+          done ? '' : ' (' + ({ todo: 'to do', sent: 'waiting', later: 'later', skipped: 'skipped' }[k]) + ')']);
+      }))) : null,
       el('div', { class: 'gl-found' }, [
         el('div', {}, [
           el('h3', { class: 'gl-h3' }, ['Live (' + live.length + ')']),
@@ -361,6 +377,8 @@
       if (key === 'rating') { var r = rating(s.id); return r == null ? -1 : r; }
       // Priority: 50+ sites, strongest first; then sites not rated yet, in
       // list order; then sites under 50.
+      if (key === 'priority' && vis(s)) return 2500 + s.n;
+      if (key === 'rating' && vis(s)) return -2;
       if (key === 'priority') { var p = rating(s.id); return p == null ? 2000 + s.n : p >= STRONG ? 1000 - p : 3000 - p; }
       if (key === 'link') { var c = checkOf(s.id); return c ? LINK_ORDER[c.result] : st(s.id).listingUrl ? 5 : 6; }
       return s.n;
@@ -406,6 +424,7 @@
     var later = el('input', { class: 'sd-input gl-date', type: 'date', value: plusDays(14), 'aria-label': 'Park until' }, []);
     return el('tr', { class: 'gl-detail' }, [el('td', { colspan: '9' }, [el('div', { class: 'gl-detail-in' }, [
       el('div', { class: 'gl-chips' }, [
+        vis(s) ? el('span', { class: 'vis' }, [VIS_TAG]) : null,
         el('span', {}, [s.type]), el('span', { class: s.cost === 'paid' ? 'paid' : null }, [COST[s.cost]]),
         el('span', { class: rating(s.id) == null ? null : strong(s.id) ? 'strong' : 'weak' }, [rating(s.id) == null ? 'Not rated yet' : 'Rated ' + rating(s.id) + (strong(s.id) ? '' : ': under ' + STRONG + ', won\u2019t move our rating')]),
         el('span', {}, ['About ' + s.minutes + ' min']), el('span', {}, [EFFORT[s.effort]]),
@@ -423,7 +442,9 @@
       ]),
       el('div', { class: 'gl-actions' }, [
         s.start ? el('a', { class: 'sd-btn gl-start', href: s.start, target: '_blank', rel: 'noopener noreferrer' }, ['Start here \u2197']) : null,
-        k !== 'sent' && k !== 'live' ? el('button', { class: 'sd-btn', type: 'button', disabled: busy || null, onClick: function () { setStatus(s.id, 'sent'); } }, ['\u2713 Done, sent in']) : null,
+        vis(s) && k !== 'live' ? el('button', { class: 'sd-btn', type: 'button', disabled: busy || null, onClick: function () { setStatus(s.id, 'live'); } }, ['\u2713 Done, it\u2019s set up']) : null,
+        vis(s) && k !== 'sent' && k !== 'live' ? el('button', { class: 'sd-btn sd-btn-ghost', type: 'button', disabled: busy || null, onClick: function () { setStatus(s.id, 'sent'); } }, ['Waiting on verification']) : null,
+        !vis(s) && k !== 'sent' && k !== 'live' ? el('button', { class: 'sd-btn', type: 'button', disabled: busy || null, onClick: function () { setStatus(s.id, 'sent'); } }, ['\u2713 Done, sent in']) : null,
         k !== 'later' ? el('span', { class: 'gl-later' }, [el('button', { class: 'sd-btn sd-btn-ghost', type: 'button', disabled: busy || null, onClick: function () { setStatus(s.id, 'later', { laterUntil: later.value }); } }, ['Later, until']), later])
           : el('span', { class: 'gl-sub' }, ['Parked until ' + day(x.laterUntil)]),
         more,
@@ -476,6 +497,7 @@
   }
   // The rating is typed straight into the table: type it and press Enter or Tab.
   function rateCell(s) {
+    if (vis(s)) return el('td', { class: 'num gl-rate-col' }, [el('span', { class: 'gl-vis-pill', title: VIS_TAG + '. It puts ATI on maps and search results; it isn\u2019t a link that Ahrefs counts.' }, ['Visibility'])]);
     var r = rating(s.id);
     var i = el('input', { class: 'gl-rate-in' + (r == null ? '' : r >= STRONG ? ' is-strong' : ' is-weak'), id: 'gl-rate-' + s.id, type: 'number', min: '0', max: '100', inputmode: 'numeric',
       placeholder: 'Add', value: r == null ? '' : String(r), 'aria-label': 'Domain Rating for ' + s.name,
@@ -517,6 +539,7 @@
         el('td', { class: 'gl-n' }, [el('button', { class: 'gl-toggle', type: 'button', 'aria-expanded': String(open), 'aria-label': (open ? 'Close ' : 'Open ') + s.name, onClick: function () { S.open[s.id] = !open; draw(); } }, [open ? '\u25be' : '\u25b8']), ' ' + s.n]),
         el('td', {}, [el('button', { class: 'gl-name', type: 'button', onClick: function () { S.open[s.id] = !open; draw(); } }, [s.name]), s.domain ? el('span', { class: 'gl-domain' }, [s.domain]) : null,
           el('span', { class: 'gl-domain gl-xs-only' + (s.cost === 'paid' ? ' gl-paid' : '') }, [COST[s.cost] + ' \u00b7 ' + EFFORT[s.effort]]),
+          vis(s) ? el('span', { class: 'gl-status gl-vis-tag' }, [VIS_TAG]) : null,
           S.tab === 'all' ? el('span', { class: 'gl-status' }, [{ todo: 'To do', sent: 'Sent in', live: 'Live', later: 'Later', skipped: 'Skipped' }[status(s.id)]]) : null,
           x.status === 'later' && status(s.id) === 'todo' ? el('span', { class: 'gl-status' }, ['Back from later']) : null,
           rating(s.id) != null && rating(s.id) < STRONG && status(s.id) === 'todo' ? el('span', { class: 'gl-status' }, ['Under ' + STRONG + ': low value']) : null]),
