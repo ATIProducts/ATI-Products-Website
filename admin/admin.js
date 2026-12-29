@@ -456,6 +456,14 @@
     mainEl.classList.add('main-wide');
     window.ATICompetitors.render(mainEl);
   });
+  document.querySelector('[data-view="listings"]').addEventListener('click', function (e) {
+    if (!confirmLeave()) return;
+    setActiveNav(e.currentTarget);
+    setRoute('listings');
+    resetScreen();
+    mainEl.classList.add('main-wide');
+    window.ATIListings.render(mainEl);
+  });
   document.querySelector('[data-view="reports"]').addEventListener('click', function (e) {
     if (!confirmLeave()) return;
     setActiveNav(e.currentTarget);
@@ -587,9 +595,11 @@
       ['seo', 'SEO · GEO · AEO', 'Page scores, Google searches, which pages are indexed, page speed and what to fix next.', 'chart'],
       ['visitors', 'Visitors', 'Every visit, day by day: where it came from, landing pages, cities, devices and quote requests.', 'people'],
       ['competitors', 'Competitors', 'Other access stair and scaffolding sites checked against ours: scores, speed and what they do that we don’t.', 'bars'],
+      ['listings', 'Get listed', 'Directories and sites to list ATI on, so more sites link to us. Each listing is checked for our link every day.', 'post'],
     ] : [
       ['editor', 'Visual editor', 'Click words and photos right on the page to change them, then send them for review.', 'edit'],
       ['new-post', 'New blog post', 'Type a title and the article, paste in a photo and send it for review.', 'post'],
+      ['listings', 'Get listed', 'Directories and sites to list ATI on, with what each one asks for and the steps.', 'chart'],
       ['account', 'My account', 'Change your name or password.', 'user'],
     ];
     var draftsList = el('ul', { class: 'list' }, [el('li', { class: 'muted' }, ['Loading…'])]);
