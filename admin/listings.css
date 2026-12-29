@@ -103,6 +103,10 @@
 .gl-chips span.strong { background:#eef6f1; color:var(--sd-green); border-color:#9cc5ad; }
 .gl-chips span.weak { color:var(--sd-mid); }
 .gl-nowrap { white-space:nowrap; }
+.gl-rate-in.is-stale { border:1.5px solid #c2410c; background:#fff4ec; color:#b42318; }
+.gl-recheck { display:block; margin-top:4px; font-size:11.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:#b42318; text-align:right; }
+.gl-recheck-own { text-align:left; text-transform:none; letter-spacing:0; font-size:13px; margin:6px 0 0; }
+.gl-stale-bar { background:#fff4ec; color:#7c2d12; }
 .gl-empty-row { text-align:center; color:var(--sd-muted); padding:26px !important; }
 
 /* expanded row */

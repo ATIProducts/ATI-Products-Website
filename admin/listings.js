@@ -23,6 +23,10 @@
   // Our rule (the team's, from the Dec 29 call): a link moves the Domain Rating
   // only when it's followed and the site is rated 50 or more.
   var STRONG = 50;
+  // When a rating is old enough to look up again: a site's own rating after
+  // 90 days, ours (the Domain Rating box) after 7, since that's the one we report.
+  var RECHECK_DAYS = 90, OWN_RECHECK_DAYS = 7;
+  function ageDays(iso) { return iso ? Math.floor((Date.now() - new Date(iso + 'T12:00:00').getTime()) / 864e5) : null; }
   var TABS = [['todo', 'To do'], ['sent', 'Sent in'], ['live', 'Live'], ['later', 'Later'], ['skipped', 'Skipped'], ['all', 'All']];
   var TYPES = ['Business directory', 'Industrial directory', 'Construction network', 'Map listing', 'Business registry', 'Social profile', 'Press', 'Association', 'Supplier', 'Our own site'];
 
@@ -91,12 +95,14 @@
     return c.result === 'followed' ? 'gl-good' : c.result === 'nofollow' ? 'gl-warn' : 'gl-bad';
   }
   function rating(id) { var r = st(id).rating; return r === '' || r == null ? null : Number(r); }
+  function stale(id) { var a = ageDays(st(id).ratingDate); return rating(id) != null && a != null && a >= RECHECK_DAYS; }
   function strong(id) { var r = rating(id); return r != null && r >= STRONG; }
   function counts() {
-    var c = { todo: 0, sent: 0, live: 0, later: 0, skipped: 0, all: 0, followed: 0, nofollow: 0, liveOther: 0, count: 0, followedWeak: 0, unrated: 0, strongTodo: 0 };
+    var c = { todo: 0, sent: 0, live: 0, later: 0, skipped: 0, all: 0, followed: 0, nofollow: 0, liveOther: 0, count: 0, followedWeak: 0, unrated: 0, strongTodo: 0, stale: 0 };
     sites().forEach(function (s) {
       var k = status(s.id); c[k]++; c.all++;
       if (k !== 'skipped' && rating(s.id) == null) c.unrated++;
+      if (k !== 'skipped' && stale(s.id)) c.stale++;
       if ((k === 'todo' || k === 'later') && strong(s.id)) c.strongTodo++;
       if (k === 'live') {
         var r = (checkOf(s.id) || {}).result;
@@ -180,6 +186,7 @@
       last ? el('p', { class: 'gl-big' }, [String(last.value), el('span', {}, ['next level DR ' + (Math.floor(last.value / 10) * 10 + 10)])])
         : el('p', { class: 'gl-big gl-empty' }, ['Not entered yet']),
       last ? el('p', { class: 'gl-sub' }, ['Entered ' + day(last.date) + (last.by ? ' by ' + last.by : '')]) : null,
+      last && ageDays(last.date) >= OWN_RECHECK_DAYS ? el('p', { class: 'gl-recheck gl-recheck-own' }, ['Recheck: it\u2019s been ' + ageDays(last.date) + ' days. Press Check ours and save today\u2019s number.']) : null,
       trend,
       el('div', { class: 'gl-dr-row' }, [input, el('button', { class: 'sd-btn sd-btn-sm', type: 'button', onClick: saveDr }, ['Save today\u2019s']), checkBtn('ati-products.com', 'Check ours \u2197')]),
       el('p', { class: 'gl-sub' }, ['"Check ours" opens Ahrefs\u2019 free checker on ati-products.com. Pass its human check, then type the number here. Nothing new to sign up for.']),
@@ -348,6 +355,7 @@
       if (S.rate === 'strong' && !(r != null && r >= STRONG)) return false;
       if (S.rate === 'weak' && !(r != null && r < STRONG)) return false;
       if (S.rate === 'none' && r != null) return false;
+      if (S.rate === 'stale' && !stale(s.id)) return false;
       if (q && (s.name + ' ' + (s.domain || '') + ' ' + s.type).toLowerCase().indexOf(q) < 0) return false;
       return true;
     });
@@ -434,7 +442,7 @@
         input('login', 'Account login', 'the username or email used'),
         input('signInUrl', 'Sign-in page', 'https://\u2026'),
         input('passwordWhere', 'Password kept in', 'e.g. office password manager', 'Where to find it, never the password itself.'),
-        input('rating', 'Domain Rating (0 to 100)', 'e.g. 93', 'The site\u2019s own rating, from Ahrefs\u2019 free checker. ' + STRONG + ' or more is what counts.' + (x.ratingDate ? ' Entered ' + day(x.ratingDate) + (x.ratingBy ? ' by ' + x.ratingBy : '') + '.' : '')),
+        input('rating', 'Domain Rating (0 to 100)', 'e.g. 93', 'The site\u2019s own rating, from Ahrefs\u2019 free checker. ' + STRONG + ' or more is what counts.' + (x.ratingDate ? ' Entered ' + day(x.ratingDate) + (x.ratingBy ? ' by ' + x.ratingBy : '') + '.' + (stale(s.id) ? ' Over ' + RECHECK_DAYS + ' days old: recheck it.' : '') : '')),
         input('notes', 'Notes', '', '', true),
       ]),
       el('div', { class: 'gl-actions' }, [
@@ -476,15 +484,24 @@
   }
   // The rating is typed straight into the table: type it and press Enter or Tab.
   function rateCell(s) {
-    var r = rating(s.id);
-    var i = el('input', { class: 'gl-rate-in' + (r == null ? '' : r >= STRONG ? ' is-strong' : ' is-weak'), id: 'gl-rate-' + s.id, type: 'number', min: '0', max: '100', inputmode: 'numeric',
-      placeholder: 'Add', value: r == null ? '' : String(r), 'aria-label': 'Domain Rating for ' + s.name,
-      title: r == null ? 'Not rated yet. Look it up on Ahrefs\u2019 free checker.' : r >= STRONG ? 'Rated ' + STRONG + '+: a followed link here counts.' : 'Under ' + STRONG + ': won\u2019t move our rating.' }, []);
-    var committed = false;
+    var r = rating(s.id), old = stale(s.id), x = st(s.id);
+    var i = el('input', { class: 'gl-rate-in' + (r == null ? '' : old ? ' is-stale' : r >= STRONG ? ' is-strong' : ' is-weak'), id: 'gl-rate-' + s.id, type: 'number', min: '0', max: '100', inputmode: 'numeric',
+      placeholder: 'Add', value: r == null ? '' : String(r), 'aria-label': 'Domain Rating for ' + s.name + (old ? ', needs a recheck' : ''),
+      title: r == null ? 'Not rated yet. Look it up on Ahrefs\u2019 free checker.'
+        : old ? 'Entered ' + day(x.ratingDate) + ', over ' + RECHECK_DAYS + ' days ago. Check it again and type the number, even if it hasn\u2019t changed.'
+        : (r >= STRONG ? 'Rated ' + STRONG + '+: a followed link here counts.' : 'Under ' + STRONG + ': won\u2019t move our rating.') + (x.ratingDate ? ' Entered ' + day(x.ratingDate) + '.' : '') }, []);
+    // Only a number someone typed counts: tabbing past a box changes nothing.
+    var typed = false, committed = false;
+    i.addEventListener('input', function () { typed = true; });
     function commit() {
-      if (committed) return false;
+      if (committed || !typed) return false;
       var v = i.value.trim();
-      if (v === (r == null ? '' : String(r))) return false;
+      if (v === (r == null ? '' : String(r))) {
+        if (!old || v === '') return false;
+        committed = true;
+        save(s.id, { rating: v, ratingChecked: true });
+        return true;
+      }
       committed = true;
       save(s.id, { rating: v });
       return true;
@@ -499,7 +516,7 @@
       S.focusNext = nx.id;
       if (!commit()) { S.focusNext = null; nx.focus(); }
     });
-    return el('td', { class: 'num gl-rate-col' }, [el('div', { class: 'gl-rate-wrap' }, [i, checkBtn(s.domain)])]);
+    return el('td', { class: 'num gl-rate-col' }, [el('div', { class: 'gl-rate-wrap' }, [i, checkBtn(s.domain)]), old ? el('span', { class: 'gl-recheck' }, ['Recheck']) : null]);
   }
 
   function table(c) {
@@ -545,7 +562,7 @@
         })),
         search,
         el('select', { class: 'sd-select gl-rate-filter', 'aria-label': 'Domain Rating', onChange: function (e) { S.rate = e.target.value; draw(); } },
-          [['any', 'Any rating'], ['strong', 'Rated ' + STRONG + '+'], ['none', 'Not rated yet'], ['weak', 'Under ' + STRONG]].map(function (o) { return el('option', { value: o[0], selected: S.rate === o[0] || null }, [o[1]]); })),
+          [['any', 'Any rating'], ['strong', 'Rated ' + STRONG + '+'], ['none', 'Not rated yet'], ['stale', 'Needs a recheck'], ['weak', 'Under ' + STRONG]].map(function (o) { return el('option', { value: o[0], selected: S.rate === o[0] || null }, [o[1]]); })),
         el('label', { class: 'gl-check-lbl' }, [el('input', { type: 'checkbox', checked: S.free || null, onChange: function (e) { S.free = e.target.checked; draw(); } }, []), ' Free only']),
       ]),
       el('div', { class: 'gl-scroll' }, [el('table', { class: 'gl-tbl' }, [
@@ -608,6 +625,11 @@
         el('a', { href: 'https://ahrefs.com/website-authority-checker', target: '_blank', rel: 'noopener' }, ['Ahrefs\u2019 free checker']),
         ' and type it in the Rating column (each row\u2019s Check button opens it on that site), so ' + STRONG + '+ sites go first. ']),
       el('button', { class: 'gl-link gl-strong', type: 'button', onClick: function () { S.tab = 'all'; S.rate = 'none'; draw(); var t = document.querySelector('.gl-table-card'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, ['Show them']),
+    ]));
+    if (c.stale) wrap.appendChild(el('div', { class: 'gl-warn-bar gl-stale-bar', role: 'status' }, [
+      el('span', { 'aria-hidden': 'true' }, ['\u21bb']),
+      el('span', {}, [c.stale + ' site rating' + (c.stale === 1 ? ' is' : 's are') + ' over ' + RECHECK_DAYS + ' days old. Press each one\u2019s Check button and type the number again, even if it\u2019s the same. ']),
+      el('button', { class: 'gl-link gl-strong', type: 'button', onClick: function () { S.tab = 'all'; S.rate = 'stale'; draw(); var t = document.querySelector('.gl-table-card'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, ['Show them']),
     ]));
     var w = kitWarn(); if (w) wrap.appendChild(w);
     wrap.appendChild(table(c));
