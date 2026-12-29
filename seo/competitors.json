@@ -140,7 +140,7 @@
    },
    "speed": {
     "perf": 100,
-    "lcp": 1201
+    "lcp": 1354
    },
    "speedError": "",
    "facts": {
@@ -399,7 +399,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-26T14:59:31.339Z"
+   "at": "2026-12-29T14:59:27.728Z"
   },
   "https://www.ezaccess.com": {
    "origin": "https://www.ezaccess.com",
@@ -410,8 +410,8 @@
     "geo": 41
    },
    "speed": {
-    "perf": 51,
-    "lcp": 17206.04204356232
+    "perf": 58,
+    "lcp": 17327.604191520655
    },
    "speedError": "",
    "facts": {
@@ -530,7 +530,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 51. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 58. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -661,7 +661,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-26T14:59:43.218Z"
+   "at": "2026-12-29T14:59:39.375Z"
   },
   "https://www.unitedrentals.com": {
    "origin": "https://www.unitedrentals.com",
@@ -674,12 +674,12 @@
     "geo": null
    },
    "speed": {
-    "perf": 49,
-    "lcp": 13418.164672644822
+    "perf": 47,
+    "lcp": 14025.912820221043
    },
    "facts": {},
    "checks": [],
-   "at": "2026-12-26T14:59:37.392Z"
+   "at": "2026-12-29T14:59:40.665Z"
   },
   "https://www.peri-usa.com": {
    "origin": "https://www.peri-usa.com",
