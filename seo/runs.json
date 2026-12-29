@@ -17,10 +17,10 @@
   "errors": []
  },
  "cron": {
-  "at": "2026-12-28T13:26:00.662Z",
+  "at": "2026-12-29T13:26:00.653Z",
   "steps": [
    "index: 33 checked",
-   "pagespeed: /leadgeneration, /website-design-for-contractors, /offerings"
+   "pagespeed: /personnel-safety-nets-osha-rules, /studson-helmets, /nationwide-construction-supply"
   ],
   "ok": true
  }
