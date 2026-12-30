@@ -11,10 +11,19 @@
   "errors": []
  },
  "index": {
-  "at": "2026-12-29T13:26:46.176Z",
+  "at": "2026-12-30T13:26:45.950Z",
   "by": "Daily check",
-  "checked": 33,
-  "errors": []
+  "checked": 32,
+  "errors": [
+   {
+    "path": "/fortress-osha-stair-system",
+    "error": "Search Console error: Internal error encountered."
+   },
+   {
+    "path": "/website-design-for-contractors",
+    "error": "Search Console error: Internal error encountered."
+   }
+  ]
  },
  "cron": {
   "at": "2026-12-29T13:26:00.653Z",
