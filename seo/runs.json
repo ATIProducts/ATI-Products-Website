@@ -26,10 +26,10 @@
   ]
  },
  "cron": {
-  "at": "2026-12-29T13:26:00.653Z",
+  "at": "2026-12-30T13:26:00.687Z",
   "steps": [
-   "index: 33 checked",
-   "pagespeed: /personnel-safety-nets-osha-rules, /studson-helmets, /nationwide-construction-supply"
+   "index: 34 checked, 2 errors",
+   "pagespeed: /scaffold-stairs-osha-access-rules, /adaptastep, /adjustastair"
   ],
   "ok": true
  }
