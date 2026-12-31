@@ -22,10 +22,10 @@
   ]
  },
  "cron": {
-  "at": "2026-12-30T13:26:00.687Z",
+  "at": "2026-12-31T13:26:00.780Z",
   "steps": [
-   "index: 34 checked, 2 errors",
-   "pagespeed: /scaffold-stairs-osha-access-rules, /adaptastep, /adjustastair"
+   "index: 34 checked, 1 errors",
+   "pagespeed: /osha-stair-systems-carolina, /osha-stair-systems-colorado, /osha-stair-systems-texas"
   ],
   "ok": true
  }
