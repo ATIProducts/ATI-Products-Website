@@ -955,8 +955,8 @@
     "geo": 52
    },
    "speed": {
-    "perf": 46,
-    "lcp": 5481.00453064039
+    "perf": 43,
+    "lcp": 6460.523567905312
    },
    "speedError": "",
    "facts": {
@@ -1078,7 +1078,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 46. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 43. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -1209,7 +1209,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-28T14:59:46.848Z"
+   "at": "2026-12-31T14:59:51.761Z"
   },
   "https://www.saferack.com": {
    "origin": "https://www.saferack.com",
@@ -1490,8 +1490,8 @@
     "geo": 56
    },
    "speed": {
-    "perf": 92,
-    "lcp": 1876.004230607223
+    "perf": 90,
+    "lcp": 3151.0144177529733
    },
    "speedError": "",
    "facts": {
@@ -1744,7 +1744,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-28T14:59:47.235Z"
+   "at": "2026-12-31T14:59:41.201Z"
   },
   "https://www.fastenersplus.com": {
    "origin": "https://www.fastenersplus.com",
@@ -2020,8 +2020,8 @@
     "geo": 65
    },
    "speed": {
-    "perf": 63,
-    "lcp": 7427.062338043654
+    "perf": 67,
+    "lcp": 6078.029245199611
    },
    "speedError": "",
    "facts": {
@@ -2139,7 +2139,7 @@
      "label": "Mobile PageSpeed 90 or higher",
      "weight": 8,
      "pass": false,
-     "fix": "Mobile PageSpeed is 63. Check the largest photos and anything that loads before the page shows."
+     "fix": "Mobile PageSpeed is 67. Check the largest photos and anything that loads before the page shows."
     },
     {
      "id": "basics",
@@ -2270,7 +2270,7 @@
      "fix": ""
     }
    ],
-   "at": "2026-12-28T14:59:37.096Z"
+   "at": "2026-12-31T14:59:36.737Z"
   },
   "https://www.usnetting.com": {
    "origin": "https://www.usnetting.com",
