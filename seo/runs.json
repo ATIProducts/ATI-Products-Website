@@ -11,15 +11,10 @@
   "errors": []
  },
  "index": {
-  "at": "2026-12-31T13:26:47.246Z",
+  "at": "2027-01-01T13:26:45.859Z",
   "by": "Daily check",
-  "checked": 33,
-  "errors": [
-   {
-    "path": "/leadgeneration",
-    "error": "Search Console error: Internal error encountered."
-   }
-  ]
+  "checked": 34,
+  "errors": []
  },
  "cron": {
   "at": "2026-12-31T13:26:00.780Z",
