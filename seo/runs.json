@@ -17,10 +17,10 @@
   "errors": []
  },
  "cron": {
-  "at": "2026-12-31T13:26:00.780Z",
+  "at": "2027-01-01T13:26:00.586Z",
   "steps": [
-   "index: 34 checked, 1 errors",
-   "pagespeed: /osha-stair-systems-carolina, /osha-stair-systems-colorado, /osha-stair-systems-texas"
+   "index: 34 checked",
+   "pagespeed: /osha-stair-systems-virginia, /osha-stair-systems-georgia, /osha-stair-systems-kansas"
   ],
   "ok": true
  }
